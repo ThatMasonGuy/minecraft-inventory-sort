@@ -7,9 +7,11 @@ sourceSets {
 		java.setSrcDirs([])
 		resources.setSrcDirs([])
 	}
-	client {
-		java.setSrcDirs([])
-		resources.setSrcDirs([])
+	if (rootProject.minecraft_loader == 'fabric') {
+		client {
+			java.setSrcDirs([])
+			resources.setSrcDirs([])
+		}
 	}
 }
 

@@ -6,14 +6,19 @@ loom {
 	mods {
 		"inventorycatalogue" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+			if (rootProject.minecraft_loader == 'fabric') {
+				sourceSet sourceSets.client
+			}
 		}
 	}
 }
 
 sourceSets {
-	client {
-		java {
+	def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+	loaderClientSourceSet.java {
+			if (rootProject.minecraft_loader != 'fabric') {
+				srcDir 'src/client/java'
+			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/catalogue/**"
 			include "tempeststudios/inventorysort/platform/**"
@@ -25,7 +30,6 @@ sourceSets {
 			include "tempeststudios/inventorysort/InventoryCatalogueClient.java"
 			include "tempeststudios/inventorysort/InventoryCatalogueCommands.java"
 			include "tempeststudios/inventorysort/InventoryCatalogueFeature.java"
-		}
 	}
 }
 

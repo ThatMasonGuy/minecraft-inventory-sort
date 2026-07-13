@@ -1,7 +1,37 @@
+buildscript {
+	def requestedLoader = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+	def requestedLoaderProfile = new Properties()
+	file("gradle/loader-profiles/${requestedLoader}.properties").withInputStream {
+		requestedLoaderProfile.load(it)
+	}
+	def requestedVersionProfileName = providers.gradleProperty('minecraft_version_profile')
+			.orElse(providers.gradleProperty('target_minecraft_version'))
+			.orElse('1.21.11')
+			.get()
+	def requestedVersionProfile = new Properties()
+	file("gradle/version-profiles/${requestedVersionProfileName}.properties").withInputStream {
+		requestedVersionProfile.load(it)
+	}
+
+	repositories {
+		maven { url = 'https://maven.architectury.dev/' }
+		maven { url = 'https://maven.minecraftforge.net/' }
+		maven { url = 'https://maven.neoforged.net/releases/' }
+		maven { url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	dependencies {
+		if (requestedLoaderProfile.getProperty('build_plugin_family') == 'architectury-loom') {
+			classpath "dev.architectury:architectury-loom:${requestedLoaderProfile.getProperty('architectury_loom_version') ?: '1.17-SNAPSHOT'}"
+		} else {
+			classpath "net.fabricmc:fabric-loom:${requestedVersionProfile.getProperty('loom_version')}"
+		}
+	}
+}
+
 plugins {
 	id 'base'
-	id 'net.fabricmc.fabric-loom-remap' apply false
-	id 'net.fabricmc.fabric-loom' apply false
 }
 
 def loaderProfileName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
@@ -15,7 +45,7 @@ def loaderId = loaderProfile.getProperty('loader_id')?.trim()
 if (!loaderId || loaderId != loaderProfileName) {
 	throw new GradleException("Loader profile '${loaderProfileName}' must declare loader_id=${loaderProfileName}.")
 }
-if (loaderProfile.getProperty('build_plugin_family') != 'fabric-loom') {
+if (!['fabric-loom', 'architectury-loom'].contains(loaderProfile.getProperty('build_plugin_family'))) {
 	throw new GradleException("Loader '${loaderId}' is candidate-only and has no production build configured yet.")
 }
 
@@ -32,9 +62,7 @@ versionProfileFile.withInputStream { versionProfile.load(it) }
 
 [
 		'minecraft_version',
-		'loader_version',
 		'loom_version',
-		'fabric_api_version',
 		'java_version'
 ].each { key ->
 	if (!versionProfile.getProperty(key)) {
@@ -53,7 +81,7 @@ ext.minecraft_version_profile_id = profileProperty('profile_id', versionProfileN
 ext.minecraft_loader = loaderId
 ext.minecraft_loader_status = loaderProfile.getProperty('status') ?: 'candidate'
 ext.minecraft_version = selectedMinecraftVersion
-ext.loader_version = versionProfile.getProperty('loader_version')
+ext.loader_version = loaderProfile.getProperty('loader_version') ?: versionProfile.getProperty('loader_version')
 ext.loom_version = versionProfile.getProperty('loom_version')
 ext.fabric_api_version = versionProfile.getProperty('fabric_api_version')
 ext.target_java_version = versionProfile.getProperty('java_version') as int
@@ -64,7 +92,9 @@ ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedM
 		.collect { it.trim() }
 		.findAll { !it.isEmpty() }
 ext.unobfuscated_minecraft = profileProperty('unobfuscated_minecraft', 'false').toBoolean()
-ext.loom_plugin_id = unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+ext.loom_plugin_id = loaderProfile.getProperty('build_plugin_family') == 'architectury-loom'
+		? 'dev.architectury.loom'
+		: (unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap')
 ext.fabric_dependency_configuration = unobfuscated_minecraft ? 'implementation' : 'modImplementation'
 ext.release_jar_task_name = unobfuscated_minecraft ? 'jar' : 'remapJar'
 ext.coreProjectDependency = {
@@ -80,6 +110,11 @@ allprojects {
 
 	repositories {
 		// Loom adds essential repositories automatically
+		if (rootProject.minecraft_loader == 'neoforge') {
+			maven { url = 'https://maven.neoforged.net/releases/' }
+		} else if (rootProject.minecraft_loader == 'forge') {
+			maven { url = 'https://maven.minecraftforge.net/' }
+		}
 	}
 }
 
@@ -128,8 +163,8 @@ def loaderProfileListProperty = { String key, String defaultValue ->
 }
 def supportedMinecraftLoaders = profileListProperty('supported_minecraft_loaders', 'fabric')
 def candidateMinecraftLoaders = profileListProperty('candidate_minecraft_loaders', 'forge,neoforge')
-if (!supportedMinecraftLoaders.contains(minecraft_loader)) {
-	throw new GradleException("Loader '${minecraft_loader}' is not supported; supported loaders: ${supportedMinecraftLoaders.join(', ')}.")
+if (!supportedMinecraftLoaders.contains(minecraft_loader) && !candidateMinecraftLoaders.contains(minecraft_loader)) {
+	throw new GradleException("Loader '${minecraft_loader}' is neither supported nor candidate.")
 }
 if (!(supportedMinecraftLoaders as Set).intersect(candidateMinecraftLoaders as Set).isEmpty()) {
 	throw new GradleException('A loader cannot be both supported and candidate.')
@@ -209,18 +244,27 @@ subprojects {
 	apply plugin: rootProject.loom_plugin_id
 	apply plugin: 'maven-publish'
 
-	loom {
-		splitEnvironmentSourceSets()
+	if (rootProject.minecraft_loader == 'fabric') {
+		loom {
+			splitEnvironmentSourceSets()
+		}
 	}
 
 	sourceSets {
-		client {
-			java {
+		def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+		loaderClientSourceSet.java {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
+			if (rootProject.minecraft_loader == 'fabric') {
+				exclude 'tempeststudios/inventorysort/platform/neoforge/**'
+			} else {
+				exclude 'tempeststudios/inventorysort/platform/fabric/**'
+				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
 			}
-			resources {
+		}
+		loaderClientSourceSet.resources {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/resources")
-			}
 		}
 	}
 
@@ -229,8 +273,14 @@ subprojects {
 		if (!rootProject.unobfuscated_minecraft) {
 			mappings loom.officialMojangMappings()
 		}
-		add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
-		add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
+		if (rootProject.minecraft_loader == 'fabric') {
+			add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
+			add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
+		} else if (rootProject.minecraft_loader == 'neoforge') {
+			neoForge "net.neoforged:neoforge:${rootProject.loader_version}"
+		} else if (rootProject.minecraft_loader == 'forge') {
+			forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.loader_version}"
+		}
 	}
 
 	processResources {
@@ -249,8 +299,16 @@ subprojects {
 		]
 
 		inputs.properties(resourceProperties)
-		filesMatching("fabric.mod.json") {
-			expand(resourceProperties)
+		if (rootProject.minecraft_loader == 'fabric') {
+			exclude 'META-INF/neoforge.mods.toml'
+			filesMatching("fabric.mod.json") {
+				expand(resourceProperties)
+			}
+		} else if (rootProject.minecraft_loader == 'neoforge') {
+			exclude 'fabric.mod.json'
+			filesMatching("META-INF/neoforge.mods.toml") {
+				expand(resourceProperties)
+			}
 		}
 		filesMatching("*.mixins.json") {
 			expand(resourceProperties)

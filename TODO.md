@@ -1,5 +1,17 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 NeoForge Core checkpoint: the `1.21.11` candidate now
+selects Architectury Loom `1.17.491` and NeoForge `21.11.42` without replacing
+Fabric's existing Loom plugin. Non-Fabric builds use a single main source set,
+exclude Fabric adapters and metadata, and package native
+`META-INF/neoforge.mods.toml`. Core has native NeoForge adapters for client
+ticks, commands, key mappings, HUD layers, and loaded-mod versions plus a
+client-only NeoForge entrypoint. Verification: PASS
+`:inventorysort-core:build` on NeoForge; PASS source-set client launch with
+NeoForge/FML discovering only native metadata and
+`INVENTORYSORT_SMOKE_TEST_PASS`. Next checkpoint: port InvSort on top of the
+native Core jar, verify Core embedding, and run an InvSort-only NeoForge smoke.
+
 Multiloader Phase 3 complete: loader-neutral contracts now cover the internal
 event bus, common entrypoints, client ticks, installed-mod metadata, client
 commands, HUD/keybindings, InvSearch networking, and server lifecycle. Direct

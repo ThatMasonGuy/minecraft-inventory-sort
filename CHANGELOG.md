@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added the first native NeoForge 1.21.11 candidate: Core now has a NeoForge
+  entrypoint and adapters for client ticks, client commands, key mappings, HUD
+  layers, and loaded-mod version lookup, plus native NeoForge metadata.
 - Added InvSearch client/server platform contracts and Fabric adapters for
   networking initialization, dedicated-server lifecycle, and side-safe
   entrypoint dispatch.
@@ -70,6 +73,10 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Made Loom plugin selection and client source layout loader-aware: Fabric
+  keeps its existing Loom plugin and split client source set, while NeoForge
+  uses Architectury Loom and a single native mod jar with Fabric adapters and
+  metadata excluded.
 - Completed the common/platform extraction so direct Fabric dependencies are
   confined to Fabric adapters and compatibility overlays; all supported Fabric
   profiles still build, with focused client and server smoke passes.

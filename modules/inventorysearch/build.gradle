@@ -6,7 +6,9 @@ loom {
 	mods {
 		"inventorysearch" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+			if (rootProject.minecraft_loader == 'fabric') {
+				sourceSet sourceSets.client
+			}
 		}
 	}
 }
@@ -17,8 +19,11 @@ sourceSets {
 			srcDir rootProject.file("src/compat/${rootProject.compat_group}/inventorysearch/main/java")
 		}
 	}
-	client {
-		java {
+	def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+	loaderClientSourceSet.java {
+			if (rootProject.minecraft_loader != 'fabric') {
+				srcDir 'src/client/java'
+			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/search/**"
 			include "tempeststudios/inventorysort/platform/**"
@@ -29,7 +34,6 @@ sourceSets {
 			include "tempeststudios/inventorysort/LocationEntry.java"
 			include "tempeststudios/inventorysort/SearchModalScreen.java"
 			include "tempeststudios/inventorysort/mixin/SearchButtonMixin.java"
-		}
 	}
 }
 
