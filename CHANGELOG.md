@@ -6,6 +6,10 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added native Forge 1.21.11 InvSearch networking and lifecycle adapters using
+  an optional clientbound play channel, login-time world-profile delivery, and
+  the server-start hook. Packaged client, dedicated-server, and all-public
+  Forge smokes now cover the complete runtime suite.
 - Added native Forge 1.21.11 InvSort and InvCatalogue projects, entrypoints,
   and descriptors. Their public jars embed the production Core with Forge
   JarJar and pass packaged-artifact client smokes through FML discovery.

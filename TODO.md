@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 Forge runtime-suite checkpoint: InvSearch now has a native
+Forge entrypoint and platform adapter using Forge's optional SimpleChannel,
+clientbound play codec, player-login event, packet distributor, and
+server-start event. The isolated suite builds all three public feature jars,
+embeds the same production Core in each with Forge JarJar, and its disposable
+launcher covers packaged client and dedicated-server installs. Verification:
+PASS packaged InvSearch-only client smoke with Core and Search initialization;
+PASS packaged InvSearch dedicated-server smoke through world creation, server
+`Done`, `INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`, and clean shutdown; PASS
+packaged all-public client smoke with Forge selecting one of three identical
+nested Core jars and initializing Core, Sort, Search, and Catalogue; PASS Forge
+`buildAllMods`. Next checkpoint: integrate Forge release collection, native
+artifact verification, loader/profile smoke-matrix metadata, and the unified
+CI/publish pipeline without promoting unverified versions.
+
 Multiloader Phase 4 Forge client-feature checkpoint: the isolated ForgeGradle
 driver now builds Core, InvSort, and InvCatalogue as separate projects.
 InvSort and InvCatalogue have native Forge entrypoints and descriptors, compile
@@ -13,9 +28,7 @@ InvCatalogue-only client smoke with JarJar discovery, command registration,
 both initializers, and the smoke marker; PASS default Fabric `buildAllMods`;
 PASS NeoForge 1.21.11 `buildAllMods`. The regression sweep also caught and
 fixed Forge feature descriptors leaking into Fabric resource processing before
-this checkpoint was committed. Next checkpoint: add InvSearch with native
-Forge networking and server lifecycle adapters, then validate its packaged
-client and dedicated-server paths.
+this checkpoint was committed.
 
 Multiloader Phase 4 ForgeGradle runtime checkpoint: added an isolated
 `forge/` build driver based on the exact Forge `61.1.9` MDK shape, using

@@ -14,10 +14,12 @@ rootProject.name = 'inventory-sort-forge'
 
 include 'core'
 include 'inventorysort'
+include 'inventorysearch'
 include 'inventorycatalogue'
 include 'smokelaunch'
 
 project(':core').projectDir = file('projects/core')
 project(':inventorysort').projectDir = file('projects/inventorysort')
+project(':inventorysearch').projectDir = file('projects/inventorysearch')
 project(':inventorycatalogue').projectDir = file('projects/inventorycatalogue')
 project(':smokelaunch').projectDir = file('projects/smokelaunch')

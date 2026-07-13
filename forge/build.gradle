@@ -63,6 +63,32 @@ def modules = [
                 ],
                 assetInclude: 'inventory-sort/invsort.jpg'
         ],
+        inventorysearch: [
+                archive: 'inventory-search',
+                javaRoots: [
+                        'modules/inventorysearch/src/main/java',
+                        'modules/inventorysearch/src/client/java',
+                        'src/client/java',
+                        'src/compat/1.21.11/client/java'
+                ],
+                javaIncludes: [
+                        'tempeststudios/inventorysort/search/**',
+                        'tempeststudios/inventorysort/compat/search/**'
+                ],
+                javaExcludes: [
+                        'tempeststudios/inventorysort/search/platform/fabric/**',
+                        'tempeststudios/inventorysort/search/platform/neoforge/**',
+                        'tempeststudios/inventorysort/compat/search/InventorySearchClientNetworking.java'
+                ],
+                resourceRoots: [
+                        'modules/inventorysearch/src/main/resources'
+                ],
+                resourceIncludes: [
+                        'META-INF/mods.toml',
+                        'inventorysearch.mixins.json'
+                ],
+                assetInclude: 'inventory-sort/invsearch.jpg'
+        ],
         inventorycatalogue: [
                 archive: 'inventory-catalogue',
                 javaRoots: [
@@ -160,12 +186,12 @@ subprojects {
     dependencies {
         implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
         annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
-        if (['inventorysort', 'inventorycatalogue'].contains(project.name)) {
+        if (['inventorysort', 'inventorysearch', 'inventorycatalogue'].contains(project.name)) {
             implementation project(':core')
         }
     }
 
-    if (['inventorysort', 'inventorycatalogue'].contains(project.name)) {
+    if (['inventorysort', 'inventorysearch', 'inventorycatalogue'].contains(project.name)) {
         apply plugin: 'net.minecraftforge.jarjar'
         jarJar.register()
         dependencies {
@@ -211,7 +237,7 @@ subprojects {
 }
 
 project(':smokelaunch') {
-    tasks.matching { it.name == 'runClient' }.configureEach {
+    tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
         def smokeMods = providers.gradleProperty('inventorysort_smoke_mods')
         doFirst {
             if (!smokeMods.isPresent() || smokeMods.get().isBlank()) {
@@ -228,6 +254,22 @@ project(':smokelaunch') {
                 from modFiles
                 into modsDirectory
             }
+        }
+    }
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        if (providers.gradleProperty('inventorysearch_server_smoke_test').orElse('false').get().toBoolean()) {
+            systemProperty 'inventorysearch.serverSmokeTest', 'true'
+        }
+        doFirst {
+            def runDirectory = rootProject.layout.projectDirectory.dir('run/smokelaunch').asFile
+            runDirectory.mkdirs()
+            delete new File(runDirectory, 'InventorySearchSmoke')
+            new File(runDirectory, 'eula.txt').text = 'eula=true' + System.lineSeparator()
+            new File(runDirectory, 'server.properties').text = [
+                    'online-mode=false',
+                    'server-port=0',
+                    'level-name=InventorySearchSmoke'
+            ].join(System.lineSeparator()) + System.lineSeparator()
         }
     }
 }
