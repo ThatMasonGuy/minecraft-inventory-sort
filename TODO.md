@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 NeoForge feature-suite checkpoint: InvSearch now has a
+native NeoForge entrypoint, mod/game event adapters, optional client-bound
+payload registration, login-time world-profile delivery, and side-safe client
+handling. InvCatalogue now has a native client entrypoint and descriptor. All
+three public NeoForge jars carry loader-native metadata, icons, JarJar metadata,
+and the nested Core jar; `verifyReleaseJars` validates those invariants without
+weakening the existing Fabric checks. Nested build and smoke invocations now
+forward Architectury Loom's loader platform, and the smoke launcher installs
+packaged non-Fabric jars for client and server runs. Verification: PASS
+NeoForge `buildAllMods`; PASS packaged InvSearch-only client smoke; PASS
+packaged InvSearch dedicated-server smoke through world creation and
+`INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`; PASS packaged all-public NeoForge
+client smoke with Core, Sort, Search, and Catalogue initializers and
+`INVENTORYSORT_SMOKE_TEST_PASS`; PASS clean default Fabric `buildAllMods`.
+Next checkpoint: implement the first Forge candidate against the same platform
+contracts and release verifier.
+
 Multiloader Phase 4 NeoForge InvSort checkpoint: Java sources now use
 module-owned Core, Sort, Search, and Catalogue package roots so NeoForge's Java
 module layer never sees split packages between public jars and the nested Core.

@@ -5,6 +5,7 @@ modId="inventorysort"
 version="${version}"
 displayName="Inventory Sort"
 authors="Tempest Studios"
+logoFile="assets/inventory-sort/invsort.jpg"
 description='''Quickly sort Minecraft inventories and containers into a clean, predictable order.'''
 
 [[mixins]]

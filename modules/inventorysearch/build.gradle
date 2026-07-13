@@ -17,6 +17,9 @@ sourceSets {
 	main {
 		java {
 			srcDir rootProject.file("src/compat/${rootProject.compat_group}/inventorysearch/main/java")
+			if (rootProject.minecraft_loader != 'fabric') {
+				exclude 'tempeststudios/inventorysort/compat/search/InventorySearchServerNetworking.java'
+			}
 		}
 	}
 	def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
@@ -31,9 +34,10 @@ sourceSets {
 			include "tempeststudios/inventorysort/search/client/InventorySearchClient.java"
 			include "tempeststudios/inventorysort/search/client/InventorySearchFeature.java"
 			include "tempeststudios/inventorysort/search/client/ItemLocationTracker.java"
-			include "tempeststudios/inventorysort/search/client/LocationEntry.java"
-			include "tempeststudios/inventorysort/search/client/SearchModalScreen.java"
-			include "tempeststudios/inventorysort/search/mixin/SearchButtonMixin.java"
+		include "tempeststudios/inventorysort/search/client/LocationEntry.java"
+		include "tempeststudios/inventorysort/search/client/SearchModalScreen.java"
+		include "tempeststudios/inventorysort/search/mixin/SearchButtonMixin.java"
+		include "tempeststudios/inventorysort/search/server/InventorySearchServer.java"
 	}
 }
 

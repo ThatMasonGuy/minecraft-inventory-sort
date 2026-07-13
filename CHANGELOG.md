@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added native NeoForge 1.21.11 InvSearch and InvCatalogue entrypoints and
+  descriptors. InvSearch uses NeoForge payload, player-login, and server-start
+  events and is covered by packaged client and dedicated-server smokes.
 - Added a native NeoForge 1.21.11 InvSort entrypoint and descriptor, with the
   shared Core embedded through NeoForge JarJar and covered by a packaged-jar
   client smoke.
@@ -76,6 +79,13 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Made release-jar verification loader-aware: NeoForge feature jars must carry
+  native descriptors, icons, JarJar metadata, the exact Minecraft dependency,
+  and the nested production Core, while Fabric retains its existing metadata,
+  Java, asset, and nested-Core checks.
+- Forwarded the selected loader platform into nested version builds and client
+  and server smoke launches so Architectury Loom configures native NeoForge
+  dependency configurations throughout the pipeline.
 - Assigned Core, Sort, Search, and Catalogue exclusive Java package roots so
   independently installable jars can coexist in NeoForge's Java module layer
   without split-package resolution failures.

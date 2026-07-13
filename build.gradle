@@ -129,6 +129,11 @@ def moduleAssetIncludes = [
 		':inventorysearch'   : ['inventory-sort/invsearch.jpg'],
 		':inventorycatalogue': ['inventory-sort/invcatalogue.jpg']
 ]
+def publicFeatureModIds = [
+		':inventorysort'     : 'inventorysort',
+		':inventorysearch'   : 'inventorysearch',
+		':inventorycatalogue': 'inventorycatalogue'
+]
 def publicFeatureModrinthProjects = [
 		[
 				project          : project(':inventorysort'),
@@ -261,6 +266,7 @@ subprojects {
 				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/search/InventorySearchClientNetworking.java'
 			}
 		}
 		loaderClientSourceSet.resources {
@@ -447,6 +453,7 @@ tasks.register('verifyReleaseJars') {
 			def entries = [] as Set
 			def embeddedCoreEntries = [] as Set
 			def fabricMetadata = null
+			def nativeMetadata = null
 			new java.util.zip.ZipFile(releaseJar).withCloseable { zip ->
 				def entryEnumeration = zip.entries()
 				while (entryEnumeration.hasMoreElements()) {
@@ -454,14 +461,30 @@ tasks.register('verifyReleaseJars') {
 				}
 
 				def modJsonEntry = zip.getEntry('fabric.mod.json')
-				if (modJsonEntry == null) {
-					throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
-				}
-				if (zip.getEntry('META-INF/mods.toml') != null || zip.getEntry('META-INF/neoforge.mods.toml') != null) {
-					throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
-				}
-				zip.getInputStream(modJsonEntry).withCloseable { stream ->
-					fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
+				def neoForgeMetadataEntry = zip.getEntry('META-INF/neoforge.mods.toml')
+				if (minecraft_loader == 'fabric') {
+					if (modJsonEntry == null) {
+						throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
+					}
+					if (zip.getEntry('META-INF/mods.toml') != null || neoForgeMetadataEntry != null) {
+						throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
+					}
+					zip.getInputStream(modJsonEntry).withCloseable { stream ->
+						fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
+					}
+				} else if (minecraft_loader == 'neoforge') {
+					if (neoForgeMetadataEntry == null) {
+						throw new GradleException("${releaseJar.name} is missing META-INF/neoforge.mods.toml")
+					}
+					if (modJsonEntry != null || zip.getEntry('META-INF/mods.toml') != null) {
+						throw new GradleException("${releaseJar.name} mixes NeoForge metadata with Fabric or Forge metadata")
+					}
+					if (zip.getEntry('META-INF/jarjar/metadata.json') == null) {
+						throw new GradleException("${releaseJar.name} is missing NeoForge JarJar metadata")
+					}
+					zip.getInputStream(neoForgeMetadataEntry).withCloseable { stream ->
+						nativeMetadata = stream.getText('UTF-8')
+					}
 				}
 
 				def embeddedCoreEntry = zip.getEntry(expectedCoreJar)
@@ -491,14 +514,28 @@ tasks.register('verifyReleaseJars') {
 			if (!embeddedCoreJunkEntries.isEmpty()) {
 				throw new GradleException("${releaseJar.name}!/${expectedCoreJar} packages non-runtime project files: ${embeddedCoreJunkEntries.join(', ')}")
 			}
-			if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
-				throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
+			def declaredIcon
+			if (minecraft_loader == 'fabric') {
+				if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
+					throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
+				}
+				if (fabricMetadata.depends.java != expectedJavaDependency) {
+					throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
+				}
+				declaredIcon = fabricMetadata.icon?.toString()
+			} else if (minecraft_loader == 'neoforge') {
+				def expectedModId = publicFeatureModIds[featureProject.path]
+				if (!nativeMetadata.contains("modId=\"${expectedModId}\"")) {
+					throw new GradleException("${releaseJar.name} does not declare NeoForge mod id ${expectedModId}")
+				}
+				if (!nativeMetadata.contains("versionRange=\"[${minecraft_version}]\"")) {
+					throw new GradleException("${releaseJar.name} does not declare exact NeoForge Minecraft dependency ${minecraft_version}")
+				}
+				def iconMatch = nativeMetadata =~ /logoFile="([^"]+)"/
+				declaredIcon = iconMatch.find() ? iconMatch.group(1) : null
 			}
-			if (fabricMetadata.depends.java != expectedJavaDependency) {
-				throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
-			}
-			if (!fabricMetadata.icon || !entries.contains(fabricMetadata.icon.toString())) {
-				throw new GradleException("${releaseJar.name} declares missing icon ${fabricMetadata.icon}")
+			if (!declaredIcon || !entries.contains(declaredIcon)) {
+				throw new GradleException("${releaseJar.name} declares missing icon ${declaredIcon}")
 			}
 			def allowedAssets = (moduleAssetIncludes[featureProject.path] ?: [])
 					.collect { "assets/${it}" } as Set
@@ -671,6 +708,7 @@ def registerProfileBuildTasks = { List<String> profiles, String taskPrefix, Stri
 			commandLine gradleWrapperExecutable,
 					'buildAllMods',
 					"-Pminecraft_loader=${minecraft_loader}",
+					"-Ploom.platform=${minecraft_loader}",
 					"-Pminecraft_version_profile=${profile}",
 					'--no-daemon',
 					'--console=plain'
@@ -786,6 +824,7 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 						gradleWrapperExecutable,
 						':smokelaunch:runClient',
 						"-Pminecraft_loader=${minecraft_loader}",
+						"-Ploom.platform=${minecraft_loader}",
 						"-Pminecraft_version_profile=${gameVersion}",
 						'-Pinventorysort_smoke_test=true',
 						"-Pinventorysort_smoke_release_profile=${profileId}",
@@ -896,6 +935,7 @@ def registerInventorySearchServerSmokeTask = { String taskName, String profileNa
 			gradleWrapperExecutable,
 			':smokelaunch:runServer',
 			"-Pminecraft_loader=${minecraft_loader}",
+			"-Ploom.platform=${minecraft_loader}",
 			"-Pminecraft_version_profile=${profileName}",
 			"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}",
 			'-Pinventorysearch_server_smoke_test=true'
