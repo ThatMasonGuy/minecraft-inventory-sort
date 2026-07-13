@@ -1,6 +1,6 @@
 # Fabric, Forge, and NeoForge Roadmap
 
-Status: Phases 1-2 complete on `codex/forge-neoforge-multiloader`; Phase 3 is
+Status: Phases 1-3 complete on `codex/forge-neoforge-multiloader`; Phase 4 is
 the active checkpoint.
 
 This roadmap adds Forge and NeoForge without weakening the existing Fabric
@@ -400,6 +400,16 @@ loader-qualified version numbers without calling the Modrinth API.
 - Do not combine this with Forge/NeoForge feature implementation.
 - Verification after each boundary: default Fabric `buildAllMods`; at the end,
   Fabric `buildAllVersions` plus focused client/server smoke tests.
+
+Completed 2026-07-13. The suite-internal event bus is loader-neutral. Common
+Core, Sort, Search, and Catalogue initializers no longer implement Fabric
+entrypoint types. Client tick, commands, installed-mod version queries, HUD,
+keybindings, InvSearch client networking, InvSearch server networking, and
+server-start callbacks all pass through narrow platform contracts. Fabric
+imports are confined to `platform/fabric` implementations and Fabric-specific
+Minecraft compatibility overlays. Every boundary passed `buildAllMods`; the
+final Fabric 1.21.11 all-public client and InvSearch server smokes passed, and
+all eight supported Fabric profiles rebuilt successfully.
 
 ### Phase 4: First non-Fabric pilot
 

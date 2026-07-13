@@ -70,6 +70,9 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Completed the common/platform extraction so direct Fabric dependencies are
+  confined to Fabric adapters and compatibility overlays; all supported Fabric
+  profiles still build, with focused client and server smoke passes.
 - Reset the disposable InvSearch smoke-test world before dedicated-server
   launches so stale generated level data cannot mask platform initialization.
 - Routed world-profile HUD and keybinding registration through the client

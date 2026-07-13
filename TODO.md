@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 complete: loader-neutral contracts now cover the internal
+event bus, common entrypoints, client ticks, installed-mod metadata, client
+commands, HUD/keybindings, InvSearch networking, and server lifecycle. Direct
+Fabric imports are confined to Fabric adapter packages and Fabric-specific
+compatibility overlays. Each boundary passed `buildAllMods`; Fabric 1.21.11
+all-public client and InvSearch dedicated-server smokes passed; and
+`.\gradlew.bat buildAllVersions --no-daemon --console=plain` rebuilt all eight
+supported Fabric profiles in 3m 26s. Next checkpoint: implement the NeoForge
+1.21.11 pilot Core -> Sort -> Search -> Catalogue using the new contracts,
+native metadata, native packaging, and candidate-only smoke evidence.
+
 Multiloader Phase 3 networking/server checkpoint: InvSearch now has separate
 client and server platform contracts. Common initialization requests networking
 and server-start callbacks through those contracts; Fabric wrappers own
