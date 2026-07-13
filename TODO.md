@@ -1,5 +1,23 @@
 # Inventory Mods TODO
 
+Multiloader Phase 5 pipeline checkpoint: Fabric, Forge, and NeoForge are now
+supported loader manifests. The root `minecraft_loader=forge` lane delegates
+builds and packaged smokes to the native ForgeGradle driver while retaining the
+same `build/release/<loader>/<profile>/`, smoke-matrix, and Modrinth task
+surface. Forge release collection verifies loader-native metadata, exact
+versions, icons, size ceilings, JarJar metadata, and the nested production
+Core. Push/PR builds use a three-loader matrix; compatibility validation accepts
+an explicit loader; and the single guarded Modrinth workflow dry-runs all three
+loaders before serialized live upload jobs can start. Modrinth identities are
+loader/profile-qualified and Fabric API is attached only to Fabric uploads.
+Verification: PASS loader manifests and smoke matrix for all three loaders;
+PASS root Forge all-public selected client smoke; PASS root Forge packaged
+InvSearch server smoke; PASS full Forge `publishModrinthDryRun` in 4m02s with
+three Forge upload entries and no API call; PASS NeoForge release build and
+three-entry plan generation; PASS workflow YAML parsing. Next release gate:
+run the three-loader GitHub workflow on this branch and keep real publishing
+disabled until its hosted validation matrix passes.
+
 Multiloader Phase 4 Forge runtime-suite checkpoint: InvSearch now has a native
 Forge entrypoint and platform adapter using Forge's optional SimpleChannel,
 clientbound play codec, player-login event, packet distributor, and

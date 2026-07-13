@@ -8,6 +8,8 @@ def repoRoot = layout.projectDirectory.dir('..')
 def minecraftVersion = '1.21.11'
 def forgeVersion = '61.1.9'
 def suiteVersion = providers.gradleProperty('mod_version').orElse('3.4.0').get()
+def releaseDirectory = repoRoot.dir('build/release/forge/1.21.11')
+def publicFeatureNames = ['inventorysort', 'inventorysearch', 'inventorycatalogue']
 
 def modules = [
         core: [
@@ -165,7 +167,10 @@ subprojects {
                     systemProperty 'inventorysort.smokeTest', 'true'
                     systemProperty 'inventorysort.smokeMinecraftProfile', minecraftVersion
                     systemProperty 'inventorysort.smokeLoader', 'forge'
-                    systemProperty 'inventorysort.smokeInstallSet', project.name
+                    systemProperty 'inventorysort.smokeReleaseProfile',
+                            providers.gradleProperty('inventorysort_smoke_release_profile').orElse('1.21.11').get()
+                    systemProperty 'inventorysort.smokeInstallSet',
+                            providers.gradleProperty('inventorysort_smoke_install_set').orElse(project.name).get()
                     args '--width', '854', '--height', '480'
                 }
             }
@@ -243,7 +248,12 @@ project(':smokelaunch') {
             if (!smokeMods.isPresent() || smokeMods.get().isBlank()) {
                 throw new GradleException('Set inventorysort_smoke_mods to a packaged Forge jar.')
             }
-            def modFiles = smokeMods.get().split(',').collect { rootProject.file(it.trim()) }
+            def smokeModValue = smokeMods.get()
+            def modFiles = smokeModValue.startsWith('@')
+                    ? rootProject.file(smokeModValue.substring(1)).readLines()
+                            .findAll { !it.isBlank() }
+                            .collect { rootProject.file(it.trim()) }
+                    : smokeModValue.split(',').collect { rootProject.file(it.trim()) }
             def missing = modFiles.findAll { !it.isFile() }
             if (!missing.isEmpty()) {
                 throw new GradleException("Missing packaged Forge smoke mods: ${missing}")
@@ -274,8 +284,73 @@ project(':smokelaunch') {
     }
 }
 
+tasks.register('collectReleaseJars', Copy) {
+    group = 'build'
+    description = 'Collects publish-ready Forge feature jars into the shared loader-qualified release tree.'
+    dependsOn publicFeatureNames.collect { project(":${it}").tasks.named('jarJar') }
+    from(publicFeatureNames.collect { project(":${it}").tasks.named('jarJar').flatMap { it.archiveFile } })
+    into releaseDirectory
+    rename { it.replace('-all.jar', '.jar') }
+    doFirst {
+        delete releaseDirectory
+    }
+}
+
+tasks.register('verifyReleaseJars') {
+    group = 'verification'
+    description = 'Verifies Forge public jars contain only native metadata and the exact nested production Core.'
+    dependsOn tasks.named('collectReleaseJars')
+
+    doLast {
+        def expectedCore = "META-INF/jarjar/inventory-sort-core-${suiteVersion}.jar"
+        def expectedAssets = [
+                inventorysort: 'assets/inventory-sort/invsort.jpg',
+                inventorysearch: 'assets/inventory-sort/invsearch.jpg',
+                inventorycatalogue: 'assets/inventory-sort/invcatalogue.jpg'
+        ]
+        publicFeatureNames.each { featureName ->
+            def feature = modules[featureName]
+            def releaseJar = new File(releaseDirectory.asFile, "${feature.archive}-${suiteVersion}.jar")
+            if (!releaseJar.isFile()) {
+                throw new GradleException("Missing Forge release jar: ${releaseJar}")
+            }
+            if (releaseJar.length() > 300000L) {
+                throw new GradleException("${releaseJar.name} is ${releaseJar.length()} bytes, exceeding 300000 bytes")
+            }
+            new java.util.zip.ZipFile(releaseJar).withCloseable { zip ->
+                def requiredEntries = [
+                        'META-INF/mods.toml',
+                        'META-INF/jarjar/metadata.json',
+                        expectedCore,
+                        expectedAssets[featureName]
+                ]
+                def missing = requiredEntries.findAll { zip.getEntry(it) == null }
+                if (!missing.isEmpty()) {
+                    throw new GradleException("${releaseJar.name} is missing Forge release entries: ${missing}")
+                }
+                if (zip.getEntry('fabric.mod.json') != null || zip.getEntry('META-INF/neoforge.mods.toml') != null) {
+                    throw new GradleException("${releaseJar.name} mixes Forge metadata with another loader")
+                }
+                def metadata = zip.getInputStream(zip.getEntry('META-INF/mods.toml')).getText('UTF-8')
+                if (!metadata.contains("version=\"${suiteVersion}\"") ||
+                        !metadata.contains("versionRange=\"[${forgeVersion},)\"") ||
+                        !metadata.contains("versionRange=\"[${minecraftVersion}]\"")) {
+                    throw new GradleException("${releaseJar.name} has incorrect Forge version metadata")
+                }
+                def jarJarMetadata = zip.getInputStream(zip.getEntry('META-INF/jarjar/metadata.json')).getText('UTF-8')
+                if (!jarJarMetadata.contains("inventory-sort-core-${suiteVersion}.jar") ||
+                        !jarJarMetadata.contains('"artifact": "core"')) {
+                    throw new GradleException("${releaseJar.name} has incorrect Forge JarJar metadata")
+                }
+            }
+        }
+    }
+}
+
 tasks.register('buildAllMods') {
     group = 'build'
-    description = 'Builds all currently implemented Forge modules.'
+    description = 'Builds and verifies all Forge public modules.'
     dependsOn subprojects.findAll { it.name != 'smokelaunch' }.collect { it.tasks.named('build') }
+    dependsOn tasks.named('collectReleaseJars')
+    dependsOn tasks.named('verifyReleaseJars')
 }

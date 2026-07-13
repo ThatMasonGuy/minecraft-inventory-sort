@@ -1,11 +1,15 @@
 # Minecraft Compatibility
 
-Research date: 2026-06-24
+Research date: 2026-07-13
 
 ## Recommendation
 
 The current supported/publishable profiles cover **Minecraft 1.20.x,
 1.21.x, and 26.x** through smoke-tested compatibility-group jars:
+
+- Fabric supports every compatibility group listed below.
+- Forge `61.1.9` supports the exact Minecraft `1.21.11` profile.
+- NeoForge `21.11.42` supports the exact Minecraft `1.21.11` profile.
 
 - `1.20` through `1.20.4` are covered by the grouped `1.20-1.20.4` jar.
 - `1.20.5` and `1.20.6` are covered by the grouped `1.20.5-1.20.6` jar.
@@ -35,7 +39,7 @@ A compatibility-group profile means:
 
 - compile one jar against a selected anchor Minecraft version
 - use a single compat source group for that API shape
-- declare the Fabric `minecraft` dependency range that the jar is intended to
+- declare the loader-native `minecraft` dependency range that the jar is intended to
   support
 - list the exact Modrinth game versions that the same jar has passed smoke
   testing on
@@ -81,8 +85,8 @@ dimension id access; shared feature logic should stay in `src/client/java`.
 
 The default development profile remains `1.21.11` so local/push builds stay
 fast on Java 21. These artifacts can be built under
-`build/release/fabric/1.21.11/`
-and are one of the current publish lane groups:
+`build/release/<fabric|forge|neoforge>/1.21.11/`
+and are current publish lane groups:
 
 | Jar | Mod id | Minecraft dependency | Java dependency |
 | --- | --- | --- | --- |
@@ -103,7 +107,7 @@ public feature jars:
 - `inventory-search-<mod_version>.jar`
 - `inventory-catalogue-<mod_version>.jar`
 
-Current supported profile metadata:
+Current supported Fabric profile metadata:
 
 | Profile | Minecraft dependency | Java dependency | Smoke-tested game versions |
 | --- | --- | --- | --- |
@@ -118,6 +122,11 @@ Current supported profile metadata:
 
 All current supported groups passed automated client smoke launches as
 Sort-only, Search-only, Catalogue-only, and all-three installs.
+
+Forge and NeoForge each support `1.21.11` with Java 21. Their three public
+jars passed the same packaged standalone/all-public client matrix, and their
+packaged InvSearch jars passed dedicated-server startup and shutdown smokes.
+Each public jar embeds the loader-native production Core.
 
 ## Previously Published 3.0.0 Compatibility Artifacts
 

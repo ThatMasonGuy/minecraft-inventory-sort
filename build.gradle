@@ -153,7 +153,8 @@ def publicFeatureModrinthProjects = [
 ]
 def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${minecraft_version_profile_id}")
 def profileListProperty = { String key, String defaultValue ->
-	(findProperty(key) ?: defaultValue)
+	def configuredValue = findProperty(key)
+	(configuredValue != null ? configuredValue : defaultValue)
 			.toString()
 			.split(',')
 			.collect { it.trim() }
@@ -204,7 +205,8 @@ def gradleWrapperExecutable = System.getProperty('os.name').toLowerCase(Locale.R
 		: './gradlew'
 def useSmokeTestXvfb = (findProperty('inventorysort_smoke_xvfb') ?: 'false').toString().toBoolean()
 def useSmokeTestNestedNoDaemon = (findProperty('inventorysort_smoke_nested_no_daemon') ?: 'true').toString().toBoolean()
-def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: '300').toString() as long
+def defaultSmokeTimeoutSeconds = minecraft_loader == 'forge' ? '600' : '300'
+def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: defaultSmokeTimeoutSeconds).toString() as long
 if (smokeTestExecTimeoutSeconds <= 0L) {
 	throw new GradleException("inventorysort_smoke_exec_timeout_seconds must be positive, got ${smokeTestExecTimeoutSeconds}.")
 }
@@ -696,13 +698,29 @@ tasks.register('printVersionProfile') {
 	}
 }
 
+def forgeGradleSuiteBuild = tasks.register('buildForgeGradleSuite', Exec) {
+	group = 'build'
+	description = 'Builds the Forge suite through its native ForgeGradle driver.'
+	onlyIf { minecraft_loader == 'forge' }
+	commandLine gradleWrapperExecutable,
+			'-p', 'forge',
+			'buildAllMods',
+			"-Pmod_version=${mod_version}",
+			'--no-daemon',
+			'--console=plain'
+}
+
 tasks.register('buildAllMods') {
 	group = 'build'
 	description = 'Builds all mod jars and collects public feature jars into build/release.'
-	dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
-	dependsOn tasks.named('collectReleaseJars')
-	dependsOn tasks.named('verifyReleaseJars')
 	dependsOn tasks.named('verifyLoaderProfiles')
+	if (minecraft_loader == 'forge') {
+		dependsOn forgeGradleSuiteBuild
+	} else {
+		dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
+		dependsOn tasks.named('collectReleaseJars')
+		dependsOn tasks.named('verifyReleaseJars')
+	}
 }
 
 def safeTaskSuffix = { String value ->
@@ -835,17 +853,18 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 			installSetsForSmoke.each { installSet ->
 				def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(gameVersion)}${installSet.taskSuffix}"
 				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${minecraft_loader}/${profileId}/${gameVersion}/${installSet.id}.txt")
-				def runArguments = [
-						gradleWrapperExecutable,
-						':smokelaunch:runClient',
-						"-Pminecraft_loader=${minecraft_loader}",
-						"-Ploom.platform=${minecraft_loader}",
-						"-Pminecraft_version_profile=${gameVersion}",
+				def runArguments = minecraft_loader == 'forge'
+						? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runClient']
+						: [gradleWrapperExecutable, ':smokelaunch:runClient',
+								"-Pminecraft_loader=${minecraft_loader}",
+								"-Ploom.platform=${minecraft_loader}",
+								"-Pminecraft_version_profile=${gameVersion}"]
+				runArguments.addAll([
 						'-Pinventorysort_smoke_test=true',
 						"-Pinventorysort_smoke_release_profile=${profileId}",
 						"-Pinventorysort_smoke_install_set=${installSet.id}",
 						"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}"
-				]
+				])
 				if (useSmokeTestNestedNoDaemon) {
 					runArguments.add('--no-daemon')
 				}
@@ -944,17 +963,20 @@ tasks.register('smokeTestSelectedClients') {
 
 def registerInventorySearchServerSmokeTask = { String taskName, String profileName, String profileId, Provider<Directory> releaseJarDirectory, Object buildDependency ->
 	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${minecraft_loader}/${profileId}/inventorysearch-server.txt")
-	def serverSmokeLog = file('modules/smokelaunch/run/logs/latest.log')
+	def serverSmokeLog = minecraft_loader == 'forge'
+			? file('forge/run/smokelaunch/logs/latest.log')
+			: file('modules/smokelaunch/run/logs/latest.log')
 	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/${taskName}")
-	def runArguments = [
-			gradleWrapperExecutable,
-			':smokelaunch:runServer',
-			"-Pminecraft_loader=${minecraft_loader}",
-			"-Ploom.platform=${minecraft_loader}",
-			"-Pminecraft_version_profile=${profileName}",
+	def runArguments = minecraft_loader == 'forge'
+			? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runServer']
+			: [gradleWrapperExecutable, ':smokelaunch:runServer',
+					"-Pminecraft_loader=${minecraft_loader}",
+					"-Ploom.platform=${minecraft_loader}",
+					"-Pminecraft_version_profile=${profileName}"]
+	runArguments.addAll([
 			"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}",
 			'-Pinventorysearch_server_smoke_test=true'
-	]
+	])
 	if (useSmokeTestNestedNoDaemon) {
 		runArguments.add('--no-daemon')
 	}
@@ -964,11 +986,15 @@ def registerInventorySearchServerSmokeTask = { String taskName, String profileNa
 		description = "Launches a dedicated ${profileName} server with the packaged InvSearch jar to verify the optional server hook loads."
 		dependsOn buildDependency
 		commandLine(runArguments as String[])
-		environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
+		if (minecraft_loader != 'forge') {
+			environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
+		}
 		timeout.set(java.time.Duration.ofSeconds(smokeTestExecTimeoutSeconds))
 
 		doFirst {
-			nestedGradleHome.get().asFile.mkdirs()
+			if (minecraft_loader != 'forge') {
+				nestedGradleHome.get().asFile.mkdirs()
+			}
 			def releaseDir = releaseJarDirectory.get().asFile
 			def searchJar = new File(releaseDir, "inventory-search-${version}.jar")
 			if (!searchJar.isFile()) {
@@ -1107,7 +1133,8 @@ def modrinthVersionNumberFor = { String loader, String profileId ->
 	if (!['auto', 'always', 'never'].contains(suffixMode)) {
 		throw new GradleException("modrinth_profile_version_suffix must be auto, always, or never.")
 	}
-	if (suffixMode == 'always' || (suffixMode == 'auto' && supportedMinecraftVersionProfiles.size() > 1)) {
+	if (suffixMode == 'always' || (suffixMode == 'auto' &&
+			(supportedMinecraftLoaders.size() > 1 || supportedMinecraftVersionProfiles.size() > 1))) {
 		return "${mod_version}+${loader}-mc${profileId}"
 	}
 	return mod_version.toString()
@@ -1151,7 +1178,7 @@ def modrinthUploadPlans = {
 			}
 
 			def dependencies = []
-			if (includeFabricApiDependency && !fabricApiProjectId.isBlank()) {
+			if (minecraft_loader == 'fabric' && includeFabricApiDependency && !fabricApiProjectId.isBlank()) {
 				dependencies.add([
 						project_id     : fabricApiProjectId,
 						dependency_type: 'required'

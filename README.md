@@ -1,11 +1,12 @@
-# Inventory Sort (Fabric)
+# Inventory Sort
 
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
 - **Mod ID:** `inventorysort`
 - **Minecraft:** current patch lane targets `1.20.x`, `1.21.x`, final
   `26.2`, and `26.3-snapshot-1` through compatibility-group releases
-- **Loader:** Fabric
+- **Loaders:** Fabric, Forge, and NeoForge on Minecraft `1.21.11`; Fabric also
+  carries the wider compatibility lanes listed below
 - **Java:** 17+ for `1.20-1.20.4`, 21+ for `1.20.5+`, 25+ for `26.x`
 - **License:** LGPL-3.0-only
 
@@ -41,7 +42,7 @@ A lightweight Minecraft inventory mod suite that adds robust sorting capabilitie
   item. Prefix a query with `<` to search only known enchanted, potion, or
   component-backed variants, such as `<sil` for Silk Touch.
 - **Optional Server Auto Profile:** InvSearch does not need a server install,
-  but if it is installed on a Fabric server it can send the active world name
+  but if it is installed on a matching-loader server it can send the active world name
   to clients so tracking can select an `auto` world/profile without manual
   setup.
 - **Expanded Location/Details View:** View detailed context about where your items are stored to easily locate them in a massive base.
@@ -73,7 +74,7 @@ Inventory Mods stores cross-instance data outside the launcher instance folder:
 
 Single-player tracking namespaces include a stable launcher-instance id so two different instances can each have a world named `world` without sharing storage. Multiplayer server namespaces stay shared across instances for the same Minecraft account, and separated for different accounts on the same computer.
 
-When InvSearch is also installed on a Fabric server, it sends the server world
+When InvSearch is also installed on a matching Fabric, Forge, or NeoForge server, it sends the server world
 name to clients as an optional auto profile. The tracked-world selector can use
 that `auto` profile when available, fall back to `default`, or keep any manual
 profile the player selects.
@@ -82,13 +83,16 @@ profile the player selects.
 
 - **No Server Required:** InvSort, InvSearch, and InvCatalogue all work as
   client-side utility mods where such mods are allowed. InvSearch may also be
-  installed on a Fabric server to send the optional auto world/profile hint to
+  installed on a matching-loader server to send the optional auto world/profile hint to
   clients, but it adds no blocks, items, or gameplay mechanics.
-- **Framework:** Requires **Fabric Loader** and **Fabric API** matching the target Minecraft version.
+- **Framework:** Install the jar for Fabric, Forge, or NeoForge. Fabric builds
+  also require the matching Fabric API; Forge and NeoForge builds package Core
+  and have no Fabric API dependency.
 - **Current Release Target:** The split release jars are supported/publishable
   for Minecraft `1.20` through `1.21.11`, plus `26.1`, `26.1.1`, `26.1.2`,
   `26.2`, and `26.3-snapshot-1` through smoke-tested compatibility-group
-  builds. The final 26.2 lane is built as one `26.1-26.2` compatibility jar,
+  Fabric builds. Forge and NeoForge currently publish the exact `1.21.11`
+  lane. The final Fabric 26.2 lane is built as one `26.1-26.2` compatibility jar,
   while `26.3-snapshot-1` uses a separate snapshot jar with the same 26.x
   compatibility overlay. See `COMPATIBILITY.md` for the exact profile ranges.
 - **"Known Current Locations":** The tracking features rely on what your client has *seen*. It provides "known current locations," not guaranteed live server truth. If another player empties a chest while you are away, your client will still remember the old contents until you reopen and rescan that container.
@@ -104,10 +108,11 @@ profile the player selects.
 
 ## Installation
 
-1. Install **Fabric Loader** for the Minecraft version targeted by the jar.
-2. Install **Fabric API** matching your game version.
-3. Place the built mod JAR into your `.minecraft/mods` folder.
-4. Launch the game with the Fabric profile.
+1. Install **Fabric Loader**, **Forge**, or **NeoForge** for the Minecraft
+   version and loader named by the download.
+2. For Fabric only, install **Fabric API** matching your game version.
+3. Place the matching-loader mod JAR into your `.minecraft/mods` folder.
+4. Launch the game with that loader profile.
 
 ## Building from Source
 
@@ -125,6 +130,8 @@ profiles:
 ```bash
 ./gradlew printVersionProfile
 ./gradlew buildAllMods -Pminecraft_version_profile=1.21.11
+./gradlew buildAllMods -Pminecraft_loader=forge -Ploom.platform=forge
+./gradlew buildAllMods -Pminecraft_loader=neoforge -Ploom.platform=neoforge
 ./gradlew buildAllMods -Pminecraft_version_profile=26.x
 ./gradlew buildAllVersions
 ./gradlew publishValidation
@@ -141,9 +148,9 @@ automated smoke matrix. The manual Modrinth publish workflow runs the expensive
 publish gate before upload, so local development can stay on faster builds.
 
 Minecraft `1.20-1.20.4` builds require Java 17, `1.20.5+` builds require Java
-21, and `26.x` builds require Java 25. The normal push/PR workflow stays on the
-fast Java 21 default-profile build, while the manual GitHub Actions Modrinth
-workflow installs all three toolchains before the full publish gate. Local full
+21, and `26.x` builds require Java 25. The normal push/PR workflow builds the
+Java 21 `1.21.11` lane for all three loaders, while the manual GitHub Actions
+Modrinth workflow installs all three toolchains before the full publish gate. Local full
 matrix compile work also needs Java 17, Java 21, and Java 25 JDKs installed or
 exposed through Gradle toolchain detection.
 

@@ -9,6 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, forge, neoforge]
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
@@ -21,10 +25,16 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: fast default-profile build
-        run: ./gradlew buildAllMods --no-daemon --console=plain
+      - name: fast ${{ matrix.loader }} default-profile build
+        run: >
+          ./gradlew buildAllMods
+          -Pminecraft_loader=${{ matrix.loader }}
+          -Ploom.platform=${{ matrix.loader }}
+          -Pminecraft_version_profile=1.21.11
+          --no-daemon
+          --console=plain
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Artifacts
-          path: build/release/
+          name: Artifacts-${{ matrix.loader }}
+          path: build/release/${{ matrix.loader }}/

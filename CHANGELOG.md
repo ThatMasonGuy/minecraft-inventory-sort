@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added one three-loader GitHub build matrix and one guarded three-loader
+  Modrinth pipeline. Fabric, Forge, and NeoForge validate independently; every
+  loader dry-run must pass before serialized live upload jobs can start.
 - Added native Forge 1.21.11 InvSearch networking and lifecycle adapters using
   an optional clientbound play channel, login-time world-profile delivery, and
   the server-start hook. Packaged client, dedicated-server, and all-public
@@ -94,6 +97,13 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Promoted the smoke-passed Forge 61.1.9 and NeoForge 21.11.42 Minecraft
+  1.21.11 tuples to supported release profiles. Forge root tasks delegate to
+  the native ForgeGradle build/runtime driver while retaining the shared
+  loader-qualified artifact and publishing contract.
+- Made Modrinth version identities loader/profile-qualified whenever multiple
+  loaders are supported, and limited the Fabric API dependency to Fabric
+  uploads.
 - Excluded Forge descriptors from Fabric resource processing so adding native
   Forge metadata cannot contaminate existing Fabric release jars.
 - Isolated Fabric, NeoForge, and Forge adapter packages and metadata during

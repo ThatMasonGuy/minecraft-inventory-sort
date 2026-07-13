@@ -56,13 +56,16 @@ If the client stops producing ticks before the pass marker, it logs
 outer Gradle smoke task running indefinitely. The default watchdog window is
 180 seconds and can be overridden with
 `-Dinventorysort.smokeTimeoutSeconds=<seconds>` when debugging timing issues.
-The outer Gradle `Exec` smoke task also has a 300-second timeout, configurable
+The outer Gradle `Exec` smoke task has a 300-second timeout (600 seconds for
+Forge's first-run workspace cost), configurable
 with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
 process cannot hold a GitHub runner until the workflow-level timeout.
 
-Normal push/PR builds intentionally run only `buildAllMods` for the default
-loader/profile. Generated smoke mod lists and run directories include both
-identities. Use local full smoke testing only when you specifically need it; the
+Normal push/PR builds run `buildAllMods` for the `1.21.11` profile on Fabric,
+Forge, and NeoForge. Generated smoke mod lists and run directories include both
+loader and profile identities. Forge root smoke tasks delegate to the native
+ForgeGradle harness under `forge/`; Fabric and NeoForge use the Loom harness.
+Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility
 validation` workflow can run `smokeTestSelectedClients` with specific

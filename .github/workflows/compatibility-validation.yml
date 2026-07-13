@@ -3,11 +3,20 @@ name: compatibility validation
 on:
   workflow_dispatch:
     inputs:
+      minecraft_loader:
+        description: 'Minecraft loader to validate'
+        required: true
+        type: choice
+        default: 'fabric'
+        options:
+          - fabric
+          - forge
+          - neoforge
       minecraft_version_profile:
         description: 'Minecraft version profile to validate'
         required: true
         type: string
-        default: '26.x'
+        default: '1.21.11'
       validation_task:
         description: 'Gradle task to run for the selected profile'
         required: true
@@ -22,7 +31,7 @@ on:
         description: 'Comma-separated smoke release profile/profile_id filters for smokeTestSelectedClients'
         required: false
         type: string
-        default: '26.1-26.2-pre-3'
+        default: '1.21.11'
       smoke_game_versions:
         description: 'Comma-separated exact Minecraft game versions for smokeTestSelectedClients'
         required: false
@@ -74,13 +83,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - name: select gradle jdk 21
-        if: ${{ inputs.gradle_java_version == '21' }}
+        if: ${{ inputs.minecraft_loader == 'forge' || inputs.gradle_java_version == '21' }}
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'microsoft'
       - name: select gradle jdk 25
-        if: ${{ inputs.gradle_java_version == '25' }}
+        if: ${{ inputs.minecraft_loader != 'forge' && inputs.gradle_java_version == '25' }}
         uses: actions/setup-java@v4
         with:
           java-version: '25'
@@ -92,6 +101,8 @@ jobs:
       - name: print selected profile
         run: >
           ./gradlew printVersionProfile
+          -Pminecraft_loader=${{ inputs.minecraft_loader }}
+          -Ploom.platform=${{ inputs.minecraft_loader }}
           -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
           --no-daemon
           --console=plain
@@ -99,6 +110,8 @@ jobs:
         if: ${{ inputs.validation_task != 'smokeTestSelectedClients' }}
         run: >
           ./gradlew ${{ inputs.validation_task }}
+          -Pminecraft_loader=${{ inputs.minecraft_loader }}
+          -Ploom.platform=${{ inputs.minecraft_loader }}
           -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
           --no-daemon
           --console=plain
@@ -109,6 +122,8 @@ jobs:
         if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
         run: >
           ./gradlew smokeTestSelectedClients
+          -Pminecraft_loader=${{ inputs.minecraft_loader }}
+          -Ploom.platform=${{ inputs.minecraft_loader }}
           -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
           -Pinventorysort_smoke_profiles=${{ inputs.smoke_profiles }}
           -Pinventorysort_smoke_game_versions=${{ inputs.smoke_game_versions }}
@@ -120,7 +135,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Compatibility Validation
+          name: Compatibility-Validation-${{ inputs.minecraft_loader }}
           path: |
             build/release/
             build/reports/

@@ -14,7 +14,7 @@ Quickly sort Minecraft inventories and containers into a clean, predictable orde
 ### Description Markdown
 
 ```markdown
-InvSort is a lightweight Fabric client mod that adds fast, practical inventory
+InvSort is a lightweight Fabric, Forge, and NeoForge client mod that adds fast, practical inventory
 sorting to Minecraft. It cleans up messy inventories and containers without
 making you manually drag every stack around.
 
@@ -68,8 +68,9 @@ food, or exact items to appear in your preferred sequence.
 
 ## Install note
 
-InvSort does not require a server install. Install Fabric Loader, Fabric API,
-and the InvSort jar for your Minecraft version.
+InvSort does not require a server install. Install the InvSort jar matching
+your Minecraft version and Fabric, Forge, or NeoForge loader. Fabric installs
+also require Fabric API.
 
 It does not add blocks, items, or server mechanics. Server rules still apply,
 so only use it where client-side utility mods are allowed.
@@ -86,7 +87,7 @@ Find items across your inventory and known storage locations with a clean in-gam
 ### Description Markdown
 
 ```markdown
-InvSearch is a lightweight Fabric client mod that adds fast item search to
+InvSearch is a lightweight Fabric, Forge, and NeoForge client mod that adds fast item search to
 Minecraft. It helps you find what your client has seen in your inventory and
 tracked storage, so you can stop opening every chest in the room just to find
 one missing stack.
@@ -129,7 +130,7 @@ enchanted, potion, or component-backed variants, such as `<sil` for Silk Touch.
 - Keeps tracking data separated by singleplayer world or multiplayer server
 - Works client-side in singleplayer, LAN, Realms, and multiplayer where
   client-side utility mods are allowed
-- Optional Fabric server install can send an automatic world/profile name to
+- Optional matching-loader server install can send an automatic world/profile name to
   clients, while still allowing manual profile overrides
 
 ## Good for
@@ -142,11 +143,12 @@ enchanted, potion, or component-backed variants, such as `<sil` for Silk Touch.
 
 ## Install note
 
-InvSearch does not require a server install. Install Fabric Loader, Fabric API,
-and the InvSearch jar for your Minecraft version.
+InvSearch does not require a server install. Install the InvSearch jar matching
+your Minecraft version and Fabric, Forge, or NeoForge loader. Fabric installs
+also require Fabric API.
 
-Server owners may also install the InvSearch jar on a Fabric server. When
-present, the server sends its world name to clients as an optional `auto`
+Server owners may also install the matching InvSearch jar on a Fabric, Forge,
+or NeoForge server. When present, the server sends its world name to clients as an optional `auto`
 tracking profile so players do not need to create/select that profile by hand.
 Players can still switch back to `default` or choose a manual profile.
 
@@ -165,7 +167,7 @@ Run storage catalogue sessions that count your Minecraft base and write clear it
 ### Description Markdown
 
 ```markdown
-InvCatalogue is a lightweight Fabric client mod for counting what is stored
+InvCatalogue is a lightweight Fabric, Forge, and NeoForge client mod for counting what is stored
 across your Minecraft base. Start a catalogue session, open the storage you want
 counted, then generate a clear report of the items your client saw.
 
@@ -222,8 +224,9 @@ from their base item instead of being merged into one total.
 
 ## Install note
 
-InvCatalogue does not require a server install. Install Fabric Loader, Fabric
-API, and the InvCatalogue jar for your Minecraft version.
+InvCatalogue does not require a server install. Install the InvCatalogue jar
+matching your Minecraft version and Fabric, Forge, or NeoForge loader. Fabric
+installs also require Fabric API.
 
 It counts storage your client opens during catalogue sessions. For accurate
 reports, walk through the storage you care about and open each container once.

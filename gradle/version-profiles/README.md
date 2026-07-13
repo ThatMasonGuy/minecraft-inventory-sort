@@ -2,9 +2,9 @@
 
 Loader status and its supported/candidate Minecraft profile sets live in
 `gradle/loader-profiles/<loader>.properties`. Select a loader with
-`-Pminecraft_loader=<fabric|forge|neoforge>`. Only `fabric` is currently
-supported; the Forge and NeoForge manifests intentionally contain no supported
-or candidate Minecraft tuples until their production builds exist.
+`-Pminecraft_loader=<fabric|forge|neoforge>`. All three loaders are supported:
+Fabric owns the full compatibility matrix, while Forge and NeoForge currently
+own the exact smoke-passed `1.21.11` tuple.
 
 Build profiles keep one source tree while letting Gradle swap the Minecraft,
 Fabric Loader, Fabric API, Loom, and Java target versions.
@@ -17,8 +17,8 @@ The default profile is configured in `gradle.properties`:
 
 ```properties
 minecraft_loader=fabric
-supported_minecraft_loaders=fabric
-candidate_minecraft_loaders=forge,neoforge
+supported_minecraft_loaders=fabric,forge,neoforge
+candidate_minecraft_loaders=
 minecraft_version_profile=1.21.11
 ```
 
@@ -37,6 +37,8 @@ Useful commands:
 ```powershell
 .\gradlew.bat printVersionProfile
 .\gradlew.bat buildAllMods
+.\gradlew.bat buildAllMods "-Pminecraft_loader=forge" "-Ploom.platform=forge"
+.\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge" "-Ploom.platform=neoforge"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21.9-1.21.10"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.20-1.20.4"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=26.x"
@@ -59,6 +61,9 @@ Minecraft-profile status, so a candidate loader can never publish a profile
 merely because the same profile is supported on Fabric.
 Each loader manifest also owns `public_release_max_jar_size_bytes`, allowing
 native metadata and jar-in-jar overhead to be bounded independently.
+The Forge root lane delegates its compile, JarJar, and runtime work to the
+isolated native ForgeGradle driver under `forge/`; callers continue to use the
+same root tasks and loader-qualified release paths.
 
 Compatibility-group profiles support these fields:
 

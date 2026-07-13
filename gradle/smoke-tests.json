@@ -210,10 +210,10 @@
       "profile_id": "1.21.11",
       "game_versions": {
         "1.21.11": {
-          "status": "fail",
+          "status": "pass",
           "tested_at": "2026-07-13",
-          "method": "Forge Core source-set runClient pilot",
-          "notes": "Core compiles and packages, but Architectury Loom 1.17.491 plus Forge 61.1.9 fails before mod initialization with ByteBufCodecs NoSuchMethodError; keep candidate-only until the Forge runtime toolchain is corrected."
+          "method": "native ForgeGradle packaged client and dedicated-server smoke tasks",
+          "notes": "Forge release jars launched successfully as standalone and all-public installs with one selected nested Core; InvSearch also passed dedicated-server startup, world creation, marker, and shutdown."
         }
       }
     }

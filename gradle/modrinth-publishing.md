@@ -125,21 +125,24 @@ The public Modrinth project IDs are stored in `gradle.properties`:
 - Inventory Catalogue: `modrinth_inventorycatalogue_project_id`
 
 Fabric API is added as a required project dependency through
-`modrinth_fabric_api_project_id`.
+`modrinth_fabric_api_project_id` for Fabric uploads only. Forge and NeoForge
+artifacts embed Core and do not declare Fabric API.
 
 ## Version Numbers
 
-When only one supported profile exists, Modrinth `version_number` is the mod
-version, such as `2.6.3`.
+When only one loader and one supported profile exist, Modrinth
+`version_number` can be the plain mod version, such as `2.6.3`.
 
-When multiple supported profiles exist, the default `auto` behavior appends the
-loader and profile id to keep Modrinth version entries unique per project, such
+When multiple supported loaders or profiles exist, the default `auto` behavior
+appends the loader and profile id to keep Modrinth version entries unique per project, such
 as:
 
 ```text
 3.0.0+fabric-mc1.21.11
 3.0.0+fabric-mc1.21.9-1.21.10
 3.0.0+fabric-mc1.20-1.20.4
+3.0.0+forge-mc1.21.11
+3.0.0+neoforge-mc1.21.11
 ```
 
 Override with `-Pmodrinth_profile_version_suffix=always` or
@@ -148,8 +151,8 @@ Override with `-Pmodrinth_profile_version_suffix=always` or
 Upload jars are read from `build/release/<loader_id>/<profile_id>/`, and every
 plan entry records `loader_id`, a matching Modrinth `loaders` value, and the
 loader-qualified version number. Fabric entries retain the required Fabric API
-dependency; future Forge and NeoForge entries must declare only dependencies
-their packaged artifacts actually require.
+dependency; Forge and NeoForge entries have no external Core or Fabric API
+dependency because Core is embedded.
 
 ## Useful Options
 
@@ -159,12 +162,14 @@ their packaged artifacts actually require.
 .\gradlew.bat publishModrinthDryRun "-Pmodrinth_featured=true"
 ```
 
-GitHub Actions has a manual `modrinth publish` workflow. Its dry-run mode does
-not require `MODRINTH_TOKEN`; real publishing requires the repository secret
-`MODRINTH_TOKEN`. The workflow installs Java 17, Java 21, and Java 25 toolchains
-before running the full supported-profile publish gate. The `gradle_java_version`
-input controls only the Java runtime used to run Gradle itself; toolchain
-selection still follows each Minecraft profile's `java_version`.
+GitHub Actions has one manual `modrinth publish` workflow for Fabric, Forge,
+and NeoForge. Its validation matrix must complete a dry run for all three
+loaders before any live upload job starts; live loader uploads are serialized.
+Dry-run mode does not require `MODRINTH_TOKEN`; real publishing requires the
+repository secret `MODRINTH_TOKEN`. The workflow installs Java 17, Java 21,
+and Java 25 toolchains before running the full supported-profile publish gate.
+ForgeGradle runs on Java 21; other profile toolchains still follow each
+Minecraft profile's `java_version`.
 
 For normal development, run local fast builds such as `buildAllMods`, commit,
 push, and then use the manual `modrinth publish` workflow when ready to release.
