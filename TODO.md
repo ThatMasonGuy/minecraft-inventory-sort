@@ -1,5 +1,13 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 loader-query checkpoint: legacy-data migration now asks the
+installed `ClientPlatform` for mod versions instead of calling Fabric Loader
+directly. The Fabric adapter preserves the existing friendly-version and
+`not_present` behavior, so migration-registry provenance stays compatible while
+Forge/NeoForge can supply native metadata later. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+client command registration/source types.
+
 Multiloader Phase 3 lifecycle/entrypoint checkpoint: common Core, Sort, Search,
 and Catalogue initializers are now plain loader-neutral methods. Fabric-native
 entrypoint wrappers install `FabricClientPlatform`, which supplies end-of-client

@@ -64,6 +64,8 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Routed installed-mod version lookups for legacy migration records through the
+  client platform contract instead of querying Fabric Loader from common code.
 - Replaced the suite-internal Fabric event factory with a loader-neutral event
   dispatcher while preserving the existing namespace and inventory snapshot
   listener contracts.

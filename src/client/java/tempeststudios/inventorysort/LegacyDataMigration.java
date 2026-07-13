@@ -5,9 +5,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import tempeststudios.inventorysort.core.InventorySortCore;
+import tempeststudios.inventorysort.platform.ClientPlatforms;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -506,10 +506,7 @@ public final class LegacyDataMigration {
     }
 
     private static String versionOf(String modId) {
-        return FabricLoader.getInstance()
-                .getModContainer(modId)
-                .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .orElse("not_present");
+        return ClientPlatforms.get().modVersion(modId);
     }
 
     private interface LegacyFileCopy {
