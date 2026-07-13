@@ -11,7 +11,7 @@
   "environment": "*",
   "entrypoints": {
     "main": ["tempeststudios.inventorysort.InventorySearchServer"],
-    "client": ["tempeststudios.inventorysort.InventorySearchClient"]
+    "client": ["tempeststudios.inventorysort.platform.fabric.InventorySearchFabricClient"]
   },
   "mixins": ["inventorysearch.mixins.json"],
   "depends": {

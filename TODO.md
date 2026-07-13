@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 lifecycle/entrypoint checkpoint: common Core, Sort, Search,
+and Catalogue initializers are now plain loader-neutral methods. Fabric-native
+entrypoint wrappers install `FabricClientPlatform`, which supplies end-of-client
+tick registration to Core profile management, InvSearch sampling, and the smoke
+harness through the shared `ClientPlatform` contract. Fabric metadata points to
+the wrappers, leaving common initializers free of Fabric entrypoint and tick
+types. The first build caught explicit source-set filters excluding the new
+module-local platform packages; each module now includes its platform package.
+Verification: PASS `.\gradlew.bat buildAllMods --no-daemon --console=plain`.
+Next boundary: loader environment and installed-mod metadata queries.
+
 Multiloader Phase 3 event-boundary checkpoint: replaced Fabric API's generic
 `Event`/`EventFactory` dependency in the suite-internal namespace, container
 snapshot, and inventory snapshot bus with a small loader-neutral

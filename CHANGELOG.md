@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added a client platform contract plus Fabric entrypoint adapters so shared
+  initializers and end-of-tick callbacks no longer implement or call Fabric
+  lifecycle APIs directly.
 - Added loader manifests and loader-qualified release, smoke-test, and Modrinth
   plan identities. Fabric remains the only supported loader, while Forge and
   NeoForge are explicitly candidate-only with no publishable tuples.

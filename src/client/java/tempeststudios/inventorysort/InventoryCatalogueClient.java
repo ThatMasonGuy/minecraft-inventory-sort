@@ -1,15 +1,16 @@
 package tempeststudios.inventorysort;
 
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import org.slf4j.Logger;
 import tempeststudios.inventorysort.core.InventorySortCore;
 
-public class InventoryCatalogueClient implements ClientModInitializer {
+public final class InventoryCatalogueClient {
     public static final Logger LOGGER = InventorySortCore.LOGGER;
 
-    @Override
-    public void onInitializeClient() {
+    private InventoryCatalogueClient() {
+    }
+
+    public static void initializeClient() {
         LOGGER.info("Initializing Inventory Catalogue Mod");
         InventoryCatalogueFeature.initialize();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {

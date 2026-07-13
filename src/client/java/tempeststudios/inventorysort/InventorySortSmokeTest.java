@@ -1,9 +1,9 @@
 package tempeststudios.inventorysort;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import tempeststudios.inventorysort.core.InventorySortCore;
+import tempeststudios.inventorysort.platform.ClientPlatforms;
 
 public final class InventorySortSmokeTest {
     private static final Logger LOGGER = InventorySortCore.LOGGER;
@@ -29,7 +29,7 @@ public final class InventorySortSmokeTest {
         LOGGER.info("Inventory Sort automated smoke test armed");
         startWatchdog();
         forceLoadMixinTargets();
-        ClientTickEvents.END_CLIENT_TICK.register(InventorySortSmokeTest::tick);
+        ClientPlatforms.get().registerEndClientTick(InventorySortSmokeTest::tick);
     }
 
     private static void startWatchdog() {

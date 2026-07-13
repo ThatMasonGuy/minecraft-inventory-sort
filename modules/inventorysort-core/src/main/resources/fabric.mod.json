@@ -10,7 +10,7 @@
   "icon": "assets/inventory-sort/icon.png",
   "environment": "*",
   "entrypoints": {
-    "client": ["tempeststudios.inventorysort.InventorySortCoreClient"]
+    "client": ["tempeststudios.inventorysort.platform.fabric.InventorySortCoreFabricClient"]
   },
   "mixins": ["inventorysort-core.mixins.json"],
   "depends": {

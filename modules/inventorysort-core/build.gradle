@@ -17,6 +17,7 @@ sourceSets {
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/api/**"
 			include "tempeststudios/inventorysort/core/**"
+			include "tempeststudios/inventorysort/platform/**"
 			include "tempeststudios/inventorysort/compat/core/**"
 			include "tempeststudios/inventorysort/ContainerIdentity.java"
 			include "tempeststudios/inventorysort/ContainerPositionCapture.java"

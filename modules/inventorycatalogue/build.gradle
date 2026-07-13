@@ -16,6 +16,7 @@ sourceSets {
 		java {
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/catalogue/**"
+			include "tempeststudios/inventorysort/platform/**"
 			include "tempeststudios/inventorysort/CatalogReportBrowserScreen.java"
 			include "tempeststudios/inventorysort/CatalogReportHistory.java"
 			include "tempeststudios/inventorysort/CatalogReportSnapshot.java"
