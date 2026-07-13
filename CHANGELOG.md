@@ -58,6 +58,11 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Selected Architectury Loom for the first loader-aware build pilot after
+  disposable Minecraft 1.21.11 builds succeeded for Fabric, Forge, and
+  NeoForge on the existing Gradle 9.4 / Java 21 toolchain. Kept ForgeGradle on
+  record as an isolated Gradle 8 fallback and left the supported Fabric build
+  path unchanged pending loader-aware parity work.
 - Bumped the active development lane to `3.4.0` after the official `3.3.0`
   launch.
 - Updated Minecraft 26.x support for final `26.2`: the supported release

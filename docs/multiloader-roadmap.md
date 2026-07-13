@@ -1,6 +1,7 @@
 # Fabric, Forge, and NeoForge Roadmap
 
-Status: planning checkpoint on `codex/forge-neoforge-multiloader`.
+Status: Phase 1 complete on `codex/forge-neoforge-multiloader`; Phase 2 is the
+active checkpoint.
 
 This roadmap adds Forge and NeoForge without weakening the existing Fabric
 release guarantees. It is an architecture and delivery plan only: the current
@@ -160,6 +161,42 @@ Choose the smallest approach that proves all of the following:
 Default to isolated platform builds if a unified plugin stack requires dropping
 or weakening a working Fabric profile. Record the spike result in this file,
 `TODO.md`, and `CHANGELOG.md` before beginning the source refactor.
+
+### Phase 1 Decision (2026-07-13)
+
+Use Architectury Loom as the loader-aware pilot build stack, behind new
+loader-aware tasks and without replacing the current Fabric build until Phase 2
+proves byte-for-byte contract parity at the release-model level.
+
+Evidence:
+
+- Official loader Maven metadata makes Minecraft `1.21.11` the newest stable
+  current Fabric target with production Forge and NeoForge artifacts:
+  Fabric Loader `0.18.4`, Forge `61.1.9`, and NeoForge `21.11.42`.
+- A disposable Architectury Loom `1.17.491` multi-project build configured and
+  built Fabric, Forge, and NeoForge `1.21.11` artifacts on the repository's
+  existing Gradle `9.4.0` and Java 21 toolchain. Forge setup needed the same
+  practical 4 GiB heap class already used by this repository; after that the
+  warm build completed successfully.
+- A disposable ModDevGradle `2.0.141` NeoForge build also passed on Gradle
+  `9.4.0`.
+- ForgeGradle `6.0.54` rejected Gradle 9.x by design, then passed when isolated
+  on Gradle `8.14.3`. That route is viable but introduces a second wrapper and
+  build-lifecycle lane without improving the pilot's artifact contract.
+- The untouched current pipeline passed `buildAllMods` and rebuilt all eight
+  supported Fabric profiles with `buildAllVersions` after the spikes.
+
+The isolated official-plugin route remains the fallback if a real feature jar,
+native run, nested Core package, or supported Minecraft lane exposes a Loom
+gap. Phase 2 must keep Fabric as the only supported loader and must add loader
+identity around the existing build rather than silently changing its output.
+
+Availability research also established that loader support cannot be modeled
+as a Cartesian product. For example, NeoForge starts at Minecraft `1.20.2`,
+several intermediate versions exist only as beta artifacts, final `26.2` has
+Forge `65.0.3` and NeoForge `26.2.0.12-beta`, and neither non-Fabric loader has
+an artifact for `26.3-snapshot-1`. Phase 7 will promote exact tuples only after
+their native toolchain and smoke evidence exist.
 
 ## Loader-Aware Profile Model
 

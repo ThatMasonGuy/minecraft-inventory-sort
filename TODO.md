@@ -1,18 +1,22 @@
 # Inventory Mods TODO
 
-Multiloader planning checkpoint: development has moved to the dedicated
-`codex/forge-neoforge-multiloader` branch for a staged Fabric + Forge + NeoForge
-migration. Added `docs/multiloader-roadmap.md` with the current Fabric-coupling
-audit, common/platform source boundaries, loader-aware profile and artifact
-model, exact-runtime smoke requirements, and one guarded matrix/aggregate/
-publish workflow design. Current release support remains Fabric-only; no Forge
-or NeoForge jar is supported or publishable yet. The next major checkpoint is a
-loader-availability inventory plus two disposable build-tool spikes: first test
-whether one current Loom-family build can preserve all existing Fabric lanes,
-then compare isolated Fabric Loom / ForgeGradle / NeoForge platform builds under
-one orchestrating workflow. Select the build architecture and pilot Minecraft
-version from evidence before refactoring source or changing the working Fabric
-pipeline. Planning verification: PASS `git diff --check`.
+Multiloader Phase 1 checkpoint: official Maven inventory selected Minecraft
+`1.21.11` as the newest stable current target with Fabric Loader `0.18.4`,
+Forge `61.1.9`, and NeoForge `21.11.42`. Disposable builds proved Architectury
+Loom `1.17.491` can configure and build all three loaders on the repository's
+existing Gradle `9.4.0` / Java 21 toolchain, and ModDevGradle `2.0.141` also
+builds NeoForge there. ForgeGradle `6.0.54` rejects Gradle 9.x but passed in an
+isolated Gradle `8.14.3` spike, so it remains a fallback rather than adding a
+second wrapper immediately. Selected architecture: introduce Architectury Loom
+behind loader-aware pilot tasks while leaving the current Fabric pipeline
+untouched until parity is proven. Current release support remains Fabric-only;
+Forge and NeoForge stay candidates. Verification: PASS disposable three-loader
+Architectury build; PASS disposable isolated NeoForge and Forge builds; PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; PASS
+`.\gradlew.bat buildAllVersions --no-daemon --console=plain` across all eight
+supported Fabric profiles. Next checkpoint: add loader identity to profiles,
+release paths, verification, smoke keys, and upload plans while preserving the
+existing 24-upload Fabric dry-run contract.
 
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now
