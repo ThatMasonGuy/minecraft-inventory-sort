@@ -1,7 +1,9 @@
 # Smoke Test Matrix
 
 `gradle/smoke-tests.json` records client launch smoke-test status for each
-release compatibility profile.
+loader/release compatibility profile. Schema version 2 keys every record as
+`<loader_id>/<profile_id>` and repeats `loader_id` inside the record so
+different loaders can never share evidence accidentally.
 
 Status meanings:
 
@@ -10,7 +12,9 @@ Status meanings:
   client launch smoke test.
 - `fail`: this Minecraft version has been tested and currently fails.
 
-Only profiles listed in `supported_minecraft_version_profiles` are publishable.
+Only profiles listed in the selected loader manifest's
+`supported_minecraft_version_profiles` are publishable, and only loaders listed
+in `supported_minecraft_loaders` may configure a production build.
 `verifySmokeTestMatrix` fails if any supported profile/version is missing a
 passing smoke record. Profiles listed in `candidate_minecraft_version_profiles`
 must be present in the matrix, but may stay `pending` or `fail` while they are
@@ -57,7 +61,8 @@ with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
 process cannot hold a GitHub runner until the workflow-level timeout.
 
 Normal push/PR builds intentionally run only `buildAllMods` for the default
-profile. Use local full smoke testing only when you specifically need it; the
+loader/profile. Generated smoke mod lists and run directories include both
+identities. Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility
 validation` workflow can run `smokeTestSelectedClients` with specific

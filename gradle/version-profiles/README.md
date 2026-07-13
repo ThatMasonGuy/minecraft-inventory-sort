@@ -1,4 +1,10 @@
-# Minecraft Version Profiles
+# Loader and Minecraft Version Profiles
+
+Loader status and its supported/candidate Minecraft profile sets live in
+`gradle/loader-profiles/<loader>.properties`. Select a loader with
+`-Pminecraft_loader=<fabric|forge|neoforge>`. Only `fabric` is currently
+supported; the Forge and NeoForge manifests intentionally contain no supported
+or candidate Minecraft tuples until their production builds exist.
 
 Build profiles keep one source tree while letting Gradle swap the Minecraft,
 Fabric Loader, Fabric API, Loom, and Java target versions.
@@ -10,15 +16,16 @@ and published for several compatible Minecraft versions.
 The default profile is configured in `gradle.properties`:
 
 ```properties
+minecraft_loader=fabric
+supported_minecraft_loaders=fabric
+candidate_minecraft_loaders=forge,neoforge
 minecraft_version_profile=1.21.11
-supported_minecraft_version_profiles=1.20-1.20.4,1.20.5-1.20.6,1.21-1.21.5,1.21.6-1.21.8,1.21.9-1.21.10,1.21.11,26.x,26.3-snapshot-1
-candidate_minecraft_version_profiles=
 ```
 
 The supported/candidate lists contain profile file names without the
 `.properties` extension. Release output folders and Modrinth version suffixes
 use the profile's `profile_id`, so a file such as `26.x.properties` can build
-and publish under `build/release/26.1-26.2/`.
+and publish under `build/release/fabric/26.1-26.2/`.
 
 Use the fewest supported build profiles that can honestly cover the tested
 runtime set. Prefer broadening a compatibility group when one compiled jar can
@@ -46,7 +53,10 @@ through one of `JAVA_HOME`, `JAVA_HOME_17_X64`, `JAVA_HOME_21_X64`, or
 `JAVA_HOME_25_X64`. GitHub Actions installs the needed toolchains for manual
 compatibility validation and publishing.
 
-Release jars are collected under `build/release/<profile_id>/`.
+Release jars are collected under
+`build/release/<loader_id>/<profile_id>/`. Loader status is independent from
+Minecraft-profile status, so a candidate loader can never publish a profile
+merely because the same profile is supported on Fabric.
 
 Compatibility-group profiles support these fields:
 

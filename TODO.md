@@ -1,22 +1,26 @@
 # Inventory Mods TODO
 
-Multiloader Phase 1 checkpoint: official Maven inventory selected Minecraft
-`1.21.11` as the newest stable current target with Fabric Loader `0.18.4`,
-Forge `61.1.9`, and NeoForge `21.11.42`. Disposable builds proved Architectury
-Loom `1.17.491` can configure and build all three loaders on the repository's
-existing Gradle `9.4.0` / Java 21 toolchain, and ModDevGradle `2.0.141` also
-builds NeoForge there. ForgeGradle `6.0.54` rejects Gradle 9.x but passed in an
-isolated Gradle `8.14.3` spike, so it remains a fallback rather than adding a
-second wrapper immediately. Selected architecture: introduce Architectury Loom
-behind loader-aware pilot tasks while leaving the current Fabric pipeline
-untouched until parity is proven. Current release support remains Fabric-only;
-Forge and NeoForge stay candidates. Verification: PASS disposable three-loader
-Architectury build; PASS disposable isolated NeoForge and Forge builds; PASS
-`.\gradlew.bat buildAllMods --no-daemon --console=plain`; PASS
-`.\gradlew.bat buildAllVersions --no-daemon --console=plain` across all eight
-supported Fabric profiles. Next checkpoint: add loader identity to profiles,
-release paths, verification, smoke keys, and upload plans while preserving the
-existing 24-upload Fabric dry-run contract.
+Multiloader Phases 1-2 checkpoint: Minecraft `1.21.11` is the pilot for Fabric
+Loader `0.18.4`, Forge `61.1.9`, and NeoForge `21.11.42`; disposable builds
+selected Architectury Loom `1.17.491` on the existing Gradle 9.4 / Java 21
+toolchain, with isolated ForgeGradle 6.0.54 on Gradle 8.14.3 retained as a
+fallback. Added repository-controlled loader manifests with Fabric supported
+and Forge/NeoForge candidate-only, empty tuple sets. Release output is now
+`build/release/<loader_id>/<profile_id>/`; native jar verification rejects
+mixed loader metadata; smoke schema v2, mod-list paths, and run paths use
+loader/profile identity; and Modrinth plans record loader id, loader-qualified
+version numbers, and loader-matched dependencies. A clean eight-profile rebuild
+produced exactly 24 jars under `build/release/fabric/` with no legacy flat
+output. Candidate guard verification rejects `-Pminecraft_loader=forge` before
+project evaluation. Verification: PASS disposable unified and isolated build
+spikes; PASS `.\gradlew.bat clean buildAllVersions verifySmokeTestMatrix
+--no-daemon --console=plain`; PASS 24-entry plan-only dry run; PASS unskipped
+`.\gradlew.bat publishModrinthDryRun --no-daemon --console=plain` in 1h 12m
+32s, covering the complete supported Fabric client/server gate and producing 24
+Fabric upload entries across eight unique `3.4.0+fabric-mc<profile>` version
+numbers. No API upload was performed. Next checkpoint: extract narrow
+loader-neutral platform contracts one surface at a time, retaining Fabric
+adapters and running `buildAllMods` after each boundary.
 
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now

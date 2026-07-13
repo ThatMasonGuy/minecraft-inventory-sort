@@ -4,6 +4,21 @@ plugins {
 	id 'net.fabricmc.fabric-loom' apply false
 }
 
+def loaderProfileName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+def loaderProfileFile = file("gradle/loader-profiles/${loaderProfileName}.properties")
+if (!loaderProfileFile.isFile()) {
+	throw new GradleException("Unknown Minecraft loader '${loaderProfileName}'. Add ${loaderProfileFile}.")
+}
+def loaderProfile = new Properties()
+loaderProfileFile.withInputStream { loaderProfile.load(it) }
+def loaderId = loaderProfile.getProperty('loader_id')?.trim()
+if (!loaderId || loaderId != loaderProfileName) {
+	throw new GradleException("Loader profile '${loaderProfileName}' must declare loader_id=${loaderProfileName}.")
+}
+if (loaderProfile.getProperty('build_plugin_family') != 'fabric-loom') {
+	throw new GradleException("Loader '${loaderId}' is candidate-only and has no production build configured yet.")
+}
+
 def versionProfileName = providers.gradleProperty('minecraft_version_profile')
 		.orElse(providers.gradleProperty('target_minecraft_version'))
 		.orElse('1.21.11')
@@ -35,6 +50,8 @@ def selectedMinecraftVersion = versionProfile.getProperty('minecraft_version')
 
 ext.minecraft_version_profile = versionProfileName
 ext.minecraft_version_profile_id = profileProperty('profile_id', versionProfileName)
+ext.minecraft_loader = loaderId
+ext.minecraft_loader_status = loaderProfile.getProperty('status') ?: 'candidate'
 ext.minecraft_version = selectedMinecraftVersion
 ext.loader_version = versionProfile.getProperty('loader_version')
 ext.loom_version = versionProfile.getProperty('loom_version')
@@ -94,7 +111,7 @@ def publicFeatureModrinthProjects = [
 				projectIdProperty: 'modrinth_inventorycatalogue_project_id'
 		]
 ]
-def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_version_profile_id}")
+def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${minecraft_version_profile_id}")
 def profileListProperty = { String key, String defaultValue ->
 	(findProperty(key) ?: defaultValue)
 			.toString()
@@ -102,8 +119,23 @@ def profileListProperty = { String key, String defaultValue ->
 			.collect { it.trim() }
 			.findAll { !it.isEmpty() }
 }
-def supportedMinecraftVersionProfiles = profileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
-def candidateMinecraftVersionProfiles = profileListProperty('candidate_minecraft_version_profiles', '')
+def loaderProfileListProperty = { String key, String defaultValue ->
+	def value = loaderProfile.getProperty(key)
+	(value != null && !value.isBlank() ? value : defaultValue)
+			.split(',')
+			.collect { it.trim() }
+			.findAll { !it.isEmpty() }
+}
+def supportedMinecraftLoaders = profileListProperty('supported_minecraft_loaders', 'fabric')
+def candidateMinecraftLoaders = profileListProperty('candidate_minecraft_loaders', 'forge,neoforge')
+if (!supportedMinecraftLoaders.contains(minecraft_loader)) {
+	throw new GradleException("Loader '${minecraft_loader}' is not supported; supported loaders: ${supportedMinecraftLoaders.join(', ')}.")
+}
+if (!(supportedMinecraftLoaders as Set).intersect(candidateMinecraftLoaders as Set).isEmpty()) {
+	throw new GradleException('A loader cannot be both supported and candidate.')
+}
+def supportedMinecraftVersionProfiles = loaderProfileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
+def candidateMinecraftVersionProfiles = loaderProfileListProperty('candidate_minecraft_version_profiles', '')
 def validationMinecraftVersionProfiles = (supportedMinecraftVersionProfiles + candidateMinecraftVersionProfiles).unique()
 def smokeTestRequiredMinecraftVersionProfiles = profileListProperty(
 		'smoke_test_required_minecraft_version_profiles',
@@ -161,6 +193,16 @@ def profileGameVersionsFor = { Properties profile ->
 			.findAll { !it.isEmpty() }
 }
 
+def loadLoaderProfile = { String requestedLoader ->
+	def requestedFile = file("gradle/loader-profiles/${requestedLoader}.properties")
+	if (!requestedFile.isFile()) {
+		throw new GradleException("Unknown Minecraft loader '${requestedLoader}'. Add ${requestedFile}.")
+	}
+	def requestedProfile = new Properties()
+	requestedFile.withInputStream { requestedProfile.load(it) }
+	return requestedProfile
+}
+
 subprojects {
 	apply plugin: rootProject.loom_plugin_id
 	apply plugin: 'maven-publish'
@@ -199,6 +241,7 @@ subprojects {
 				mixin_compatibility_level: "JAVA_${rootProject.target_java_version}",
 				minecraft_dependency: rootProject.minecraft_dependency,
 				minecraft_version_profile_id: rootProject.minecraft_version_profile_id,
+				loader_id: rootProject.minecraft_loader,
 				compat_group: rootProject.compat_group,
 				modrinth_game_versions: rootProject.modrinth_game_versions.join(',')
 		]
@@ -300,7 +343,8 @@ subprojects {
 			}
 			args('--width', '854', '--height', '480')
 			def smokeRunId = smokeInstallSet != null && !smokeInstallSet.toString().isBlank() ? smokeInstallSet.toString() : 'default'
-			workingDir rootProject.layout.buildDirectory.dir("smoke-run/${rootProject.minecraft_version_profile}/${project.name}/${smokeRunId}").get().asFile
+			jvmArgs("-Dinventorysort.smokeLoader=${rootProject.minecraft_loader}")
+			workingDir rootProject.layout.buildDirectory.dir("smoke-run/${rootProject.minecraft_loader}/${rootProject.minecraft_version_profile}/${project.name}/${smokeRunId}").get().asFile
 		}
 	}
 }
@@ -332,7 +376,7 @@ tasks.register('verifyReleaseJars') {
 		String expectedJavaDependency = ">=${rootProject.target_java_version}"
 
 		publicFeatureProjects.each { featureProject ->
-			def releaseJar = layout.buildDirectory.file("release/${minecraft_version_profile_id}/${featureProject.base.archivesName.get()}-${version}.jar").get().asFile
+			def releaseJar = layout.buildDirectory.file("release/${minecraft_loader}/${minecraft_version_profile_id}/${featureProject.base.archivesName.get()}-${version}.jar").get().asFile
 			if (!releaseJar.isFile()) {
 				throw new GradleException("Missing release jar: ${releaseJar}")
 			}
@@ -352,6 +396,9 @@ tasks.register('verifyReleaseJars') {
 				def modJsonEntry = zip.getEntry('fabric.mod.json')
 				if (modJsonEntry == null) {
 					throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
+				}
+				if (zip.getEntry('META-INF/mods.toml') != null || zip.getEntry('META-INF/neoforge.mods.toml') != null) {
+					throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
 				}
 				zip.getInputStream(modJsonEntry).withCloseable { stream ->
 					fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
@@ -416,15 +463,22 @@ tasks.register('verifySmokeTestMatrix') {
 		}
 
 		def smokeMatrix = new groovy.json.JsonSlurper().parse(smokeFile)
+		if (smokeMatrix.schema_version != 2) {
+			throw new GradleException("Smoke-test matrix schema_version must be 2 for loader-aware keys.")
+		}
 		def profilesNode = smokeMatrix.profiles ?: [:]
 		def validStatuses = ['pass', 'pending', 'fail'] as Set
 
 		smokeTestRequiredMinecraftVersionProfiles.each { profileName ->
 			def profile = loadVersionProfile(profileName)
 			def profileId = profileIdFor(profileName, profile)
-			def smokeProfile = profilesNode[profileId]
+			def smokeKey = "${minecraft_loader}/${profileId}"
+			def smokeProfile = profilesNode[smokeKey]
 			if (!smokeProfile) {
-				throw new GradleException("Smoke-test matrix is missing required profile '${profileId}'.")
+				throw new GradleException("Smoke-test matrix is missing required profile '${smokeKey}'.")
+			}
+			if (smokeProfile.loader_id != minecraft_loader) {
+				throw new GradleException("Smoke-test profile '${smokeKey}' must declare loader_id=${minecraft_loader}.")
 			}
 
 			profileGameVersionsFor(profile).each { gameVersion ->
@@ -447,9 +501,13 @@ tasks.register('verifySmokeTestMatrix') {
 		candidateMinecraftVersionProfiles.each { profileName ->
 			def profile = loadVersionProfile(profileName)
 			def profileId = profileIdFor(profileName, profile)
-			def smokeProfile = profilesNode[profileId]
+			def smokeKey = "${minecraft_loader}/${profileId}"
+			def smokeProfile = profilesNode[smokeKey]
 			if (!smokeProfile) {
-				throw new GradleException("Smoke-test matrix is missing candidate profile '${profileId}'. Add pending records before CI validation.")
+				throw new GradleException("Smoke-test matrix is missing candidate profile '${smokeKey}'. Add pending records before CI validation.")
+			}
+			if (smokeProfile.loader_id != minecraft_loader) {
+				throw new GradleException("Smoke-test profile '${smokeKey}' must declare loader_id=${minecraft_loader}.")
 			}
 
 			profileGameVersionsFor(profile).each { gameVersion ->
@@ -471,11 +529,41 @@ tasks.register('verifySmokeTestMatrix') {
 	}
 }
 
+tasks.register('verifyLoaderProfiles') {
+	group = 'verification'
+	description = 'Verifies supported and candidate loader manifests cannot overlap or publish prematurely.'
+
+	doLast {
+		(supportedMinecraftLoaders + candidateMinecraftLoaders).unique().each { requestedLoader ->
+			def requestedProfile = loadLoaderProfile(requestedLoader)
+			if (requestedProfile.getProperty('loader_id') != requestedLoader) {
+				throw new GradleException("Loader profile '${requestedLoader}' must declare loader_id=${requestedLoader}.")
+			}
+			def expectedStatus = supportedMinecraftLoaders.contains(requestedLoader) ? 'supported' : 'candidate'
+			if (requestedProfile.getProperty('status') != expectedStatus) {
+				throw new GradleException("Loader profile '${requestedLoader}' must declare status=${expectedStatus}.")
+			}
+			def supportedProfiles = (requestedProfile.getProperty('supported_minecraft_version_profiles') ?: '')
+					.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+			def candidateProfiles = (requestedProfile.getProperty('candidate_minecraft_version_profiles') ?: '')
+					.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+			if (!(supportedProfiles as Set).intersect(candidateProfiles as Set).isEmpty()) {
+				throw new GradleException("Loader '${requestedLoader}' has Minecraft profiles listed as both supported and candidate.")
+			}
+			if (expectedStatus == 'candidate' && !supportedProfiles.isEmpty()) {
+				throw new GradleException("Candidate loader '${requestedLoader}' cannot contain supported Minecraft profiles.")
+			}
+			(supportedProfiles + candidateProfiles).each { profileName -> loadVersionProfile(profileName) }
+		}
+	}
+}
+
 tasks.register('printVersionProfile') {
 	group = 'help'
 	description = 'Prints the active Minecraft/Fabric build profile.'
 
 	doLast {
+		println "Minecraft loader: ${minecraft_loader} (${minecraft_loader_status})"
 		println "Minecraft version profile: ${minecraft_version_profile}"
 		println "Profile id: ${minecraft_version_profile_id}"
 		println "Minecraft: ${minecraft_version}"
@@ -502,6 +590,7 @@ tasks.register('buildAllMods') {
 	dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
 	dependsOn tasks.named('collectReleaseJars')
 	dependsOn tasks.named('verifyReleaseJars')
+	dependsOn tasks.named('verifyLoaderProfiles')
 }
 
 def safeTaskSuffix = { String value ->
@@ -521,6 +610,7 @@ def registerProfileBuildTasks = { List<String> profiles, String taskPrefix, Stri
 			description = "${descriptionPrefix} ${profile}."
 			commandLine gradleWrapperExecutable,
 					'buildAllMods',
+					"-Pminecraft_loader=${minecraft_loader}",
 					"-Pminecraft_version_profile=${profile}",
 					'--no-daemon',
 					'--console=plain'
@@ -624,17 +714,18 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 	profilesForSmoke.each { profileName ->
 		def profile = loadVersionProfile(profileName)
 		def profileId = profileIdFor(profileName, profile)
-		def releaseJarDirectory = layout.buildDirectory.dir("release/${profileId}")
+		def releaseJarDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}")
 		def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
 		def gameVersionsForSmoke = applySelectionFilters ? filteredSmokeGameVersions(profile) : profileGameVersionsFor(profile)
 
 		gameVersionsForSmoke.each { gameVersion ->
 			installSetsForSmoke.each { installSet ->
 				def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(gameVersion)}${installSet.taskSuffix}"
-				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${profileId}/${gameVersion}/${installSet.id}.txt")
+				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${minecraft_loader}/${profileId}/${gameVersion}/${installSet.id}.txt")
 				def runArguments = [
 						gradleWrapperExecutable,
 						':smokelaunch:runClient',
+						"-Pminecraft_loader=${minecraft_loader}",
 						"-Pminecraft_version_profile=${gameVersion}",
 						'-Pinventorysort_smoke_test=true',
 						"-Pinventorysort_smoke_release_profile=${profileId}",
@@ -738,12 +829,13 @@ tasks.register('smokeTestSelectedClients') {
 }
 
 def registerInventorySearchServerSmokeTask = { String taskName, String profileName, String profileId, Provider<Directory> releaseJarDirectory, Object buildDependency ->
-	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${profileId}/inventorysearch-server.txt")
+	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${minecraft_loader}/${profileId}/inventorysearch-server.txt")
 	def serverSmokeLog = file('modules/smokelaunch/run/logs/latest.log')
 	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/${taskName}")
 	def runArguments = [
 			gradleWrapperExecutable,
 			':smokelaunch:runServer',
+			"-Pminecraft_loader=${minecraft_loader}",
 			"-Pminecraft_version_profile=${profileName}",
 			"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}",
 			'-Pinventorysearch_server_smoke_test=true'
@@ -805,7 +897,7 @@ def registerInventorySearchServerSmokeTasks = { List<String> profiles, String ta
 				taskName,
 				profileName,
 				profileId,
-				layout.buildDirectory.dir("release/${profileId}"),
+				layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}"),
 				tasks.named(buildTaskName))
 
 		if (previousServerSmokeTask != null) {
@@ -895,13 +987,13 @@ def modrinthChangelogText = {
 	return notes
 }
 
-def modrinthVersionNumberFor = { String profileId ->
+def modrinthVersionNumberFor = { String loader, String profileId ->
 	def suffixMode = modrinthProperty('modrinth_profile_version_suffix', 'auto')
 	if (!['auto', 'always', 'never'].contains(suffixMode)) {
 		throw new GradleException("modrinth_profile_version_suffix must be auto, always, or never.")
 	}
 	if (suffixMode == 'always' || (suffixMode == 'auto' && supportedMinecraftVersionProfiles.size() > 1)) {
-		return "${mod_version}+mc${profileId}"
+		return "${mod_version}+${loader}-mc${profileId}"
 	}
 	return mod_version.toString()
 }
@@ -936,7 +1028,7 @@ def modrinthUploadPlans = {
 			}
 
 			def releaseJar = layout.buildDirectory
-					.file("release/${profileId}/${featureProject.base.archivesName.get()}-${version}.jar")
+					.file("release/${minecraft_loader}/${profileId}/${featureProject.base.archivesName.get()}-${version}.jar")
 					.get()
 					.asFile
 			if (!releaseJar.isFile()) {
@@ -951,15 +1043,15 @@ def modrinthUploadPlans = {
 				])
 			}
 
-			def versionNumber = modrinthVersionNumberFor(profileId)
+			def versionNumber = modrinthVersionNumberFor(minecraft_loader, profileId)
 			def data = [
-					name          : "${feature.displayName} ${mod_version} for Minecraft ${profileId}",
+					name          : "${feature.displayName} ${mod_version} for ${minecraft_loader.capitalize()} Minecraft ${profileId}",
 					version_number: versionNumber,
 					changelog     : changelog,
 					dependencies  : dependencies,
 					game_versions : gameVersions,
 					version_type  : versionType,
-					loaders       : ['fabric'],
+					loaders       : [minecraft_loader],
 					featured      : featured,
 					project_id    : projectId,
 					file_parts    : ['file'],
@@ -971,6 +1063,7 @@ def modrinthUploadPlans = {
 
 			plans.add([
 					displayName: feature.displayName,
+					loaderId   : minecraft_loader,
 					profileId  : profileId,
 					gameVersions: gameVersions,
 					jar        : releaseJar,
@@ -989,6 +1082,7 @@ def writeModrinthUploadPlan = { List<Map> plans ->
 	def printablePlans = plans.collect { plan ->
 		[
 				mod              : plan.displayName,
+				loader_id        : plan.loaderId,
 				profile_id       : plan.profileId,
 				project_id       : plan.data.project_id,
 				version_number   : plan.data.version_number,
@@ -1007,7 +1101,7 @@ def writeModrinthUploadPlan = { List<Map> plans ->
 
 def printModrinthUploadPlan = { List<Map> plans ->
 	plans.each { plan ->
-		println "Modrinth plan: ${plan.displayName} ${plan.data.version_number} profile=${plan.profileId} project=${plan.data.project_id} games=${plan.gameVersions.join(',')} jar=${plan.jar.name}"
+		println "Modrinth plan: ${plan.displayName} ${plan.data.version_number} loader=${plan.loaderId} profile=${plan.profileId} project=${plan.data.project_id} games=${plan.gameVersions.join(',')} jar=${plan.jar.name}"
 	}
 }
 
@@ -1109,5 +1203,6 @@ tasks.named('build') {
 
 tasks.named('check') {
 	dependsOn tasks.named('verifyReleaseJars')
+	dependsOn tasks.named('verifyLoaderProfiles')
 	dependsOn tasks.named('verifySmokeTestMatrix')
 }

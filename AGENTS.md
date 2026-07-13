@@ -120,10 +120,11 @@ Examples of major boundaries for this project:
   existing compatibility-group profile when one compiled jar can cover multiple
   exact smoke-tested runtimes; add a new supported profile only when source,
   dependency, metadata, or runtime validation proves the jar must split.
-- `supported_minecraft_version_profiles` and
-  `candidate_minecraft_version_profiles` list profile file names. Release
-  folders and Modrinth version suffixes use each profile's `profile_id`, which
-  can be broader than the file name.
+- Each `gradle/loader-profiles/<loader>.properties` manifest owns its
+  `supported_minecraft_version_profiles` and
+  `candidate_minecraft_version_profiles` lists. Release folders use
+  `<loader_id>/<profile_id>`, and Modrinth suffixes use both identities;
+  `profile_id` can be broader than the profile file name.
 - For the final Minecraft 26.2 lane, keep `26.x.properties` as the single
   supported release profile unless real API/dependency drift proves a split is
   necessary. It compiles from final `26.2`, publishes with profile id

@@ -1,7 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "profiles": {
-    "1.21.11": {
+    "fabric/1.21.11": {
+      "loader_id": "fabric",
       "profile_id": "1.21.11",
       "game_versions": {
         "1.21.11": {
@@ -12,7 +13,8 @@
         }
       }
     },
-    "1.21.9-1.21.10": {
+    "fabric/1.21.9-1.21.10": {
+      "loader_id": "fabric",
       "profile_id": "1.21.9-1.21.10",
       "game_versions": {
         "1.21.9": {
@@ -29,7 +31,8 @@
         }
       }
     },
-    "1.21.6-1.21.8": {
+    "fabric/1.21.6-1.21.8": {
+      "loader_id": "fabric",
       "profile_id": "1.21.6-1.21.8",
       "game_versions": {
         "1.21.6": {
@@ -52,7 +55,8 @@
         }
       }
     },
-    "1.21-1.21.5": {
+    "fabric/1.21-1.21.5": {
+      "loader_id": "fabric",
       "profile_id": "1.21-1.21.5",
       "game_versions": {
         "1.21": {
@@ -93,7 +97,8 @@
         }
       }
     },
-    "1.20.5-1.20.6": {
+    "fabric/1.20.5-1.20.6": {
+      "loader_id": "fabric",
       "profile_id": "1.20.5-1.20.6",
       "game_versions": {
         "1.20.5": {
@@ -110,7 +115,8 @@
         }
       }
     },
-    "1.20-1.20.4": {
+    "fabric/1.20-1.20.4": {
+      "loader_id": "fabric",
       "profile_id": "1.20-1.20.4",
       "game_versions": {
         "1.20": {
@@ -145,7 +151,8 @@
         }
       }
     },
-    "26.1-26.2": {
+    "fabric/26.1-26.2": {
+      "loader_id": "fabric",
       "profile_id": "26.1-26.2",
       "game_versions": {
         "26.1": {
@@ -174,7 +181,8 @@
         }
       }
     },
-    "26.3-snapshot-1": {
+    "fabric/26.3-snapshot-1": {
+      "loader_id": "fabric",
       "profile_id": "26.3-snapshot-1",
       "game_versions": {
         "26.3-snapshot-1": {

@@ -1,7 +1,7 @@
 # Fabric, Forge, and NeoForge Roadmap
 
-Status: Phase 1 complete on `codex/forge-neoforge-multiloader`; Phase 2 is the
-active checkpoint.
+Status: Phases 1-2 complete on `codex/forge-neoforge-multiloader`; Phase 3 is
+the active checkpoint.
 
 This roadmap adds Forge and NeoForge without weakening the existing Fabric
 release guarantees. It is an architecture and delivery plan only: the current
@@ -381,6 +381,16 @@ Each phase below is a major repo checkpoint: update `TODO.md` and
 - Reproduce the current eight-profile Fabric release tree through the new model.
 - Verification: `buildAllVersions`, `verifySmokeTestMatrix`, and a Fabric
   Modrinth dry run with the same 24 logical uploads as today.
+
+Completed 2026-07-13. Loader manifests now independently gate loader status and
+Minecraft-profile status. Release jars, smoke run/mod-list paths, smoke-record
+keys, native metadata verification, and Modrinth plan entries include
+`loader_id`. The release tree was rebuilt from clean output with exactly eight
+Fabric profile directories and 24 public jars. Forge and NeoForge manifests are
+candidate-only with empty tuple sets, and an attempted Forge configuration is
+rejected before project evaluation. The unskipped `publishModrinthDryRun` gate
+passed in 1h 12m 32s and produced 24 Fabric entries across eight unique
+loader-qualified version numbers without calling the Modrinth API.
 
 ### Phase 3: Common/platform boundary extraction
 

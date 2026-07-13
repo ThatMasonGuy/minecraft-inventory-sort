@@ -1,4 +1,16 @@
 pluginManagement {
+	def loaderName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+	def loaderProfileFile = file("gradle/loader-profiles/${loaderName}.properties")
+	if (!loaderProfileFile.isFile()) {
+		throw new RuntimeException("Unknown Minecraft loader '${loaderName}'. Add ${loaderProfileFile}.")
+	}
+	def loaderProfile = new Properties()
+	loaderProfileFile.withInputStream { loaderProfile.load(it) }
+	def buildPluginFamily = loaderProfile.getProperty('build_plugin_family')
+	if (buildPluginFamily != 'fabric-loom') {
+		throw new RuntimeException("Minecraft loader '${loaderName}' is a ${loaderProfile.getProperty('status') ?: 'candidate'} loader and has no production build configured yet (build_plugin_family=${buildPluginFamily ?: 'unset'}).")
+	}
+
 	def profileName = providers.gradleProperty('minecraft_version_profile')
 			.orElse(providers.gradleProperty('target_minecraft_version'))
 			.orElse('1.21.11')

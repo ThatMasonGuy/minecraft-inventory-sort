@@ -19,7 +19,10 @@ or keep a separate supported profile only when the same compiled jar cannot
 cover the target runtimes because of source, dependency, metadata, or smoke-test
 drift.
 
-## Profile Model
+## Loader And Profile Model
+
+A loader manifest records `loader_id`, loader status, and separate supported
+and candidate Minecraft-profile lists.
 
 Each profile should describe:
 
@@ -39,7 +42,8 @@ Keep two profile lists:
 - `supported_minecraft_version_profiles`: profiles that have compiled, passed
   launcher smoke testing for every listed game version, and can be published.
 
-The profile lists can reference profile file names, while `profile_id` can be a
+Release and smoke identity is `<loader_id>/<profile_id>`. The profile lists can
+reference profile file names, while `profile_id` can be a
 broader release range. For example, `26.1.2.properties` can publish to
 `26.1-26.1.2` after exact runtimes `26.1`, `26.1.1`, and `26.1.2` pass.
 

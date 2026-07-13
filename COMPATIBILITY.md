@@ -80,7 +80,8 @@ dimension id access; shared feature logic should stay in `src/client/java`.
 ## Default Development Profile Artifacts
 
 The default development profile remains `1.21.11` so local/push builds stay
-fast on Java 21. These artifacts can be built under `build/release/1.21.11/`
+fast on Java 21. These artifacts can be built under
+`build/release/fabric/1.21.11/`
 and are one of the current publish lane groups:
 
 | Jar | Mod id | Minecraft dependency | Java dependency |
@@ -95,8 +96,8 @@ install combinations.
 ## Current Supported Compatibility Artifacts
 
 The supported profiles build public release jars under
-`build/release/<profile_id>/`. Each profile contains the three public feature
-jars:
+`build/release/<loader_id>/<profile_id>/`. Each profile contains the three
+public feature jars:
 
 - `inventory-sort-<mod_version>.jar`
 - `inventory-search-<mod_version>.jar`
@@ -202,9 +203,9 @@ Final validation commands:
 
 - `1.20.x`, `1.21.x`, final `26.2`, and `26.3-snapshot-1` are now covered by
   smoke-passed supported compatibility groups for the `3.4.0` publish lane.
-- Future candidate groups should stay in `candidate_minecraft_version_profiles`
-  until their exact runtime smoke tests pass, then move to
-  `supported_minecraft_version_profiles` before publishing.
+- Future candidate groups should stay in their loader manifest's
+  `candidate_minecraft_version_profiles` until their exact runtime smoke tests
+  pass, then move to `supported_minecraft_version_profiles` before publishing.
 - `26.x` uses Java 25 and the non-remapping Fabric Loom lane.
 - `1.20.5` and newer use Java 21. `1.20` through `1.20.4` use Java 17.
 - `1.19.x` remains a larger backport because the current UI code depends

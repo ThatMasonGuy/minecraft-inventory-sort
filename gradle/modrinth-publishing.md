@@ -1,8 +1,10 @@
 # Modrinth Publishing
 
-Modrinth publishing is driven by supported Minecraft version profiles only.
-Profiles in `candidate_minecraft_version_profiles` are ignored until they are
-promoted to `supported_minecraft_version_profiles`.
+Modrinth publishing is driven by supported loader/Minecraft tuples only.
+Loaders in `candidate_minecraft_loaders` and profiles in a loader manifest's
+`candidate_minecraft_version_profiles` are ignored until both the loader and
+tuple are explicitly promoted. A supported Fabric profile cannot implicitly
+make the matching Forge or NeoForge tuple publishable.
 
 ## Tasks
 
@@ -14,8 +16,8 @@ promoted to `supported_minecraft_version_profiles`.
 ```
 
 - `publishValidation` builds and smoke-tests supported profiles only.
-- `prepareModrinthUploads` runs `publishValidation`, validates upload metadata,
-  and writes `build/modrinth/upload-plan.json`.
+- `prepareModrinthUploads` runs `publishValidation`, validates loader-aware
+  upload metadata, and writes `build/modrinth/upload-plan.json`.
 - `publishModrinthDryRun` performs the full local validation path without
   calling the Modrinth API.
 - `publishModrinth` performs the real upload and requires
@@ -131,16 +133,23 @@ When only one supported profile exists, Modrinth `version_number` is the mod
 version, such as `2.6.3`.
 
 When multiple supported profiles exist, the default `auto` behavior appends the
-profile id to keep Modrinth version entries unique per project, such as:
+loader and profile id to keep Modrinth version entries unique per project, such
+as:
 
 ```text
-3.0.0+mc1.21.11
-3.0.0+mc1.21.9-1.21.10
-3.0.0+mc1.20-1.20.4
+3.0.0+fabric-mc1.21.11
+3.0.0+fabric-mc1.21.9-1.21.10
+3.0.0+fabric-mc1.20-1.20.4
 ```
 
 Override with `-Pmodrinth_profile_version_suffix=always` or
 `-Pmodrinth_profile_version_suffix=never` if needed.
+
+Upload jars are read from `build/release/<loader_id>/<profile_id>/`, and every
+plan entry records `loader_id`, a matching Modrinth `loaders` value, and the
+loader-qualified version number. Fabric entries retain the required Fabric API
+dependency; future Forge and NeoForge entries must declare only dependencies
+their packaged artifacts actually require.
 
 ## Useful Options
 

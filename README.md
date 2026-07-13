@@ -117,9 +117,9 @@ profile the player selects.
 
 Publish-ready feature artifacts are collected in:
 
-- `build/release/<profile_id>/`
+- `build/release/<loader_id>/<profile_id>/`
 
-The default Minecraft version profile is `1.21.11`. To inspect or switch build
+The default loader/profile is Fabric `1.21.11`. To inspect or switch build
 profiles:
 
 ```bash

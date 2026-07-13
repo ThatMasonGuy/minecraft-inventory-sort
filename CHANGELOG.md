@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added loader manifests and loader-qualified release, smoke-test, and Modrinth
+  plan identities. Fabric remains the only supported loader, while Forge and
+  NeoForge are explicitly candidate-only with no publishable tuples.
 - Added a durable Fabric + Forge + NeoForge roadmap covering loader/platform
   source boundaries, build-tool decision spikes, loader-aware profiles and
   artifacts, native metadata and Core embedding verification, exact-runtime
@@ -58,6 +61,11 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Moved generated release jars to
+  `build/release/<loader_id>/<profile_id>/`, upgraded smoke records to
+  loader-aware schema version 2, and changed dry-run Modrinth version numbers to
+  `<mod_version>+<loader_id>-mc<profile_id>` so future loader artifacts cannot
+  collide or inherit Fabric validation evidence.
 - Selected Architectury Loom for the first loader-aware build pilot after
   disposable Minecraft 1.21.11 builds succeeded for Fabric, Forge, and
   NeoForge on the existing Gradle 9.4 / Java 21 toolchain. Kept ForgeGradle on
