@@ -1,0 +1,107 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
+}
+
+def repoRoot = layout.projectDirectory.dir('..')
+def minecraftVersion = '1.21.11'
+def forgeVersion = '61.1.9'
+def modVersion = providers.gradleProperty('mod_version').orElse('3.4.0')
+
+version = modVersion.get()
+group = 'tempeststudios.inventorysort'
+base.archivesName = 'inventory-sort-core'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir repoRoot.dir('modules/inventorysort-core/src/client/java')
+            srcDir repoRoot.dir('src/client/java')
+            srcDir repoRoot.dir('src/compat/1.21.11/client/java')
+            include 'tempeststudios/inventorysort/api/**'
+            include 'tempeststudios/inventorysort/core/**'
+            include 'tempeststudios/inventorysort/compat/core/**'
+            exclude 'tempeststudios/inventorysort/core/platform/fabric/**'
+            exclude 'tempeststudios/inventorysort/core/platform/neoforge/**'
+            exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
+            exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
+            exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
+        }
+        resources {
+            srcDir repoRoot.dir('modules/inventorysort-core/src/main/resources')
+            srcDir repoRoot.dir('src/main/resources')
+            include 'META-INF/mods.toml'
+            include 'inventorysort-core.mixins.json'
+            include 'assets/inventory-sort/lang/en_us.json'
+            include 'assets/inventory-sort/icon.png'
+        }
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraftVersion
+
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+        }
+
+        register('client') {
+            if (providers.gradleProperty('inventorysort_smoke_test').orElse('false').get().toBoolean()) {
+                systemProperty 'inventorysort.smokeTest', 'true'
+                systemProperty 'inventorysort.smokeMinecraftProfile', minecraftVersion
+                systemProperty 'inventorysort.smokeLoader', 'forge'
+                args '--width', '854', '--height', '480'
+            }
+        }
+
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+}
+
+def resourceProperties = [
+        version                  : version,
+        minecraft_version        : minecraftVersion,
+        loader_version           : forgeVersion,
+        mixin_compatibility_level: 'JAVA_21'
+]
+
+processResources {
+    inputs.properties(resourceProperties)
+    filesMatching('META-INF/mods.toml') { expand(resourceProperties) }
+    filesMatching('inventorysort-core.mixins.json') { expand(resourceProperties) }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from(repoRoot.file('LICENSE')) {
+        rename { 'LICENSE_inventory-sort-core' }
+    }
+    from(repoRoot.file('LICENSE-GPL-3.0')) {
+        rename { 'LICENSE-GPL-3.0_inventory-sort-core' }
+    }
+}

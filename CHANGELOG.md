@@ -6,6 +6,10 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added an isolated ForgeGradle 7 build driver for Forge 61.1.9 that consumes
+  the shared Core and Forge adapter sources without changing the Fabric or
+  NeoForge build plugin. Its native client launch passes the Core smoke marker,
+  replacing the failed Architectury Loom Forge runtime path.
 - Added a compile-ready Forge 1.21.11 Core candidate with native metadata and
   adapters for Forge's per-event client tick, command, key-mapping, HUD, and
   mod-list APIs. Its runtime smoke remains explicitly failed on the current

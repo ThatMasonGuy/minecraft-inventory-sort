@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 ForgeGradle runtime checkpoint: added an isolated
+`forge/` build driver based on the exact Forge `61.1.9` MDK shape, using
+ForgeGradle 7 while leaving the Fabric/NeoForge root build untouched. It
+compiles the shared Core sources plus Forge adapters, processes only Forge
+metadata/assets, and supplies native client/server run configurations. The
+first setup generated Forge's 1.21.11 workspace in 4m23s; subsequent Core
+client launch initialized Forge and Inventory Sort Core and logged
+`INVENTORYSORT_SMOKE_TEST_PASS`. This removes the Architectury Loom
+`ByteBufCodecs$11` runtime blocker. Verification after adding the isolated
+driver: PASS default Fabric `buildAllMods`; PASS NeoForge `buildAllMods`.
+Next checkpoint: convert the isolated build to the four-module suite, package
+Core through Forge JarJar, and smoke InvSort and InvCatalogue before
+implementing InvSearch networking.
+
 Multiloader Phase 4 Forge Core checkpoint: Forge `61.1.9` on Minecraft
 `1.21.11` is now an explicit candidate profile. Loader-specific source and
 metadata filters keep Fabric, NeoForge, and Forge adapters isolated. Core has a
