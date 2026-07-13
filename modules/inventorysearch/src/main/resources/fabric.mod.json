@@ -10,7 +10,7 @@
   "icon": "assets/inventory-sort/invsearch.jpg",
   "environment": "*",
   "entrypoints": {
-    "main": ["tempeststudios.inventorysort.InventorySearchServer"],
+    "main": ["tempeststudios.inventorysort.platform.fabric.InventorySearchFabricMod"],
     "client": ["tempeststudios.inventorysort.platform.fabric.InventorySearchFabricClient"]
   },
   "mixins": ["inventorysearch.mixins.json"],

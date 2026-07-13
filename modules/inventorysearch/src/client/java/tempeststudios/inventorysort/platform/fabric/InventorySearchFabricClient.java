@@ -7,6 +7,7 @@ public final class InventorySearchFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricClientPlatform.install();
+        FabricInventorySearchClientPlatform.install();
         InventorySearchClient.initializeClient();
     }
 }

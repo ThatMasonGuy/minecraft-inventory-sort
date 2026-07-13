@@ -32,6 +32,7 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 	doFirst {
 		def runDir = project.layout.projectDirectory.dir('run').asFile
 		runDir.mkdirs()
+		project.delete(new File(runDir, 'InventorySearchSmoke'))
 		new File(runDir, 'eula.txt').text = 'eula=true' + System.lineSeparator()
 		new File(runDir, 'server.properties').text = [
 				'online-mode=false',

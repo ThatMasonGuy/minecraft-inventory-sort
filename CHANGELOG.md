@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added InvSearch client/server platform contracts and Fabric adapters for
+  networking initialization, dedicated-server lifecycle, and side-safe
+  entrypoint dispatch.
 - Added loader-neutral client command tree and invocation contracts, with a
   Fabric adapter that translates shared command definitions to Fabric's
   version-specific Brigadier registration API.
@@ -67,6 +70,8 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Reset the disposable InvSearch smoke-test world before dedicated-server
+  launches so stale generated level data cannot mask platform initialization.
 - Routed world-profile HUD and keybinding registration through the client
   platform contract, leaving Fabric rendering/keybinding helpers in the Fabric
   adapter.

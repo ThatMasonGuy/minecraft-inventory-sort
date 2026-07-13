@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 networking/server checkpoint: InvSearch now has separate
+client and server platform contracts. Common initialization requests networking
+and server-start callbacks through those contracts; Fabric wrappers own
+environment checks, lifecycle events, and the existing per-Minecraft Fabric
+networking overlays. Fabric metadata now points its main entrypoint at the
+server adapter. The first server rerun
+initialized the new platform adapter but then found a stale generated
+`InventorySearchSmoke` world whose old level data no longer decoded; the smoke
+launcher now removes only that disposable world before each server launch.
+Verification: PASS `.\gradlew.bat buildAllMods --no-daemon --console=plain`;
+PASS focused Fabric 1.21.11 `all-public` client smoke; PASS focused Fabric
+1.21.11 InvSearch dedicated-server smoke with
+`INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`. Next gate: full Fabric
+`buildAllVersions` and coupling audit to close Phase 3.
+
 Multiloader Phase 3 HUD/keybinding checkpoint: shared Core initialization and
 world-profile management now request HUD and keybinding registration from
 `ClientPlatform`. Fabric's adapter owns the existing version-compatible
