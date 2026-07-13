@@ -314,6 +314,7 @@ subprojects {
 		inputs.properties(resourceProperties)
 		if (rootProject.minecraft_loader == 'fabric') {
 			exclude 'META-INF/neoforge.mods.toml'
+			exclude 'META-INF/mods.toml'
 			filesMatching("fabric.mod.json") {
 				expand(resourceProperties)
 			}

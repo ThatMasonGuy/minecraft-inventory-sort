@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 Forge client-feature checkpoint: the isolated ForgeGradle
+driver now builds Core, InvSort, and InvCatalogue as separate projects.
+InvSort and InvCatalogue have native Forge entrypoints and descriptors, compile
+against the shared Core project, and ship Core inside each public jar through
+Forge JarJar. A disposable launcher installs the produced `-all.jar` artifact
+instead of project source sets, proving FML discovers the outer feature and
+nested production Core exactly as users receive them. Verification: PASS Forge
+`buildAllMods`; PASS packaged InvSort-only client smoke with JarJar discovery,
+both initializers, and `INVENTORYSORT_SMOKE_TEST_PASS`; PASS packaged
+InvCatalogue-only client smoke with JarJar discovery, command registration,
+both initializers, and the smoke marker; PASS default Fabric `buildAllMods`;
+PASS NeoForge 1.21.11 `buildAllMods`. The regression sweep also caught and
+fixed Forge feature descriptors leaking into Fabric resource processing before
+this checkpoint was committed. Next checkpoint: add InvSearch with native
+Forge networking and server lifecycle adapters, then validate its packaged
+client and dedicated-server paths.
+
 Multiloader Phase 4 ForgeGradle runtime checkpoint: added an isolated
 `forge/` build driver based on the exact Forge `61.1.9` MDK shape, using
 ForgeGradle 7 while leaving the Fabric/NeoForge root build untouched. It
@@ -10,9 +27,6 @@ client launch initialized Forge and Inventory Sort Core and logged
 `INVENTORYSORT_SMOKE_TEST_PASS`. This removes the Architectury Loom
 `ByteBufCodecs$11` runtime blocker. Verification after adding the isolated
 driver: PASS default Fabric `buildAllMods`; PASS NeoForge `buildAllMods`.
-Next checkpoint: convert the isolated build to the four-module suite, package
-Core through Forge JarJar, and smoke InvSort and InvCatalogue before
-implementing InvSearch networking.
 
 Multiloader Phase 4 Forge Core checkpoint: Forge `61.1.9` on Minecraft
 `1.21.11` is now an explicit candidate profile. Loader-specific source and

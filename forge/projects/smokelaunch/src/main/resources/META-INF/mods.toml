@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="inventorysort_smokelaunch"
+version="1"
+displayName="Inventory Sort Forge Smoke Launcher"
+description='''Disposable packaged-jar smoke-test harness.'''

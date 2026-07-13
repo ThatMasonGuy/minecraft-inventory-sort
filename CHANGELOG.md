@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added native Forge 1.21.11 InvSort and InvCatalogue projects, entrypoints,
+  and descriptors. Their public jars embed the production Core with Forge
+  JarJar and pass packaged-artifact client smokes through FML discovery.
 - Added an isolated ForgeGradle 7 build driver for Forge 61.1.9 that consumes
   the shared Core and Forge adapter sources without changing the Fabric or
   NeoForge build plugin. Its native client launch passes the Core smoke marker,
@@ -87,6 +90,8 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Excluded Forge descriptors from Fabric resource processing so adding native
+  Forge metadata cannot contaminate existing Fabric release jars.
 - Isolated Fabric, NeoForge, and Forge adapter packages and metadata during
   source processing so selecting one loader cannot leak another loader's API
   or descriptor into its jar.

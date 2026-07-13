@@ -11,3 +11,13 @@ plugins {
 }
 
 rootProject.name = 'inventory-sort-forge'
+
+include 'core'
+include 'inventorysort'
+include 'inventorycatalogue'
+include 'smokelaunch'
+
+project(':core').projectDir = file('projects/core')
+project(':inventorysort').projectDir = file('projects/inventorysort')
+project(':inventorycatalogue').projectDir = file('projects/inventorycatalogue')
+project(':smokelaunch').projectDir = file('projects/smokelaunch')
