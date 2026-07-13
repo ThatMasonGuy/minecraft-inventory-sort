@@ -6,6 +6,11 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added a durable Fabric + Forge + NeoForge roadmap covering loader/platform
+  source boundaries, build-tool decision spikes, loader-aware profiles and
+  artifacts, native metadata and Core embedding verification, exact-runtime
+  smoke matrices, and one guarded multi-loader build/publish workflow. Current
+  supported releases remain Fabric-only until candidate loader tuples pass.
 - Added a first-pass InvSort rules screen, opened by right-clicking the Sort
   button, for configuring player-inventory rules and container rules in game.
 - Added InvSort custom category ordering, custom item-id ordering, protected

@@ -24,6 +24,8 @@ Read these files before making changes:
     reservations.
 12. `gradle/compatibility-release-playbook.md` for the portable compatibility
    and CI plan that can be adapted to other mods.
+13. `docs/multiloader-roadmap.md` when touching Forge, NeoForge, loader
+    abstraction, loader-aware packaging, or the unified build/publish pipeline.
 
 After reading the docs, run `git status --short` before editing. Preserve any
 unrelated user changes.

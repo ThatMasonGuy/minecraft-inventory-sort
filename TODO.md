@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+Multiloader planning checkpoint: development has moved to the dedicated
+`codex/forge-neoforge-multiloader` branch for a staged Fabric + Forge + NeoForge
+migration. Added `docs/multiloader-roadmap.md` with the current Fabric-coupling
+audit, common/platform source boundaries, loader-aware profile and artifact
+model, exact-runtime smoke requirements, and one guarded matrix/aggregate/
+publish workflow design. Current release support remains Fabric-only; no Forge
+or NeoForge jar is supported or publishable yet. The next major checkpoint is a
+loader-availability inventory plus two disposable build-tool spikes: first test
+whether one current Loom-family build can preserve all existing Fabric lanes,
+then compare isolated Fabric Loom / ForgeGradle / NeoForge platform builds under
+one orchestrating workflow. Select the build architecture and pilot Minecraft
+version from evidence before refactoring source or changing the working Fabric
+pipeline. Planning verification: PASS `git diff --check`.
+
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now
 renders the three main-inventory rows above the hotbar, with a small gap before
