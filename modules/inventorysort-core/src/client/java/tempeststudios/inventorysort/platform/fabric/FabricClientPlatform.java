@@ -10,6 +10,8 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import tempeststudios.inventorysort.compat.core.ClientCommandCompat;
+import tempeststudios.inventorysort.compat.core.HudCompat;
+import tempeststudios.inventorysort.compat.core.KeyBindingCompat;
 import tempeststudios.inventorysort.platform.ClientCommandInvocation;
 import tempeststudios.inventorysort.platform.ClientCommandSpec;
 import tempeststudios.inventorysort.platform.ClientPlatform;
@@ -37,6 +39,16 @@ public final class FabricClientPlatform implements ClientPlatform {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(toLiteralBuilder(command))
         );
+    }
+
+    @Override
+    public net.minecraft.client.KeyMapping registerKeyBinding(String translationKey, int defaultKeyCode) {
+        return KeyBindingCompat.register(translationKey, defaultKeyCode);
+    }
+
+    @Override
+    public void registerWorldProfileHud() {
+        HudCompat.registerWorldProfileHud();
     }
 
     @Override

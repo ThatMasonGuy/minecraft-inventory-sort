@@ -8,9 +8,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
-import tempeststudios.inventorysort.compat.core.KeyBindingCompat;
 import tempeststudios.inventorysort.compat.core.MinecraftApiCompat;
 import tempeststudios.inventorysort.core.InventorySortEvents;
+import tempeststudios.inventorysort.platform.ClientPlatforms;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -65,10 +65,10 @@ public final class ServerWorldProfileManager {
             return;
         }
 
-        confirmWorldKey = KeyBindingCompat.register(
+        confirmWorldKey = ClientPlatforms.get().registerKeyBinding(
                 "key.inventorysort.confirm_world_profile",
                 GLFW.GLFW_KEY_ENTER);
-        openProfilesKey = KeyBindingCompat.register(
+        openProfilesKey = ClientPlatforms.get().registerKeyBinding(
                 "key.inventorysort.open_world_profiles",
                 GLFW.GLFW_KEY_BACKSPACE);
     }

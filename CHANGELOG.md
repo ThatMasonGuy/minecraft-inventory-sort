@@ -67,6 +67,9 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Routed world-profile HUD and keybinding registration through the client
+  platform contract, leaving Fabric rendering/keybinding helpers in the Fabric
+  adapter.
 - Made release-jar size ceilings loader-specific and set Fabric's measured
   platform-abstraction allowance to 300 KB while retaining package verification.
 - Routed installed-mod version lookups for legacy migration records through the

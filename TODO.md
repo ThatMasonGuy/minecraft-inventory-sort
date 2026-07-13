@@ -1,5 +1,13 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 HUD/keybinding checkpoint: shared Core initialization and
+world-profile management now request HUD and keybinding registration from
+`ClientPlatform`. Fabric's adapter owns the existing version-compatible
+`HudCompat` and `KeyBindingCompat` implementations, including the 26.x helper
+renames and HUD element registry differences. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+InvSearch client/server networking and server lifecycle registration.
+
 Multiloader Phase 3 command-boundary checkpoint: added loader-neutral
 `ClientCommandSpec` and `ClientCommandInvocation` contracts for literal/word
 command trees, feedback, and errors. Shared InvSearch, InvCatalogue, and world
