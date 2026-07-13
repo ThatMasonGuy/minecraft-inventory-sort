@@ -1,16 +1,15 @@
 package tempeststudios.inventorysort.core;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import tempeststudios.inventorysort.ContainerIdentity;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 
 public final class InventorySortEvents {
-    public static final Event<NamespaceChanged> NAMESPACE_CHANGED = EventFactory.createArrayBacked(
-            NamespaceChanged.class,
+    public static final SuiteEvent<NamespaceChanged> NAMESPACE_CHANGED = SuiteEvent.create(
             listeners -> context -> {
                 for (NamespaceChanged listener : listeners) {
                     listener.onNamespaceChanged(context);
@@ -18,8 +17,7 @@ public final class InventorySortEvents {
             }
     );
 
-    public static final Event<ContainerSnapshot> CONTAINER_SNAPSHOT = EventFactory.createArrayBacked(
-            ContainerSnapshot.class,
+    public static final SuiteEvent<ContainerSnapshot> CONTAINER_SNAPSHOT = SuiteEvent.create(
             listeners -> context -> {
                 for (ContainerSnapshot listener : listeners) {
                     listener.onContainerSnapshot(context);
@@ -27,8 +25,7 @@ public final class InventorySortEvents {
             }
     );
 
-    public static final Event<InventorySnapshot> INVENTORY_SNAPSHOT = EventFactory.createArrayBacked(
-            InventorySnapshot.class,
+    public static final SuiteEvent<InventorySnapshot> INVENTORY_SNAPSHOT = SuiteEvent.create(
             listeners -> context -> {
                 for (InventorySnapshot listener : listeners) {
                     listener.onInventorySnapshot(context);
@@ -37,6 +34,30 @@ public final class InventorySortEvents {
     );
 
     private InventorySortEvents() {
+    }
+
+    public static final class SuiteEvent<T> {
+        private final CopyOnWriteArrayList<T> listeners = new CopyOnWriteArrayList<>();
+        private final T invoker;
+
+        private SuiteEvent(Function<List<T>, T> invokerFactory) {
+            invoker = invokerFactory.apply(listeners);
+        }
+
+        private static <T> SuiteEvent<T> create(Function<List<T>, T> invokerFactory) {
+            return new SuiteEvent<>(invokerFactory);
+        }
+
+        public void register(T listener) {
+            if (listener == null) {
+                throw new IllegalArgumentException("listener must not be null");
+            }
+            listeners.add(listener);
+        }
+
+        public T invoker() {
+            return invoker;
+        }
     }
 
     public interface NamespaceChanged {

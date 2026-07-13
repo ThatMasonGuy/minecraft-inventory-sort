@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 event-boundary checkpoint: replaced Fabric API's generic
+`Event`/`EventFactory` dependency in the suite-internal namespace, container
+snapshot, and inventory snapshot bus with a small loader-neutral
+`InventorySortEvents.SuiteEvent`. Existing feature registrations and dispatch
+call sites keep the same `register`/`invoker` shape, so this removes loader
+coupling without changing feature behavior. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+client lifecycle/tick registration.
+
 Multiloader Phases 1-2 checkpoint: Minecraft `1.21.11` is the pilot for Fabric
 Loader `0.18.4`, Forge `61.1.9`, and NeoForge `21.11.42`; disposable builds
 selected Architectury Loom `1.17.491` on the existing Gradle 9.4 / Java 21

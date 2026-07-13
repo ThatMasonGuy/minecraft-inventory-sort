@@ -61,6 +61,9 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Replaced the suite-internal Fabric event factory with a loader-neutral event
+  dispatcher while preserving the existing namespace and inventory snapshot
+  listener contracts.
 - Moved generated release jars to
   `build/release/<loader_id>/<profile_id>/`, upgraded smoke records to
   loader-aware schema version 2, and changed dry-run Modrinth version numbers to
