@@ -255,9 +255,9 @@ subprojects {
 		loaderClientSourceSet.java {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
 			if (rootProject.minecraft_loader == 'fabric') {
-				exclude 'tempeststudios/inventorysort/platform/neoforge/**'
+				exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
 			} else {
-				exclude 'tempeststudios/inventorysort/platform/fabric/**'
+				exclude 'tempeststudios/inventorysort/**/platform/fabric/**'
 				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'

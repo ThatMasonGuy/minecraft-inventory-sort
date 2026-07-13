@@ -21,15 +21,15 @@ sourceSets {
 			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/catalogue/**"
-			include "tempeststudios/inventorysort/platform/**"
-			include "tempeststudios/inventorysort/CatalogReportBrowserScreen.java"
-			include "tempeststudios/inventorysort/CatalogReportHistory.java"
-			include "tempeststudios/inventorysort/CatalogReportSnapshot.java"
-			include "tempeststudios/inventorysort/CatalogSession.java"
-			include "tempeststudios/inventorysort/CatalogStore.java"
-			include "tempeststudios/inventorysort/InventoryCatalogueClient.java"
-			include "tempeststudios/inventorysort/InventoryCatalogueCommands.java"
-			include "tempeststudios/inventorysort/InventoryCatalogueFeature.java"
+			include "tempeststudios/inventorysort/catalogue/platform/**"
+			include "tempeststudios/inventorysort/catalogue/client/CatalogReportBrowserScreen.java"
+			include "tempeststudios/inventorysort/catalogue/client/CatalogReportHistory.java"
+			include "tempeststudios/inventorysort/catalogue/client/CatalogReportSnapshot.java"
+			include "tempeststudios/inventorysort/catalogue/client/CatalogSession.java"
+			include "tempeststudios/inventorysort/catalogue/client/CatalogStore.java"
+			include "tempeststudios/inventorysort/catalogue/client/InventoryCatalogueClient.java"
+			include "tempeststudios/inventorysort/catalogue/client/InventoryCatalogueCommands.java"
+			include "tempeststudios/inventorysort/catalogue/client/InventoryCatalogueFeature.java"
 	}
 }
 

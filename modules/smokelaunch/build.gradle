@@ -18,7 +18,38 @@ sourceSets {
 tasks.matching { it.name == 'runClient' }.configureEach {
 	def smokeMods = rootProject.findProperty('inventorysort_smoke_mods')
 	if (smokeMods != null && !smokeMods.toString().isBlank()) {
-		jvmArgs("-Dfabric.addMods=${smokeMods}")
+		if (rootProject.minecraft_loader == 'fabric') {
+			jvmArgs("-Dfabric.addMods=${smokeMods}")
+		} else {
+			doFirst {
+				def smokeModValue = smokeMods.toString()
+				def smokeModFiles = smokeModValue.startsWith('@')
+						? rootProject.file(smokeModValue.substring(1)).readLines().findAll { !it.isBlank() }.collect { rootProject.file(it) }
+						: [rootProject.file(smokeModValue)]
+				def missingSmokeMods = smokeModFiles.findAll { !it.isFile() }
+				if (!missingSmokeMods.isEmpty()) {
+					throw new GradleException("Missing packaged smoke-test mods: ${missingSmokeMods}")
+				}
+				layout.buildDirectory.dir('classes/java/main').get().asFile.mkdirs()
+				def resourcesDirectory = layout.buildDirectory.dir('resources/main').get().asFile
+				def smokeMetadata = new File(resourcesDirectory, 'META-INF/neoforge.mods.toml')
+				smokeMetadata.parentFile.mkdirs()
+				smokeMetadata.text = '''license="LGPL-3.0-only"
+
+[[mods]]
+modId="inventorysort_smokelaunch"
+version="1"
+displayName="Inventory Sort Smoke Launcher"
+description=''' + "'''Disposable packaged-jar smoke-test harness.'''" + '''
+'''
+				def modsDirectory = layout.projectDirectory.dir('run/mods').asFile
+				project.delete(modsDirectory)
+				project.copy {
+					from smokeModFiles
+					into modsDirectory
+				}
+			}
+		}
 	}
 }
 

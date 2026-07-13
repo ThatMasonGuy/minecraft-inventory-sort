@@ -26,14 +26,14 @@ sourceSets {
 			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/search/**"
-			include "tempeststudios/inventorysort/platform/**"
-			include "tempeststudios/inventorysort/InventoryHistorySampler.java"
-			include "tempeststudios/inventorysort/InventorySearchClient.java"
-			include "tempeststudios/inventorysort/InventorySearchFeature.java"
-			include "tempeststudios/inventorysort/ItemLocationTracker.java"
-			include "tempeststudios/inventorysort/LocationEntry.java"
-			include "tempeststudios/inventorysort/SearchModalScreen.java"
-			include "tempeststudios/inventorysort/mixin/SearchButtonMixin.java"
+			include "tempeststudios/inventorysort/search/platform/**"
+			include "tempeststudios/inventorysort/search/client/InventoryHistorySampler.java"
+			include "tempeststudios/inventorysort/search/client/InventorySearchClient.java"
+			include "tempeststudios/inventorysort/search/client/InventorySearchFeature.java"
+			include "tempeststudios/inventorysort/search/client/ItemLocationTracker.java"
+			include "tempeststudios/inventorysort/search/client/LocationEntry.java"
+			include "tempeststudios/inventorysort/search/client/SearchModalScreen.java"
+			include "tempeststudios/inventorysort/search/mixin/SearchButtonMixin.java"
 	}
 }
 

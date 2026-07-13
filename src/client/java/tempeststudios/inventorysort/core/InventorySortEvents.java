@@ -2,7 +2,7 @@ package tempeststudios.inventorysort.core;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
-import tempeststudios.inventorysort.ContainerIdentity;
+import tempeststudios.inventorysort.core.client.ContainerIdentity;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

@@ -2,7 +2,7 @@ package tempeststudios.inventorysort.compat.sort;
 
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import tempeststudios.inventorysort.mixin.AbstractContainerScreenInvoker;
+import tempeststudios.inventorysort.core.mixin.AbstractContainerScreenInvoker;
 
 public final class ContainerClickCompat {
     private ContainerClickCompat() {

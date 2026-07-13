@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added a native NeoForge 1.21.11 InvSort entrypoint and descriptor, with the
+  shared Core embedded through NeoForge JarJar and covered by a packaged-jar
+  client smoke.
 - Added the first native NeoForge 1.21.11 candidate: Core now has a NeoForge
   entrypoint and adapters for client ticks, client commands, key mappings, HUD
   layers, and loaded-mod version lookup, plus native NeoForge metadata.
@@ -73,6 +76,12 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Assigned Core, Sort, Search, and Catalogue exclusive Java package roots so
+  independently installable jars can coexist in NeoForge's Java module layer
+  without split-package resolution failures.
+- Extended the smoke launcher to install packaged non-Fabric jars through the
+  loader's native `mods` directory and provide a disposable valid development
+  mod descriptor.
 - Made Loom plugin selection and client source layout loader-aware: Fabric
   keeps its existing Loom plugin and split client source set, while NeoForge
   uses Architectury Loom and a single native mod jar with Fabric adapters and

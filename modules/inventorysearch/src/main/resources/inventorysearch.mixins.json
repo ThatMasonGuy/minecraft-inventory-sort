@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "tempeststudios.inventorysort.mixin",
+  "package": "tempeststudios.inventorysort.search.mixin",
   "compatibilityLevel": "${mixin_compatibility_level}",
   "client": [
     "SearchButtonMixin"

@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 NeoForge InvSort checkpoint: Java sources now use
+module-owned Core, Sort, Search, and Catalogue package roots so NeoForge's Java
+module layer never sees split packages between public jars and the nested Core.
+Fabric entrypoints, mixin packages, compatibility overlays, and Gradle source
+filters follow the new paths. InvSort has a native client entrypoint and
+`neoforge.mods.toml`, and its release jar carries the Core through NeoForge
+JarJar metadata. The smoke launcher now installs non-Fabric release jars into
+the native `mods` folder and supplies a disposable valid dev-mod descriptor.
+Verification: PASS clean Fabric `buildAllMods`; PASS NeoForge
+`:inventorysort:build`; PASS packaged InvSort-only NeoForge smoke with FML
+discovering the outer jar plus nested Core and logging
+`INVENTORYSORT_SMOKE_TEST_PASS`. Next checkpoint: implement native InvSearch
+networking/server lifecycle and validate client-only plus dedicated-server
+packaged jars.
+
 Multiloader Phase 4 NeoForge Core checkpoint: the `1.21.11` candidate now
 selects Architectury Loom `1.17.491` and NeoForge `21.11.42` without replacing
 Fabric's existing Loom plugin. Non-Fabric builds use a single main source set,
