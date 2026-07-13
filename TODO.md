@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Multiloader Phase 3 command-boundary checkpoint: added loader-neutral
+`ClientCommandSpec` and `ClientCommandInvocation` contracts for literal/word
+command trees, feedback, and errors. Shared InvSearch, InvCatalogue, and world
+profile command code no longer imports Fabric command callbacks or
+`FabricClientCommandSource`; `FabricClientPlatform` converts the shared tree to
+the version-specific Fabric Brigadier builders. The shared adapter increased
+the embedded Core footprint, so the preserved size verifier now reads a
+loader-specific ceiling; Fabric is capped at 300,000 bytes after the default
+InvSort jar measured 260,898 bytes, while candidate loaders retain the stricter
+default until their own artifacts exist. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; PASS focused
+Fabric 1.21.11 `all-public` client smoke with both command-registration markers
+and `INVENTORYSORT_SMOKE_TEST_PASS`. Next boundary: HUD and keybinding
+registration.
+
 Multiloader Phase 3 loader-query checkpoint: legacy-data migration now asks the
 installed `ClientPlatform` for mod versions instead of calling Fabric Loader
 directly. The Fabric adapter preserves the existing friendly-version and

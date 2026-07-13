@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added loader-neutral client command tree and invocation contracts, with a
+  Fabric adapter that translates shared command definitions to Fabric's
+  version-specific Brigadier registration API.
 - Added a client platform contract plus Fabric entrypoint adapters so shared
   initializers and end-of-tick callbacks no longer implement or call Fabric
   lifecycle APIs directly.
@@ -64,6 +67,8 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Made release-jar size ceilings loader-specific and set Fabric's measured
+  platform-abstraction allowance to 300 KB while retaining package verification.
 - Routed installed-mod version lookups for legacy migration records through the
   client platform contract instead of querying Fabric Loader from common code.
 - Replaced the suite-internal Fabric event factory with a loader-neutral event

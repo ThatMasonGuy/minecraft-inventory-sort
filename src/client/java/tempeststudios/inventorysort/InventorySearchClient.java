@@ -1,11 +1,10 @@
 package tempeststudios.inventorysort;
 
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import org.slf4j.Logger;
-import tempeststudios.inventorysort.compat.core.ClientCommandCompat;
 import tempeststudios.inventorysort.compat.search.InventorySearchClientNetworking;
 import tempeststudios.inventorysort.core.InventorySortCore;
 import tempeststudios.inventorysort.platform.ClientPlatforms;
+import tempeststudios.inventorysort.platform.ClientCommandSpec;
 
 public final class InventorySearchClient {
     public static final Logger LOGGER = InventorySortCore.LOGGER;
@@ -18,10 +17,8 @@ public final class InventorySearchClient {
         InventorySearchClientNetworking.initialize();
         InventorySearchFeature.initialize();
         ClientPlatforms.get().registerEndClientTick(InventorySearchFeature::sampleInventory);
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandCompat.literal("inventorysearch")
-                    .then(WorldProfileCommands.build()));
-            LOGGER.info("Registered inventory search commands");
-        });
+        ClientPlatforms.get().registerClientCommand(ClientCommandSpec.literal("inventorysearch")
+                .then(WorldProfileCommands.build()));
+        LOGGER.info("Registered inventory search commands");
     }
 }

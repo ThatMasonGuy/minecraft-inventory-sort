@@ -57,6 +57,8 @@ Release jars are collected under
 `build/release/<loader_id>/<profile_id>/`. Loader status is independent from
 Minecraft-profile status, so a candidate loader can never publish a profile
 merely because the same profile is supported on Fabric.
+Each loader manifest also owns `public_release_max_jar_size_bytes`, allowing
+native metadata and jar-in-jar overhead to be bounded independently.
 
 Compatibility-group profiles support these fields:
 

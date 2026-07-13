@@ -1,38 +1,35 @@
 package tempeststudios.inventorysort;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import tempeststudios.inventorysort.compat.core.ClientCommandCompat;
+import tempeststudios.inventorysort.platform.ClientCommandInvocation;
+import tempeststudios.inventorysort.platform.ClientCommandSpec;
 
 public final class WorldProfileCommands {
 
     private WorldProfileCommands() {
     }
 
-    public static LiteralArgumentBuilder<FabricClientCommandSource> build() {
-        return ClientCommandCompat.literal("world")
-                .then(ClientCommandCompat.literal("list")
+    public static ClientCommandSpec build() {
+        return ClientCommandSpec.literal("world")
+                .then(ClientCommandSpec.literal("list")
                         .executes(WorldProfileCommands::listWorldProfiles)
                 )
-                .then(ClientCommandCompat.literal("use")
-                        .then(ClientCommandCompat.argument("name", StringArgumentType.word())
-                                .executes(context -> useWorldProfile(context, StringArgumentType.getString(context, "name")))
+                .then(ClientCommandSpec.literal("use")
+                        .then(ClientCommandSpec.word("name")
+                                .executes(context -> useWorldProfile(context, context.word("name")))
                         )
                 )
-                .then(ClientCommandCompat.literal("default")
+                .then(ClientCommandSpec.literal("default")
                         .executes(context -> useWorldProfile(context, "default"))
                 )
-                .then(ClientCommandCompat.literal("current")
+                .then(ClientCommandSpec.literal("current")
                         .executes(WorldProfileCommands::currentWorldProfile)
                 );
     }
 
-    private static int listWorldProfiles(CommandContext<FabricClientCommandSource> context) {
+    private static int listWorldProfiles(ClientCommandInvocation context) {
         String serverKey = currentServerKeyOrError(context);
         if (serverKey == null) {
             return 0;
@@ -40,28 +37,28 @@ public final class WorldProfileCommands {
 
         ServerWorldProfileManager manager = ServerWorldProfileManager.getInstance();
         String active = manager.getActiveProfile(serverKey);
-        context.getSource().sendFeedback(Component.literal("Tracked worlds for " + serverKey + ":").withStyle(ChatFormatting.AQUA));
+        context.sendFeedback(Component.literal("Tracked worlds for " + serverKey + ":").withStyle(ChatFormatting.AQUA));
         for (String profile : manager.getProfiles(serverKey)) {
             ChatFormatting style = profile.equals(active) ? ChatFormatting.GREEN : ChatFormatting.GRAY;
             String prefix = profile.equals(active) ? "* " : "  ";
-            context.getSource().sendFeedback(Component.literal(prefix + manager.displayName(profile)).withStyle(style));
+            context.sendFeedback(Component.literal(prefix + manager.displayName(profile)).withStyle(style));
         }
         return 1;
     }
 
-    private static int currentWorldProfile(CommandContext<FabricClientCommandSource> context) {
+    private static int currentWorldProfile(ClientCommandInvocation context) {
         String serverKey = currentServerKeyOrError(context);
         if (serverKey == null) {
             return 0;
         }
 
         String active = ServerWorldProfileManager.getInstance().getActiveProfile(serverKey);
-        context.getSource().sendFeedback(Component.literal("Current tracked world: " + active).withStyle(ChatFormatting.GREEN));
-        context.getSource().sendFeedback(Component.literal("Namespace: " + TrackingNamespace.current(Minecraft.getInstance())).withStyle(ChatFormatting.GRAY));
+        context.sendFeedback(Component.literal("Current tracked world: " + active).withStyle(ChatFormatting.GREEN));
+        context.sendFeedback(Component.literal("Namespace: " + TrackingNamespace.current(Minecraft.getInstance())).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static int useWorldProfile(CommandContext<FabricClientCommandSource> context, String profileName) {
+    private static int useWorldProfile(ClientCommandInvocation context, String profileName) {
         String serverKey = currentServerKeyOrError(context);
         if (serverKey == null) {
             return 0;
@@ -71,15 +68,15 @@ public final class WorldProfileCommands {
         manager.setActiveProfile(serverKey, profileName);
         manager.confirmActiveProfile(serverKey);
         String active = manager.getActiveProfile(serverKey);
-        context.getSource().sendFeedback(Component.literal("Tracking server world: " + active).withStyle(ChatFormatting.GREEN));
-        context.getSource().sendFeedback(Component.literal("Namespace: " + TrackingNamespace.current(Minecraft.getInstance())).withStyle(ChatFormatting.GRAY));
+        context.sendFeedback(Component.literal("Tracking server world: " + active).withStyle(ChatFormatting.GREEN));
+        context.sendFeedback(Component.literal("Namespace: " + TrackingNamespace.current(Minecraft.getInstance())).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static String currentServerKeyOrError(CommandContext<FabricClientCommandSource> context) {
+    private static String currentServerKeyOrError(ClientCommandInvocation context) {
         String serverKey = TrackingNamespace.currentServerKey(Minecraft.getInstance());
         if (serverKey == null) {
-            context.getSource().sendError(Component.literal("Server world profiles are only available on multiplayer servers."));
+            context.sendError(Component.literal("Server world profiles are only available on multiplayer servers."));
             return null;
         }
         return serverKey;
