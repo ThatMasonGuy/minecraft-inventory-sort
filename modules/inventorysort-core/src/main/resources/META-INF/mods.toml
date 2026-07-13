@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="inventorysort_core"
+version="${version}"
+displayName="Inventory Sort Core"
+authors="Tempest Studios"
+logoFile="assets/inventory-sort/icon.png"
+description='''Shared client-side support for Inventory Sort feature mods.'''
+
+[[mixins]]
+config="inventorysort-core.mixins.json"
+
+[[dependencies.inventorysort_core]]
+modId="forge"
+mandatory=true
+versionRange="[${loader_version},)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.inventorysort_core]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="CLIENT"

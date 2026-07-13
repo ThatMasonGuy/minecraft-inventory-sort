@@ -192,6 +192,30 @@
           "notes": "Snapshot release jars launched successfully as Sort-only, Search-only, Catalogue-only, and all-three installs on the shared 26.x overlay."
         }
       }
+    },
+    "neoforge/1.21.11": {
+      "loader_id": "neoforge",
+      "profile_id": "1.21.11",
+      "game_versions": {
+        "1.21.11": {
+          "status": "pass",
+          "tested_at": "2026-07-13",
+          "method": "packaged smokeTestSelectedClients and smokeTestInventorySearchServer launches",
+          "notes": "NeoForge release jars launched successfully as all three public mods with nested Core; InvSearch also passed its dedicated-server startup and shutdown marker."
+        }
+      }
+    },
+    "forge/1.21.11": {
+      "loader_id": "forge",
+      "profile_id": "1.21.11",
+      "game_versions": {
+        "1.21.11": {
+          "status": "fail",
+          "tested_at": "2026-07-13",
+          "method": "Forge Core source-set runClient pilot",
+          "notes": "Core compiles and packages, but Architectury Loom 1.17.491 plus Forge 61.1.9 fails before mod initialization with ByteBufCodecs NoSuchMethodError; keep candidate-only until the Forge runtime toolchain is corrected."
+        }
+      }
     }
   }
 }

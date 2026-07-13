@@ -177,10 +177,11 @@ if (!(supportedMinecraftLoaders as Set).intersect(candidateMinecraftLoaders as S
 def supportedMinecraftVersionProfiles = loaderProfileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
 def candidateMinecraftVersionProfiles = loaderProfileListProperty('candidate_minecraft_version_profiles', '')
 def validationMinecraftVersionProfiles = (supportedMinecraftVersionProfiles + candidateMinecraftVersionProfiles).unique()
-def smokeTestRequiredMinecraftVersionProfiles = profileListProperty(
-		'smoke_test_required_minecraft_version_profiles',
-		supportedMinecraftVersionProfiles.join(',')
-)
+def smokeTestRequiredMinecraftVersionProfiles = minecraft_loader_status == 'supported'
+		? profileListProperty(
+				'smoke_test_required_minecraft_version_profiles',
+				supportedMinecraftVersionProfiles.join(','))
+		: []
 def maxPublicReleaseJarSizeBytes = (loaderProfile.getProperty('public_release_max_jar_size_bytes')
 		?: findProperty('public_release_max_jar_size_bytes')
 		?: '255000').toString() as long
@@ -261,8 +262,14 @@ subprojects {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
 			if (rootProject.minecraft_loader == 'fabric') {
 				exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
+				exclude 'tempeststudios/inventorysort/**/platform/forge/**'
 			} else {
 				exclude 'tempeststudios/inventorysort/**/platform/fabric/**'
+				if (rootProject.minecraft_loader == 'neoforge') {
+					exclude 'tempeststudios/inventorysort/**/platform/forge/**'
+				} else if (rootProject.minecraft_loader == 'forge') {
+					exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
+				}
 				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
 				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
@@ -312,7 +319,14 @@ subprojects {
 			}
 		} else if (rootProject.minecraft_loader == 'neoforge') {
 			exclude 'fabric.mod.json'
+			exclude 'META-INF/mods.toml'
 			filesMatching("META-INF/neoforge.mods.toml") {
+				expand(resourceProperties)
+			}
+		} else if (rootProject.minecraft_loader == 'forge') {
+			exclude 'fabric.mod.json'
+			exclude 'META-INF/neoforge.mods.toml'
+			filesMatching("META-INF/mods.toml") {
 				expand(resourceProperties)
 			}
 		}

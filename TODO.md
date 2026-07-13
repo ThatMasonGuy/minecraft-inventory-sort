@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Multiloader Phase 4 Forge Core checkpoint: Forge `61.1.9` on Minecraft
+`1.21.11` is now an explicit candidate profile. Loader-specific source and
+metadata filters keep Fabric, NeoForge, and Forge adapters isolated. Core has a
+native Forge entrypoint, `mods.toml`, and adapters for Forge's new per-event
+buses covering client ticks, client commands, key mappings, HUD layers, and
+mod-version lookup. Verification: PASS Forge `:inventorysort-core:build`.
+Runtime gate: FAIL before mod initialization in the Architectury Loom
+`runClient` harness with a Forge/Minecraft `ByteBufCodecs$11` constructor
+`NoSuchMethodError`; this is recorded as a failing candidate smoke result and
+must be resolved at the build-tool/runtime layer before feature modules or
+publishing can advance on Forge. Verification after the failed probe: PASS
+Forge and NeoForge loader/smoke-matrix validation; PASS default Fabric
+`buildAllMods`; PASS NeoForge `buildAllMods`. NeoForge and Fabric remain
+unaffected.
+
 Multiloader Phase 4 NeoForge feature-suite checkpoint: InvSearch now has a
 native NeoForge entrypoint, mod/game event adapters, optional client-bound
 payload registration, login-time world-profile delivery, and side-safe client

@@ -6,6 +6,10 @@ All notable project changes will be documented here.
 
 ### Added
 
+- Added a compile-ready Forge 1.21.11 Core candidate with native metadata and
+  adapters for Forge's per-event client tick, command, key-mapping, HUD, and
+  mod-list APIs. Its runtime smoke remains explicitly failed on the current
+  Architectury Loom/Forge combination and is not publishable.
 - Added native NeoForge 1.21.11 InvSearch and InvCatalogue entrypoints and
   descriptors. InvSearch uses NeoForge payload, player-login, and server-start
   events and is covered by packaged client and dedicated-server smokes.
@@ -79,6 +83,9 @@ All notable project changes will be documented here.
 
 ### Changed
 
+- Isolated Fabric, NeoForge, and Forge adapter packages and metadata during
+  source processing so selecting one loader cannot leak another loader's API
+  or descriptor into its jar.
 - Made release-jar verification loader-aware: NeoForge feature jars must carry
   native descriptors, icons, JarJar metadata, the exact Minecraft dependency,
   and the nested production Core, while Fabric retains its existing metadata,
