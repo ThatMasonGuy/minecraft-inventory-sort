@@ -30,6 +30,12 @@ centred label plus the shortened helper text stay inside the modal bounds.
 Verification: PASS `git diff --check`; PASS `./gradlew.bat buildAllMods
 "-Pminecraft_version_profile=26.x" --no-daemon --console=plain`.
 
+InvSearch hotkey checkpoint: `R` now opens the search modal directly while in
+the world. It is registered as `Open Inventory Search` under the Inventory Mods
+controls category, so players can rebind it through Minecraft's Controls menu.
+Verification: PASS `git diff --check`; PASS `./gradlew.bat buildAllMods
+"-Pminecraft_version_profile=26.x" --no-daemon --console=plain`.
+
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now
 renders the three main-inventory rows above the hotbar, with a small gap before

@@ -16,6 +16,8 @@ All notable project changes will be documented here.
 - Opening a result now immediately marks all its locations. `Highlight` buttons
   switch to an explicit one-or-more-container selection and use the normal UI
   click sound.
+- Added a configurable `Open Inventory Search` keybind, bound to `R` by
+  default, so InvSearch can open directly from the game world.
 - Added a first-pass InvSort rules screen, opened by right-clicking the Sort
   button, for configuring player-inventory rules and container rules in game.
 - Added InvSort custom category ordering, custom item-id ordering, protected

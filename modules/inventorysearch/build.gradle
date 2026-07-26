@@ -26,6 +26,7 @@ sourceSets {
 			include "tempeststudios/inventorysort/compat/render/**"
 			include "tempeststudios/inventorysort/InventoryHistorySampler.java"
 			include "tempeststudios/inventorysort/InventorySearchClient.java"
+			include "tempeststudios/inventorysort/InventorySearchKeybindings.java"
 			include "tempeststudios/inventorysort/InventorySearchFeature.java"
 			include "tempeststudios/inventorysort/ItemLocationTracker.java"
 			include "tempeststudios/inventorysort/LocationEntry.java"

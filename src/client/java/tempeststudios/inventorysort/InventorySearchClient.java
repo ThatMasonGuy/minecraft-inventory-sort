@@ -17,7 +17,11 @@ public class InventorySearchClient implements ClientModInitializer {
         InventorySearchClientNetworking.initialize();
         InventorySearchFeature.initialize();
         ChestHighlightRenderer.initialize();
-        ClientTickEvents.END_CLIENT_TICK.register(InventorySearchFeature::sampleInventory);
+        InventorySearchKeybindings.initialize();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            InventorySearchFeature.sampleInventory(client);
+            InventorySearchKeybindings.handleInput(client);
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandCompat.literal("inventorysearch")
                     .then(WorldProfileCommands.build()));
