@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: true
+      release_profiles:
+        description: 'Optional comma-separated supported profiles to validate and publish'
+        required: false
+        type: string
+        default: ''
       version_type:
         description: 'Modrinth release channel'
         required: true
@@ -83,25 +88,32 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: modrinth dry run
         if: ${{ inputs.dry_run }}
-        run: >
-          ./gradlew publishModrinthDryRun
-          -Pinventorysort_smoke_xvfb=true
-          -Pmodrinth_version_type=${{ inputs.version_type }}
-          -Pmodrinth_requested_status=${{ inputs.requested_status }}
-          --no-daemon
-          --console=plain
+        env:
+          RELEASE_PROFILES: ${{ inputs.release_profiles }}
+          VERSION_TYPE: ${{ inputs.version_type }}
+          REQUESTED_STATUS: ${{ inputs.requested_status }}
+        run: |
+          set -euo pipefail
+          args=(publishModrinthDryRun -Pinventorysort_smoke_xvfb=true "-Pmodrinth_version_type=$VERSION_TYPE" "-Pmodrinth_requested_status=$REQUESTED_STATUS")
+          if [ -n "$RELEASE_PROFILES" ]; then
+            args+=("-Pmodrinth_release_profiles=$RELEASE_PROFILES" "-Pminecraft_version_profile=${RELEASE_PROFILES%%,*}")
+          fi
+          ./gradlew "${args[@]}" --no-daemon --console=plain
       - name: modrinth publish
         if: ${{ !inputs.dry_run }}
         env:
+          RELEASE_PROFILES: ${{ inputs.release_profiles }}
+          VERSION_TYPE: ${{ inputs.version_type }}
+          REQUESTED_STATUS: ${{ inputs.requested_status }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: >
-          ./gradlew publishModrinth
-          -Pinventorysort_smoke_xvfb=true
-          -Pmodrinth_version_type=${{ inputs.version_type }}
-          -Pmodrinth_requested_status=${{ inputs.requested_status }}
-          -Pmodrinth_confirm_publish=true
-          --no-daemon
-          --console=plain
+        run: |
+          set -euo pipefail
+          args=(publishModrinth -Pinventorysort_smoke_xvfb=true "-Pmodrinth_version_type=$VERSION_TYPE" "-Pmodrinth_requested_status=$REQUESTED_STATUS")
+          args+=('-Pmodrinth_confirm_publish=true')
+          if [ -n "$RELEASE_PROFILES" ]; then
+            args+=("-Pmodrinth_release_profiles=$RELEASE_PROFILES" "-Pminecraft_version_profile=${RELEASE_PROFILES%%,*}")
+          fi
+          ./gradlew "${args[@]}" --no-daemon --console=plain
       - name: capture upload plan and release jars
         uses: actions/upload-artifact@v4
         with:
