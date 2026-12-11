@@ -30,7 +30,7 @@ on:
         description: 'Java version used to run Gradle'
         required: true
         type: choice
-        default: '21'
+        default: '25'
         options:
           - '21'
           - '25'
