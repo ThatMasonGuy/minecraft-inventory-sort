@@ -7,7 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import tempeststudios.inventorysort.compat.core.KeyboardInputCompat;
 import tempeststudios.inventorysort.compat.core.KeyBindingCompat;
 import tempeststudios.inventorysort.compat.core.MinecraftApiCompat;
 import tempeststudios.inventorysort.core.InventorySortEvents;
@@ -67,10 +67,10 @@ public final class ServerWorldProfileManager {
 
         confirmWorldKey = KeyBindingCompat.register(
                 "key.inventorysort.confirm_world_profile",
-                GLFW.GLFW_KEY_ENTER);
+                KeyboardInputCompat.confirmKey());
         openProfilesKey = KeyBindingCompat.register(
                 "key.inventorysort.open_world_profiles",
-                GLFW.GLFW_KEY_BACKSPACE);
+                KeyboardInputCompat.openProfilesKey());
     }
 
     public String getActiveProfile(String serverKey) {

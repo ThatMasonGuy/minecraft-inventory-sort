@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import tempeststudios.inventorysort.compat.core.KeyboardInputCompat;
 import tempeststudios.inventorysort.compat.core.MinecraftApiCompat;
 
 import java.util.ArrayList;
@@ -902,19 +902,11 @@ public class InventorySortConfigScreen extends Screen {
     }
 
     private static boolean isControlDown() {
-        return isKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL) || isKeyDown(GLFW.GLFW_KEY_RIGHT_CONTROL);
+        return KeyboardInputCompat.controlDown(Minecraft.getInstance());
     }
 
     private static boolean isShiftDown() {
-        return isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT);
-    }
-
-    private static boolean isKeyDown(int key) {
-        Minecraft client = Minecraft.getInstance();
-        if (client == null) {
-            return false;
-        }
-        return GLFW.glfwGetKey(MinecraftApiCompat.windowHandle(client), key) == GLFW.GLFW_PRESS;
+        return KeyboardInputCompat.shiftDown(Minecraft.getInstance());
     }
 
     private void text(GuiGraphicsExtractor g, String text, int x, int y, int color) {

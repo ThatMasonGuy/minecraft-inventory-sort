@@ -1,6 +1,12 @@
 # Minecraft Compatibility
 
-Research date: 2026-06-24
+Research date: 2026-06-24; candidate update: 2026-12-11
+
+Stable 26.3 and 26.4 are experimental candidates, not current public support.
+The exact source selections passed isolated headless feature checks with each
+version's Minecraft and Fabric classpath. Gradle/Loom packaging and actual
+client/server launch verification are pending. See
+[`docs/functional-compatibility-tests.md`](docs/functional-compatibility-tests.md).
 
 ## Recommendation
 

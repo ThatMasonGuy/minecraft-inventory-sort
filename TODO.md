@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+Stable `26.3` / `26.4` candidate checkpoint (2026-12-11):
+added exact pending stable profiles, SDL keyboard and right-click adapters,
+and 26.4-specific extract/render callback, widget visibility, focus and slot
+click routing overlays. Existing publish list unchanged. Headless functional
+checks passed for both versions using real bootstrapped Minecraft registries
+and item stacks (sort plan, protocol click dispatch through recording invoker,
+search replacement/variants, catalogue deduplication and totals). The official
+Gradle/Loom build and GUI launch were blocked by the cloud's AF_UNIX socket
+restriction, so no candidate is smoke-passed or publishable. See
+`docs/functional-compatibility-tests.md` for exact verification and next
+in-game acceptance steps. Run release packaging and targeted standalone/
+combined client and InvSearch server tests in a permitted environment before
+promoting either candidate.
+
+
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now
 renders the three main-inventory rows above the hotbar, with a small gap before

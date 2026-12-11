@@ -4,6 +4,17 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+### Candidate compatibility work
+
+- Prepared separate stable Minecraft 26.3 and 26.4 candidate profiles.
+- Adapted 26.x keyboard and mouse handling to SDL, and introduced a 26.4
+  GUI compatibility overlay with updated screen extraction, widget visibility
+  and inventory slot-widget click routing.
+- Added isolated headless feature checks for real Minecraft item stack
+  behavior. Both candidate classpaths passed; release packaging and runtime
+  smoke verification remain pending.
+
+
 ### Added
 
 - Added a first-pass InvSort rules screen, opened by right-clicking the Sort

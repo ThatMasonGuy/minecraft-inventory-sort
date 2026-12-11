@@ -12,7 +12,7 @@ The default profile is configured in `gradle.properties`:
 ```properties
 minecraft_version_profile=1.21.11
 supported_minecraft_version_profiles=1.20-1.20.4,1.20.5-1.20.6,1.21-1.21.5,1.21.6-1.21.8,1.21.9-1.21.10,1.21.11,26.x,26.3-snapshot-1
-candidate_minecraft_version_profiles=
+candidate_minecraft_version_profiles=26.3,26.4
 ```
 
 The supported/candidate lists contain profile file names without the
@@ -116,3 +116,12 @@ records are `pass`.
 The 26.x profiles now configure through the non-remapping build lane. The manual
 GitHub Actions Modrinth workflow installs Java 17, Java 21, and Java 25 before
 the guarded publish gate without changing the fast push/PR workflow.
+
+
+Stable 26.3 and 26.4 are candidate profiles. 26.4 uses
+`compat_group=26.x` plus `compat_overlay_group=26.4`: Java files in the
+overlay replace same-relative-path files from the base compatibility group.
+This avoids copying unchanged 26.x adapters. The build also filters these
+paths in sources JARs. No candidate is promoted until verified.
+For targeted candidate acceptance commands, see
+[`docs/functional-compatibility-tests.md`](../../docs/functional-compatibility-tests.md).

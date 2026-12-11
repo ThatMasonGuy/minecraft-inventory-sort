@@ -184,6 +184,24 @@
           "notes": "Snapshot release jars launched successfully as Sort-only, Search-only, Catalogue-only, and all-three installs on the shared 26.x overlay."
         }
       }
+    },
+    "26.3": {
+      "profile_id": "26.3",
+      "game_versions": {
+        "26.3": {
+          "status": "pending",
+          "notes": "Candidate stable profile; compile and exact runtime launch verification not yet completed."
+        }
+      }
+    },
+    "26.4": {
+      "profile_id": "26.4",
+      "game_versions": {
+        "26.4": {
+          "status": "pending",
+          "notes": "Candidate stable profile; compile and exact runtime launch verification not yet completed."
+        }
+      }
     }
   }
 }
