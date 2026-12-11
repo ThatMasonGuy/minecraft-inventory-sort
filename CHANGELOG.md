@@ -4,6 +4,24 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Replace project and embedded icons with deterministic plain typography.
+
+- Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
+### Candidate compatibility work
+
+- Stabilize hosted graphics validation with SDL3 EGL and a longer actual
+  client tick window; retain normal shutdown and failure detection.
+
+- Prepared separate stable Minecraft 26.3 and 26.4 candidate profiles.
+- Adapted 26.x keyboard and mouse handling to SDL, and introduced a 26.4
+  GUI compatibility overlay with updated screen extraction, widget visibility
+  and inventory slot-widget click routing.
+- Added isolated headless feature checks for real Minecraft item stack
+  behavior. Both candidate classpaths passed; release packaging and runtime
+  smoke verification remain pending.
+
+
 ### Added
 
 - Added a first-pass InvSort rules screen, opened by right-clicking the Sort

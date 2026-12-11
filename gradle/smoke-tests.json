@@ -184,6 +184,8 @@
           "notes": "Snapshot release jars launched successfully as Sort-only, Search-only, Catalogue-only, and all-three installs on the shared 26.x overlay."
         }
       }
-    }
+    },
+    "26.3": {"profile_id": "26.3", "game_versions": {"26.3": {"status": "pass", "tested_at": "2026-12-11", "method": "GitHub Actions runtime validation 48719869849", "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721531657 passed."}}},
+    "26.4": {"profile_id": "26.4", "game_versions": {"26.4": {"status": "pass", "tested_at": "2026-12-11", "method": "GitHub Actions runtime validation 48719940491", "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721501635 passed."}}}
   }
 }

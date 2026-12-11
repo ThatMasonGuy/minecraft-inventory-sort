@@ -42,6 +42,7 @@ ext.fabric_api_version = versionProfile.getProperty('fabric_api_version')
 ext.target_java_version = versionProfile.getProperty('java_version') as int
 ext.minecraft_dependency = profileProperty('minecraft_dependency', "~${selectedMinecraftVersion}")
 ext.compat_group = profileProperty('compat_group', minecraft_version_profile_id)
+ext.compat_overlay_group = profileProperty('compat_overlay_group', '')
 ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedMinecraftVersion)
 		.split(',')
 		.collect { it.trim() }
@@ -103,6 +104,12 @@ def profileListProperty = { String key, String defaultValue ->
 			.findAll { !it.isEmpty() }
 }
 def supportedMinecraftVersionProfiles = profileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
+def requestedModrinthProfiles = profileListProperty('modrinth_release_profiles', '')
+def unknownModrinthProfiles = requestedModrinthProfiles.findAll { !supportedMinecraftVersionProfiles.contains(it) }
+if (!unknownModrinthProfiles.isEmpty()) {
+	throw new GradleException("Modrinth release profiles must be supported: ${unknownModrinthProfiles.join(', ')}")
+}
+def modrinthPublishingProfiles = requestedModrinthProfiles.isEmpty() ? supportedMinecraftVersionProfiles : requestedModrinthProfiles.unique()
 def candidateMinecraftVersionProfiles = profileListProperty('candidate_minecraft_version_profiles', '')
 def validationMinecraftVersionProfiles = (supportedMinecraftVersionProfiles + candidateMinecraftVersionProfiles).unique()
 def smokeTestRequiredMinecraftVersionProfiles = profileListProperty(
@@ -124,9 +131,19 @@ def excludedSharedClientSources = profileProperty('excluded_shared_client_source
 		.collect { it.trim() }
 		.findAll { !it.isEmpty() }
 ext.excluded_shared_client_sources = excludedSharedClientSources
-def gradleWrapperExecutable = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
-		? 'gradlew.bat'
-		: './gradlew'
+// A newer API lane can override selected classes from its base compat group
+// without copying the whole base group.
+def baseCompatClientRoot = file("src/compat/${compat_group}/client/java").absolutePath.replace('\\', '/') + '/'
+def overlayClientRoot = compat_overlay_group ? file("src/compat/${compat_overlay_group}/client/java") : null
+def overriddenCompatPaths = overlayClientRoot ? (fileTree(overlayClientRoot).matching { include '**/*.java' }.files.collect {
+    overlayClientRoot.toPath().relativize(it.toPath()).toString().replace('\\', '/')
+} as Set) : ([] as Set)
+ext.base_compat_client_root = baseCompatClientRoot
+ext.compat_overridden_client_sources = overriddenCompatPaths
+def defaultGradleExecutable = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+        ? 'gradlew.bat'
+        : './gradlew'
+def gradleWrapperExecutable = (findProperty('inventorysort_gradle_executable') ?: defaultGradleExecutable).toString()
 def useSmokeTestXvfb = (findProperty('inventorysort_smoke_xvfb') ?: 'false').toString().toBoolean()
 def useSmokeTestNestedNoDaemon = (findProperty('inventorysort_smoke_nested_no_daemon') ?: 'true').toString().toBoolean()
 def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: '300').toString() as long
@@ -173,6 +190,9 @@ subprojects {
 		client {
 			java {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
+                if (rootProject.compat_overlay_group) {
+                    srcDir rootProject.file("src/compat/${rootProject.compat_overlay_group}/client/java")
+                }
 			}
 			resources {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/resources")
@@ -227,11 +247,15 @@ subprojects {
 
 	afterEvaluate {
 		tasks.matching { it.name == 'compileClientJava' }.configureEach { task ->
-			if (!rootProject.excluded_shared_client_sources.isEmpty()) {
+			if (!rootProject.excluded_shared_client_sources.isEmpty() || !rootProject.compat_overridden_client_sources.isEmpty()) {
 				def sharedClientRoot = rootProject.file('src/client/java').absolutePath.replace('\\', '/') + '/'
 				def excludedSources = rootProject.excluded_shared_client_sources as Set
 				task.setSource(task.source.filter { sourceFile ->
 					def sourcePath = sourceFile.absolutePath.replace('\\', '/')
+                    if (sourcePath.startsWith(rootProject.base_compat_client_root)) {
+                        return !rootProject.compat_overridden_client_sources.contains(
+                                sourcePath.substring(rootProject.base_compat_client_root.length()))
+                    }
 					if (!sourcePath.startsWith(sharedClientRoot)) {
 						return true
 					}
@@ -242,11 +266,17 @@ subprojects {
 		}
 
 		tasks.withType(Jar).matching { it.name.endsWith('sourcesJar') }.configureEach { task ->
-			if (!rootProject.excluded_shared_client_sources.isEmpty()) {
+			if (!rootProject.excluded_shared_client_sources.isEmpty() || !rootProject.compat_overridden_client_sources.isEmpty()) {
 				def sharedClientRoot = rootProject.file('src/client/java').absolutePath.replace('\\', '/') + '/'
 				def excludedSources = rootProject.excluded_shared_client_sources as Set
 				task.eachFile { details ->
 					def sourcePath = details.file.absolutePath.replace('\\', '/')
+                    if (sourcePath.startsWith(rootProject.base_compat_client_root)) {
+                        if (rootProject.compat_overridden_client_sources.contains(sourcePath.substring(rootProject.base_compat_client_root.length()))) {
+                            details.exclude()
+                        }
+                        return
+                    }
 					if (!sourcePath.startsWith(sharedClientRoot)) {
 						return
 					}
@@ -652,7 +682,7 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 					dependsOn tasks.named(buildTaskName)
 
 					if (useSmokeTestXvfb) {
-						commandLine((['xvfb-run', '-a'] + runArguments) as String[])
+						commandLine((['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24 +extension GLX +render -noreset'] + runArguments) as String[])
 					} else {
 						commandLine(runArguments as String[])
 					}
@@ -854,12 +884,21 @@ tasks.register('ciValidation') {
 	dependsOn tasks.named('verifySmokeTestMatrix')
 }
 
+def selectedPublishClientSmokeTasks = requestedModrinthProfiles.isEmpty() ? supportedSmokeTasks : registerSmokeTasks(
+		modrinthPublishingProfiles, 'smokePublishClientMinecraft', 'buildMinecraft', false
+)
+def selectedPublishServerSmokeTasks = requestedModrinthProfiles.isEmpty() ? supportedInventorySearchServerSmokeTasks : registerInventorySearchServerSmokeTasks(
+		modrinthPublishingProfiles, 'smokePublishInventorySearchServer', 'buildMinecraft'
+)
+
 tasks.register('publishValidation') {
 	group = 'verification'
 	description = 'Builds and smoke-tests supported profiles only before Modrinth publishing.'
-	dependsOn tasks.named('buildAllVersions')
-	dependsOn tasks.named('smokeTestSupportedClients')
-	dependsOn tasks.named('smokeTestInventorySearchSupportedServers')
+	if (requestedModrinthProfiles.isEmpty()) {
+		dependsOn tasks.named('buildAllVersions')
+	}
+	dependsOn selectedPublishClientSmokeTasks
+	dependsOn selectedPublishServerSmokeTasks
 	dependsOn tasks.named('verifySmokeTestMatrix')
 }
 
@@ -923,7 +962,7 @@ def modrinthUploadPlans = {
 	def changelog = modrinthChangelogText()
 	def plans = []
 
-	supportedMinecraftVersionProfiles.each { profileName ->
+	modrinthPublishingProfiles.each { profileName ->
 		def profile = loadVersionProfile(profileName)
 		def profileId = profileIdFor(profileName, profile)
 		def gameVersions = profileGameVersionsFor(profile)

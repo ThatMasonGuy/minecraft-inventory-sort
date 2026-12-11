@@ -1,5 +1,7 @@
 # Smoke Test Matrix
 
+Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
 `gradle/smoke-tests.json` records client launch smoke-test status for each
 release compatibility profile.
 
@@ -28,9 +30,11 @@ as:
 - all public feature jars together
 
 The smoke launcher arms `InventorySortSmokeTest`, waits until the Minecraft
-client reaches the tick loop, force-loads key mixin targets, logs
+client reaches the tick loop, force-loads key mixin targets, waits for at least
+120 ticks and eight seconds of real client execution, logs
 `INVENTORYSORT_SMOKE_TEST_PASS`, and closes the client. On GitHub Actions, the
-manual Modrinth publish workflow runs these launches under `xvfb` before
+manual Modrinth publish workflow runs these launches under `xvfb` with Mesa
+and SDL3 EGL support (avoiding failed GLX visuals) before
 upload. Broad supported matrices can take close to an hour on a local machine,
 so the manual Modrinth publish workflow is the normal place to run the full
 matrix.
