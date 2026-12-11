@@ -104,7 +104,7 @@ jobs:
           --console=plain
       - name: install virtual display
         if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
-        run: sudo apt-get update && sudo apt-get install -y xvfb flite1-dev
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: smoke selected profile
         if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
         run: >
