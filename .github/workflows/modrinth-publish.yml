@@ -38,6 +38,10 @@ on:
 jobs:
   modrinth:
     runs-on: ubuntu-24.04
+    # SDL3 can use EGL instead of GLX on a virtual X server.
+    env:
+      SDL_VIDEO_FORCE_EGL: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
     timeout-minutes: 120
     steps:
       - name: checkout repository
@@ -76,7 +80,7 @@ jobs:
       - name: print java runtime
         run: java -version
       - name: install virtual display
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: modrinth dry run
         if: ${{ inputs.dry_run }}
         run: >

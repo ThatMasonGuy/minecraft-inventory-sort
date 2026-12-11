@@ -1,5 +1,11 @@
 # Inventory Mods TODO
 
+Hosted graphics checkpoint (2026-12-11): the packaged 26.3 combined client
+reached its smoke marker but the Mesa Vulkan driver crashed on normal shutdown.
+Enable SDL3 EGL on hosted Xvfb, install Mesa EGL, and exercise the client for
+120 ticks and at least eight seconds before requesting shutdown. No profile is
+promoted until the complete exact-version runtime tests exit cleanly.
+
 Stable `26.3` / `26.4` candidate checkpoint (2026-12-11):
 added exact pending stable profiles, SDL keyboard and right-click adapters,
 and 26.4-specific extract/render callback, widget visibility, focus and slot

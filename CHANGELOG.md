@@ -6,6 +6,9 @@ All notable project changes will be documented here.
 
 ### Candidate compatibility work
 
+- Stabilize hosted graphics validation with SDL3 EGL and a longer actual
+  client tick window; retain normal shutdown and failure detection.
+
 - Prepared separate stable Minecraft 26.3 and 26.4 candidate profiles.
 - Adapted 26.x keyboard and mouse handling to SDL, and introduced a 26.4
   GUI compatibility overlay with updated screen extraction, widget visibility

@@ -11,11 +11,13 @@ public final class InventorySortSmokeTest {
     private static final String[] FORCED_MIXIN_TARGETS = {
             "net.minecraft.client.multiplayer.MultiPlayerGameMode"
     };
-    private static final int PASS_AFTER_TICKS = 20;
+    private static final int PASS_AFTER_TICKS = 120;
+    private static final long MIN_TICK_WINDOW_NANOS = 8_000_000_000L;
     private static final long DEFAULT_TIMEOUT_MILLIS = 180_000L;
     private static final String TIMEOUT_SECONDS_PROPERTY = "inventorysort.smokeTimeoutSeconds";
 
     private static int ticks;
+    private static long firstTickNanos;
     private static volatile boolean complete;
 
     private InventorySortSmokeTest() {
@@ -92,8 +94,11 @@ public final class InventorySortSmokeTest {
             return;
         }
 
+        if (ticks == 0) {
+            firstTickNanos = System.nanoTime();
+        }
         ticks++;
-        if (ticks < PASS_AFTER_TICKS) {
+        if (ticks < PASS_AFTER_TICKS || System.nanoTime() - firstTickNanos < MIN_TICK_WINDOW_NANOS) {
             return;
         }
 

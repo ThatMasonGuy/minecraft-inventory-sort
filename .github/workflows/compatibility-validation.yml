@@ -46,6 +46,10 @@ on:
 jobs:
   compatibility:
     runs-on: ubuntu-24.04
+    # SDL3 can use EGL instead of GLX on a virtual X server.
+    env:
+      SDL_VIDEO_FORCE_EGL: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
     timeout-minutes: 90
     steps:
       - name: checkout repository
@@ -104,7 +108,7 @@ jobs:
           --console=plain
       - name: install virtual display
         if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: smoke selected profile
         if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
         run: >
@@ -125,3 +129,7 @@ jobs:
             build/release/
             build/reports/
             modules/*/build/reports/
+            modules/smokelaunch/run/logs/latest.log
+            modules/smokelaunch/run/hs_err_pid*.log
+            build/smoke-run/**/logs/latest.log
+            build/smoke-run/**/hs_err_pid*.log
