@@ -7,6 +7,7 @@ description pages. Update it before changing live Modrinth project metadata.
 
 - Modrinth project name: `InvSort`
 - Project ID: `V38RsqtI`
+- Icon: `src/main/resources/assets/inventory-sort/invsort.jpg`
 - Summary:
 
 Quickly sort Minecraft inventories and containers into a clean, predictable order.
@@ -79,6 +80,7 @@ so only use it where client-side utility mods are allowed.
 
 - Modrinth project name: `InvSearch`
 - Project ID: `wIOLlhbN`
+- Icon: `src/main/resources/assets/inventory-sort/invsearch.jpg`
 - Summary:
 
 Find items across your inventory and known storage locations with a clean in-game search.
@@ -158,6 +160,7 @@ are away, reopen that storage so InvSearch can refresh its known location data.
 
 - Modrinth project name: `InvCatalogue`
 - Project ID: `rV7fRk8Z`
+- Icon: `src/main/resources/assets/inventory-sort/invcatalogue.jpg`
 - Summary:
 
 Run storage catalogue sessions that count your Minecraft base and write clear item reports.
