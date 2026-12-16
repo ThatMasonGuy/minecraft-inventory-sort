@@ -25,7 +25,7 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
 }
 $sync = Join-Path $PSScriptRoot 'modrinth-copy-rollout/sync-copy.py'
 if ($apply) {
-    Write-Host 'Mode: apply summary and description only.'
+    Write-Host 'Mode: apply description body only.'
     python3 $sync --apply
 } else {
     Write-Host 'Mode: read-only dry run.'

@@ -76,14 +76,10 @@ and the InvSort jar for your Minecraft version.
 It does not add blocks, items, or server mechanics. Server rules still apply,
 so only use it where client-side utility mods are allowed.
 
-## Downloads and compatibility
+## Feedback and feature requests
 
-Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
-that matches your exact Minecraft version and loader. Older builds are listed
-on Modrinth.
-
-- [Modrinth versions](https://modrinth.com/mod/invsort/versions)
-- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invsort/files/all)
+Is your Minecraft version missing, or is there a feature you’d like to see?
+[Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/issues/new). Include the mod name and Minecraft version so I can look into it.
 ```
 
 ## Inventory Search
@@ -165,14 +161,10 @@ Players can still switch back to `default` or choose a manual profile.
 It remembers what your client has seen. If another player moves items while you
 are away, reopen that storage so InvSearch can refresh its known location data.
 
-## Downloads and compatibility
+## Feedback and feature requests
 
-Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
-that matches your exact Minecraft version and loader. Older builds are listed
-on Modrinth.
-
-- [Modrinth versions](https://modrinth.com/mod/wIOLlhbN/versions)
-- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios/files/all)
+Is your Minecraft version missing, or is there a feature you’d like to see?
+[Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/issues/new). Include the mod name and Minecraft version so I can look into it.
 ```
 
 ## Inventory Catalogue
@@ -250,12 +242,8 @@ API, and the InvCatalogue jar for your Minecraft version.
 It counts storage your client opens during catalogue sessions. For accurate
 reports, walk through the storage you care about and open each container once.
 
-## Downloads and compatibility
+## Feedback and feature requests
 
-Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
-that matches your exact Minecraft version and loader. Older builds are listed
-on Modrinth.
-
-- [Modrinth versions](https://modrinth.com/mod/invcatalogue/versions)
-- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invcatalogue/files/all)
+Is your Minecraft version missing, or is there a feature you’d like to see?
+[Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/issues/new). Include the mod name and Minecraft version so I can look into it.
 ```

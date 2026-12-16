@@ -77,10 +77,8 @@ On first launch, existing `config/hc-autopsy/` data is copied to the new
 app-data folder when the new folder is empty. Old files stay in place as a
 backup.
 
-## Downloads and compatibility
+## Feedback and feature requests
 
-Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file that matches your exact Minecraft version and loader. Older builds are listed on Modrinth.
-
-- [Modrinth versions](https://modrinth.com/mod/4eBkeUAl/versions)
-- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files/all)
+Is your Minecraft version missing, or is there a feature you’d like to see?
+[Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/issues/new). Include the mod name and Minecraft version so I can look into it.
 ```

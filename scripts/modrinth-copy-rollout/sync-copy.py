@@ -28,6 +28,7 @@ GUARDED = ("id", "title", "slug", "license", "icon_url", "gallery", "categories"
            "additional_categories", "disclosure_types", "status", "versions",
            "client_side", "server_side", "source_url", "issues_url")
 COPY = ("description", "body")
+WRITABLE = ("body",)
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *_args, **_kwargs):
@@ -42,7 +43,7 @@ def request(url, token=None, payload=None):
         assert url.startswith(API)
         headers["Authorization"] = token
     if payload is not None:
-        assert token and url.startswith(API) and set(payload) == set(COPY)
+        assert token and url.startswith(API) and set(payload) == set(WRITABLE)
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
     req = Request(url, data, headers, method="PATCH" if data is not None else "GET")
@@ -88,7 +89,11 @@ def canonical(id_, live):
         body = re.sub(r"modrinth-gallery://([^/]+)/([^\s)]+)", resolve, body)
     if "modrinth-gallery://" in body or "## Live Update Record" in body:
         raise ValueError(f"{name}: unresolved gallery or internal content in payload")
-    assert "modrinth.com/mod/" in body and "curseforge.com/minecraft/" in body, name
+    assert f"https://github.com/ThatMasonGuy/{repo}/issues/new" in body, name
+    assert "curseforge.com/" not in body.lower(), name
+    assert not re.search(r"modrinth\.com/mod/[^/]+/versions", body, re.I), name
+    if live["description"] != summary:
+        raise ValueError(f"{name}: live summary differs; this rollout may only update the description body.")
     return {"description": summary, "body": body}, file
 
 def fetch(id_, token=None):
@@ -141,7 +146,7 @@ def main():
             raise SystemExit(f"{PROJECTS[id_][0]} changed; stopped. Check logs for earlier successful projects.")
         after = active
         if select(active, COPY) != prepared[id_]:
-            request(API + id_, token, prepared[id_])
+            request(API + id_, token, select(prepared[id_], WRITABLE))
             for wait in (0, 2, 4, 8):
                 time.sleep(wait)
                 after = fetch(id_, token)

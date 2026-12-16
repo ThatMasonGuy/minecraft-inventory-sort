@@ -34,12 +34,10 @@ For multiplayer, install Bigger Boats on the Fabric server. Clients do not need 
 
 Fabric API is required.
 
-## Downloads and compatibility
+## Feedback and feature requests
 
-Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file that matches your exact Minecraft version and loader. Older builds are listed on Modrinth.
-
-- [Modrinth versions](https://modrinth.com/mod/AqXkZezn/versions)
-- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/bigger-boats/files/all)
+Is your Minecraft version missing, or is there a feature you’d like to see?
+[Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-bigger-boats/issues/new). Include the mod name and Minecraft version so I can look into it.
 
 ## Live Update Record
 
