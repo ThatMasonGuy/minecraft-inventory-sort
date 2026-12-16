@@ -10,7 +10,7 @@ description pages. Update it before changing live Modrinth project metadata.
 - Icon: `src/main/resources/assets/hc-autopsy/icon.png`
 - Summary:
 
-Track Hardcore deaths, player stats, run history and leaderboards on a Fabric server. Optional Discord wipe summaries.
+Hardcore death stats, run history, and player leaderboards for Fabric servers. Optional Discord wipe summaries.
 
 ### Description Markdown
 

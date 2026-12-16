@@ -10,7 +10,7 @@ description pages. Update it before changing live Modrinth project metadata.
 - Icon: `src/main/resources/assets/inventory-sort/invsort.jpg`
 - Summary:
 
-Sort chests and your Minecraft inventory in one click, with stack merging and custom slot rules.
+One-click inventory sorting for Fabric. Sort chests, merge stacks, and set custom slot rules.
 
 ### Description Markdown
 
