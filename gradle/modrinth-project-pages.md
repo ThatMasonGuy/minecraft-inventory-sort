@@ -10,14 +10,15 @@ description pages. Update it before changing live Modrinth project metadata.
 - Icon: `src/main/resources/assets/inventory-sort/invsort.jpg`
 - Summary:
 
-Quickly sort Minecraft inventories and containers into a clean, predictable order.
+Sort chests and your Minecraft inventory in one click, with stack merging and custom slot rules.
 
 ### Description Markdown
 
 ```markdown
-InvSort is a lightweight Fabric client mod that adds fast, practical inventory
-sorting to Minecraft. It cleans up messy inventories and containers without
-making you manually drag every stack around.
+InvSort adds one-click inventory sorting to Minecraft on Fabric. Sort chests,
+barrels, shulker boxes, and your own inventory without dragging every stack by
+hand. Use the Sort button on supported screens, or right-click it to set rules
+for what moves and what stays put.
 
 It focuses on predictable survival-friendly sorting: restacking partial piles,
 compacting empty gaps, and ordering items in a way that keeps common storage
@@ -74,6 +75,15 @@ and the InvSort jar for your Minecraft version.
 
 It does not add blocks, items, or server mechanics. Server rules still apply,
 so only use it where client-side utility mods are allowed.
+
+## Downloads and compatibility
+
+Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
+that matches your exact Minecraft version and loader. Older builds are listed
+on Modrinth.
+
+- [Modrinth versions](https://modrinth.com/mod/invsort/versions)
+- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invsort/files/all)
 ```
 
 ## Inventory Search
@@ -83,15 +93,15 @@ so only use it where client-side utility mods are allowed.
 - Icon: `src/main/resources/assets/inventory-sort/invsearch.jpg`
 - Summary:
 
-Find items across your inventory and known storage locations with a clean in-game search.
+Find items in chests you’ve opened with in-game search, last-seen locations, and item counts.
 
 ### Description Markdown
 
 ```markdown
-InvSearch is a lightweight Fabric client mod that adds fast item search to
-Minecraft. It helps you find what your client has seen in your inventory and
-tracked storage, so you can stop opening every chest in the room just to find
-one missing stack.
+InvSearch helps you find items in chests and other storage you've opened in
+Minecraft. Search by name or item ID to see where the item was last seen and how
+many were there. Chest search uses what you’ve already seen, so you do not
+need to open every chest again to find a missing stack.
 
 It works as a practical storage memory aid: open containers as you play, then
 search later to see known-current item locations and counts. Use it on its own,
@@ -154,6 +164,15 @@ Players can still switch back to `default` or choose a manual profile.
 
 It remembers what your client has seen. If another player moves items while you
 are away, reopen that storage so InvSearch can refresh its known location data.
+
+## Downloads and compatibility
+
+Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
+that matches your exact Minecraft version and loader. Older builds are listed
+on Modrinth.
+
+- [Modrinth versions](https://modrinth.com/mod/wIOLlhbN/versions)
+- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios/files/all)
 ```
 
 ## Inventory Catalogue
@@ -163,14 +182,14 @@ are away, reopen that storage so InvSearch can refresh its known location data.
 - Icon: `src/main/resources/assets/inventory-sort/invcatalogue.jpg`
 - Summary:
 
-Run storage catalogue sessions that count your Minecraft base and write clear item reports.
+Count items in chests you open and save searchable Minecraft storage reports.
 
 ### Description Markdown
 
 ```markdown
-InvCatalogue is a lightweight Fabric client mod for counting what is stored
-across your Minecraft base. Start a catalogue session, open the storage you want
-counted, then generate a clear report of the items your client saw.
+InvCatalogue helps you count items in chests and other storage around your
+Minecraft base. Start a session, open the containers you want to count, then
+save an itemised storage report you can search in-game.
 
 It is built for end-of-world audits, hardcore resets, big storage rooms, and
 those moments where you genuinely need to know how much stuff you have. Use it
@@ -230,4 +249,13 @@ API, and the InvCatalogue jar for your Minecraft version.
 
 It counts storage your client opens during catalogue sessions. For accurate
 reports, walk through the storage you care about and open each container once.
+
+## Downloads and compatibility
+
+Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file
+that matches your exact Minecraft version and loader. Older builds are listed
+on Modrinth.
+
+- [Modrinth versions](https://modrinth.com/mod/invcatalogue/versions)
+- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/invcatalogue/files/all)
 ```

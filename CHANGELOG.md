@@ -4,6 +4,11 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Updated canonical Modrinth summaries and descriptions to explain chest and
+  inventory sorting, finding items in opened chests, and counting storage in
+  plain language. Recorded the existing 26.3 and 26.4 download links without
+  changing the release notes or gallery.
+
 - Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
 
 - Replace project and embedded icons with deterministic plain typography.
