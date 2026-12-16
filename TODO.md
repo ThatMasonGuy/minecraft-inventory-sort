@@ -1,5 +1,11 @@
 # Inventory Mods TODO
 
+Modrinth copy checkpoint (2026-12-16): Updated the canonical InvSort, InvSearch,
+and InvCatalogue summaries and opening paragraphs to use the terms players look
+for: sorting chests, finding items in opened chests, and counting stored items.
+Recorded the live 26.3 and 26.4 compatibility and both download platforms in the
+source copy. Gallery selectors, icons, and published mod files were not changed.
+
 Icon checkpoint (2026-12-16): Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
 
 Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
