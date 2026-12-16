@@ -4,6 +4,8 @@ All notable project changes will be documented here.
 
 ## Unreleased
 
+- Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
+
 - Updated canonical Modrinth summaries and descriptions to explain chest and
   inventory sorting, finding items in opened chests, and counting storage in
   plain language. Recorded the existing 26.3 and 26.4 download links without

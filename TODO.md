@@ -1,5 +1,7 @@
 # Inventory Mods TODO
 
+Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
+
 Modrinth copy checkpoint (2026-12-16): Updated the canonical InvSort, InvSearch,
 and InvCatalogue summaries and opening paragraphs to use the terms players look
 for: sorting chests, finding items in opened chests, and counting stored items.
