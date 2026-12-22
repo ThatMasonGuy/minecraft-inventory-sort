@@ -1,6 +1,10 @@
 # Minecraft Compatibility
 
-Research date: 2026-07-13
+Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; release files are now available on Modrinth and CurseForge ([downloads](README.md#downloads)). Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
+Research date: 2026-06-24; candidate update: 2026-12-11
+
+Both stable versions are now smoke-tested supported profiles.
 
 ## Recommendation
 
@@ -19,7 +23,9 @@ The current supported/publishable profiles cover **Minecraft 1.20.x,
 - `1.21.11` is covered by the exact `1.21.11` jar.
 - `26.1`, `26.1.1`, `26.1.2`, and final `26.2` are covered by the grouped
   `26.1-26.2` jar.
+- Stable `26.3` uses SDL input. The `26.4` overlay adapts the new widget, HUD and slot APIs.
 - `26.3-snapshot-1` is covered by a separate snapshot jar.
+- `26.3` and `26.4` have separate exact stable release jars.
 
 Do not mark `1.19.x` or older as compatible. Those versions remain out of scope
 because the current UI and rendering code depends on newer Minecraft APIs.

@@ -216,6 +216,30 @@
           "notes": "Forge release jars launched successfully as standalone and all-public installs with one selected nested Core; InvSearch also passed dedicated-server startup, world creation, marker, and shutdown."
         }
       }
+    },
+    "fabric/26.3": {
+      "loader_id": "fabric",
+      "profile_id": "26.3",
+      "game_versions": {
+        "26.3": {
+          "status": "pass",
+          "tested_at": "2026-12-11",
+          "method": "GitHub Actions runtime validation 48719869849",
+          "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721531657 passed."
+        }
+      }
+    },
+    "fabric/26.4": {
+      "loader_id": "fabric",
+      "profile_id": "26.4",
+      "game_versions": {
+        "26.4": {
+          "status": "pass",
+          "tested_at": "2026-12-11",
+          "method": "GitHub Actions runtime validation 48719940491",
+          "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721501635 passed."
+        }
+      }
     }
   }
 }

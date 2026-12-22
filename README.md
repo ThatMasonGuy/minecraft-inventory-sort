@@ -3,12 +3,20 @@
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
 - **Mod ID:** `inventorysort`
-- **Minecraft:** current patch lane targets `1.20.x`, `1.21.x`, final
-  `26.2`, and `26.3-snapshot-1` through compatibility-group releases
+- **Minecraft:** current patch lane targets `1.20.x`, `1.21.x`, stable
+  `26.1` through `26.4`, and `26.3-snapshot-1` through compatibility-group releases
 - **Loaders:** Fabric, Forge, and NeoForge on Minecraft `1.21.11`; Fabric also
   carries the wider compatibility lanes listed below
 - **Java:** 17+ for `1.20-1.20.4`, 21+ for `1.20.5+`, 25+ for `26.x`
 - **License:** LGPL-3.0-only
+
+## Downloads
+
+- **InvSort:** [Modrinth](https://modrinth.com/mod/invsort/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invsort/files)
+- **InvSearch:** [Modrinth](https://modrinth.com/mod/wIOLlhbN/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios/files)
+- **InvCatalogue:** [Modrinth](https://modrinth.com/mod/invcatalogue/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invcatalogue/files)
+
+Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
 
 ## Features
 
@@ -90,7 +98,7 @@ profile the player selects.
   and have no Fabric API dependency.
 - **Current Release Target:** The split release jars are supported/publishable
   for Minecraft `1.20` through `1.21.11`, plus `26.1`, `26.1.1`, `26.1.2`,
-  `26.2`, and `26.3-snapshot-1` through smoke-tested compatibility-group
+  `26.2`, `26.3`, `26.4`, and `26.3-snapshot-1` through smoke-tested compatibility-group
   Fabric builds. Forge and NeoForge currently publish the exact `1.21.11`
   lane. The final Fabric 26.2 lane is built as one `26.1-26.2` compatibility jar,
   while `26.3-snapshot-1` uses a separate snapshot jar with the same 26.x

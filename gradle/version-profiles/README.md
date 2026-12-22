@@ -6,6 +6,8 @@ Loader status and its supported/candidate Minecraft profile sets live in
 Fabric owns the full compatibility matrix, while Forge and NeoForge currently
 own the exact smoke-passed `1.21.11` tuple.
 
+Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
 Build profiles keep one source tree while letting Gradle swap the Minecraft,
 Fabric Loader, Fabric API, Loom, and Java target versions.
 
@@ -133,3 +135,12 @@ records are `pass`.
 The 26.x profiles now configure through the non-remapping build lane. The manual
 GitHub Actions Modrinth workflow installs Java 17, Java 21, and Java 25 before
 the guarded publish gate without changing the fast push/PR workflow.
+
+
+Stable 26.3 and 26.4 are supported profiles. 26.4 uses
+`compat_group=26.x` plus `compat_overlay_group=26.4`: Java files in the
+overlay replace same-relative-path files from the base compatibility group.
+This avoids copying unchanged 26.x adapters. The build also filters these
+paths in sources JARs. No candidate is promoted until verified.
+For targeted candidate acceptance commands, see
+[`docs/functional-compatibility-tests.md`](../../docs/functional-compatibility-tests.md).

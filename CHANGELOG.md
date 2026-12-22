@@ -1,8 +1,42 @@
 # Changelog
 
+## Integrate the unpublished loader pilots and Fabric 3.4.1 (2026-12-22)
+
+Integrated the split Core and feature packages with upstream SDL input,
+26.4 slot and HUD overlays, Java 25 build, icons and stable smoke records.
+Adapted the existing headless tests to Gradle, pinned Forge to the shared
+suite version and serialized its cold package build.
+
 All notable project changes will be documented here.
 
 ## Unreleased
+
+- Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
+
+- Updated canonical Modrinth summaries and descriptions to explain chest and
+  inventory sorting, finding items in opened chests, and counting storage in
+  plain language. Recorded the existing 26.3 and 26.4 download links without
+  changing the release notes or gallery.
+
+- Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
+
+- Replace project and embedded icons with deterministic plain typography.
+
+- Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
+### Candidate compatibility work
+
+- Stabilize hosted graphics validation with SDL3 EGL and a longer actual
+  client tick window; retain normal shutdown and failure detection.
+
+- Prepared separate stable Minecraft 26.3 and 26.4 candidate profiles.
+- Adapted 26.x keyboard and mouse handling to SDL, and introduced a 26.4
+  GUI compatibility overlay with updated screen extraction, widget visibility
+  and inventory slot-widget click routing.
+- Added isolated headless feature checks for real Minecraft item stack
+  behavior. Both candidate classpaths passed; release packaging and runtime
+  smoke verification remain pending.
+
 
 ### Added
 

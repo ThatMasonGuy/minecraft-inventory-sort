@@ -30,10 +30,13 @@ on:
         description: 'Java version used to run Gradle'
         required: true
         type: choice
-        default: '21'
+        default: '25'
         options:
           - '21'
           - '25'
+
+env:
+  SDL_VIDEO_FORCE_EGL: "1"
 
 jobs:
   validate:
@@ -80,7 +83,7 @@ jobs:
       - name: print java runtime
         run: java -version
       - name: install virtual display
-        run: sudo apt-get update && sudo apt-get install -y xvfb flite1-dev
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: validate ${{ matrix.loader }} and prepare upload plan
         run: >
           ./gradlew publishModrinthDryRun
@@ -144,7 +147,7 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: install virtual display
-        run: sudo apt-get update && sudo apt-get install -y xvfb flite1-dev
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
       - name: publish ${{ matrix.loader }} to modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}

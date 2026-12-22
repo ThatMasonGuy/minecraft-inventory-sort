@@ -1,12 +1,36 @@
 # Fabric, Forge, and NeoForge Roadmap
 
-Status: Phases 1-3 complete on `codex/forge-neoforge-multiloader`; Phase 4 is
-the active checkpoint.
+## Integration baseline
 
-This roadmap adds Forge and NeoForge without weakening the existing Fabric
-release guarantees. It is an architecture and delivery plan only: the current
-supported artifacts remain Fabric-only until loader-specific builds and smoke
-tests pass.
+The local 1.21.11 pilots at `828d584` and Fabric release 3.4.1 at
+`f2de110` diverged from `749133d`. The implementation below records the
+original plan. Use the newest TODO checkpoint for the active gate.
+
+- Keep the three standalone public jars and private embedded Core. The
+  inventory button API, per-account and per-instance storage, world rules,
+  user commands and saved data formats remain shared. Core owns vanilla
+  menu, container and recipe book mixins. Sort and Search add independent
+  screen mixins. Catalogue listens to Core tracking events.
+- Keep Fabric Loom on official names with intermediary release remapping
+  through 1.21.11 and plain Java 25 jars on 26.x. The 1.21.11 native
+  pilots use ForgeGradle and Architectury Loom. Only Fabric needs Fabric API.
+  No custom blocks, items or registries. Only Search has optional server
+  code and its clientbound `inventorysearch:auto_world` profile hint.
+- The starting Fabric release list has ten ranges including the separate
+  snapshot, 25 stable games through 26.4 and four client install sets.
+  The old dedicated-server loop exercised anchors only. Expand that to
+  every exact runtime and bind reports to hashes before store delivery.
+- Validate real player sorting with protected hotbar contents on a vanilla
+  server, check search replacement and catalogue deduplication and reload.
+  Keep isolated data and test-only fixtures outside the public jars.
+- Extend the loader manifests with evidence for NeoForge 1.20.2 through
+  26.4.1, beginning with a packaged 1.21.1 overlap. Check 26.4.1 using the
+  existing Fabric adapter. Keep the existing Forge pilot.
+- Replace the hosted rebuild-with-token step with artifact verification,
+  a two-store plan and partial recovery. Keep the approved listing copy
+  and gallery selectors independent of jar uploads.
+
+## Historical plan
 
 ## Target Outcome
 

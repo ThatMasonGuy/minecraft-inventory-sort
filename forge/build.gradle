@@ -7,7 +7,9 @@ plugins {
 def repoRoot = layout.projectDirectory.dir('..')
 def minecraftVersion = '1.21.11'
 def forgeVersion = '61.1.9'
-def suiteVersion = providers.gradleProperty('mod_version').orElse('3.4.0').get()
+def suite = new Properties()
+repoRoot.file('gradle.properties').asFile.withInputStream { suite.load(it) }
+def suiteVersion = providers.gradleProperty('mod_version').orElse(suite.getProperty('mod_version')).get()
 def releaseDirectory = repoRoot.dir('build/release/forge/1.21.11')
 def publicFeatureNames = ['inventorysort', 'inventorysearch', 'inventorycatalogue']
 
@@ -276,6 +278,7 @@ project(':smokelaunch') {
             delete new File(runDirectory, 'InventorySearchSmoke')
             new File(runDirectory, 'eula.txt').text = 'eula=true' + System.lineSeparator()
             new File(runDirectory, 'server.properties').text = [
+                    'server-ip=127.0.0.1',
                     'online-mode=false',
                     'server-port=0',
                     'level-name=InventorySearchSmoke'

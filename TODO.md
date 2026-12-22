@@ -1,5 +1,58 @@
 # Inventory Mods TODO
 
+## Integrate the unpublished loader pilots and Fabric 3.4.1 (2026-12-22)
+
+On `codex/invsuite-loader-store-migration`, integrated the 18 local commits
+ending at `828d584` with the 11 upstream commits through `f2de110` on
+`ThatMasonGuy/minecraft-inventory-sort`. Preserved the upstream listing fields
+and icons, snapshot, ten Fabric groups, Forge and NeoForge 1.21.11 pilots,
+shared button API, split packages and 26.4 overlay. See the
+[baseline and validation plan](docs/multiloader-roadmap.md). Mojang's manifest
+reported 26.4.1. All six public project identities and side requirements
+were checked. InvSearch uses Modrinth `itemsearch` and CurseForge
+`invsearch-tempest-studios`. No store writes or version changes.
+
+Passed default Fabric `buildAllMods verifySmokeTestMatrix`, targeted 26.4 build,
+Fabric `buildAllVersions` (10 groups in 7m14s), packaged 1.21.1 all-public
+client, isolated 26.4 `functionalChecks` (including fresh catalogue reload),
+and native Forge `-p forge buildAllMods --no-parallel`. Parallel cold Forge
+JarJar tasks failed downloading the same metadata tool, so the native driver
+now runs serially. Next prove gameplay on vanilla and the packaged NeoForge
+overlap before widening the ranges, then verify both stores and listings.
+
+Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
+
+Modrinth copy checkpoint (2026-12-16): Updated the canonical InvSort, InvSearch,
+and InvCatalogue summaries and opening paragraphs to use the terms players look
+for: sorting chests, finding items in opened chests, and counting stored items.
+Recorded the live 26.3 and 26.4 compatibility and both download platforms in the
+source copy. Gallery selectors, icons, and published mod files were not changed.
+
+Icon checkpoint (2026-12-16): Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
+
+Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+
+Hosted graphics checkpoint (2026-12-11): the packaged 26.3 combined client
+reached its smoke marker but the Mesa Vulkan driver crashed on normal shutdown.
+Enable SDL3 EGL on hosted Xvfb, install Mesa EGL, and exercise the client for
+120 ticks and at least eight seconds before requesting shutdown. No profile is
+promoted until the complete exact-version runtime tests exit cleanly.
+
+Stable `26.3` / `26.4` candidate checkpoint (2026-12-11):
+added exact pending stable profiles, SDL keyboard and right-click adapters,
+and 26.4-specific extract/render callback, widget visibility, focus and slot
+click routing overlays. Existing publish list unchanged. Headless functional
+checks passed for both versions using real bootstrapped Minecraft registries
+and item stacks (sort plan, protocol click dispatch through recording invoker,
+search replacement/variants, catalogue deduplication and totals). The official
+Gradle/Loom build and GUI launch were blocked by the cloud's AF_UNIX socket
+restriction, so no candidate is smoke-passed or publishable. See
+`docs/functional-compatibility-tests.md` for exact verification and next
+in-game acceptance steps. Run release packaging and targeted standalone/
+combined client and InvSearch server tests in a permitted environment before
+promoting either candidate.
+
+
 Multiloader Phase 5 pipeline checkpoint: Fabric, Forge, and NeoForge are now
 supported loader manifests. The root `minecraft_loader=forge` lane delegates
 builds and packaged smokes to the native ForgeGradle driver while retaining the

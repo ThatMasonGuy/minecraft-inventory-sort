@@ -61,7 +61,7 @@ public final class KeyBindingCompat {
             Constructor<KeyMapping> constructor = KeyMapping.class.getConstructor(
                     String.class, InputConstants.Type.class, int.class, String.class);
             return constructor.newInstance(
-                    translationKey, InputConstants.Type.KEYSYM, defaultKeyCode, CATEGORY_TRANSLATION_KEY);
+                    translationKey, KeyboardInputCompat.keyType(), defaultKeyCode, CATEGORY_TRANSLATION_KEY);
         } catch (ReflectiveOperationException e) {
             IllegalStateException failure = new IllegalStateException("Failed to create keybinding", e);
             if (categoryFailure != null) {
@@ -77,7 +77,7 @@ public final class KeyBindingCompat {
         Object category = createCategory(categoryClass);
         Constructor<KeyMapping> constructor = KeyMapping.class.getConstructor(
                 String.class, InputConstants.Type.class, int.class, categoryClass);
-        return constructor.newInstance(translationKey, InputConstants.Type.KEYSYM, defaultKeyCode, category);
+        return constructor.newInstance(translationKey, KeyboardInputCompat.keyType(), defaultKeyCode, category);
     }
 
     private static Class<?> findCategoryClass() throws ReflectiveOperationException {
