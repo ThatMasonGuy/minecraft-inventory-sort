@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="invsuite_test"
+displayName="InvSuite gameplay check"
+version="1"

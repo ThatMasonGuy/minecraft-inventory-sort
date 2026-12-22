@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## Prove the installed NeoForge overlap (2026-12-22)
+
+ModDevGradle 2.0.150 built all three candidates for Minecraft 1.21.1
+and NeoForge 21.1.268. The stock installer required explicit javafml
+metadata. After fixing it and tracking descriptor inputs, all five launches
+passed in `build/neo-matrix/smoke-3xytub9p`. The same candidates passed the
+two-client vanilla server fixture in `build/gameplay-plx8jcfm` on Java 21.
+Catalogue, Search and Sort SHA-256 values follow.
+
+- `265852089396f121a09677c4c94906df25e2f123bf2aa522d40928930519644f`
+- `3d8a9a7d0f2f517a6a8b80ca224d9037883a0acaafa00dee68c1a9d64aad8e7c`
+- `fcbf6ed564823f955c7a2c9e73fe89dc9be57dec50cd9709304e9d2b3adb4754`
+
+Next extend the [installed matrix](gradle/neoforge-porting.md) by API group.
+Only the original 1.21.11 pilot is currently on the release list.
+
 ## Packaged vanilla gameplay baseline (2026-12-22)
 
 Ran `python -B scripts/gameplay.py` on Fabric 0.18.4, API 0.116.12+1.21.1

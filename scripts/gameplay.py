@@ -4,7 +4,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
+import sys
 import subprocess
 import tempfile
 import time
@@ -51,7 +53,7 @@ def wait_for(process, log, marker, start=0, seconds=180):
     raise RuntimeError(f"Missing {marker} in {log}")
 
 
-def run(eula, jars):
+def run(eula, jars, neo=None):
     if "eula=true" not in eula.read_text().splitlines():
         raise ValueError("Provide an accepted test EULA")
     run_dir = Path(tempfile.mkdtemp(dir=ROOT / "build", prefix="gameplay-"))
@@ -88,8 +90,22 @@ def run(eula, jars):
             args = [WRAPPER, ":smokelaunch:runClient", "-Pminecraft_version_profile=" + GAME,
                     f"-Pinvsuite_loopback={address}", "-Pinvsuite_reconnect=" + reconnect,
                     f"-Pinventorysort_smoke_mods=@{mods}", "--console=plain"]
+            cwd = ROOT
+            if neo:
+                sys.path.insert(0, str(ROOT / "modules/neoforge"))
+                import installed
+                cwd = run_dir / ("neo-" + reconnect)
+                (cwd / "mods").mkdir(parents=True)
+                for jar in jars:
+                    if installed.sha(Path(shutil.copy(jar, cwd / "mods"))) != installed.sha(jar):
+                        raise RuntimeError(f"Staging failed for {jar}")
+                pin = installed.PROFILES[neo]["runtimes"][GAME]
+                launch = installed.client_args(cwd, installed.WORK / "installed" / GAME, GAME, pin)
+                launch.extend(["--quickPlayMultiplayer", address])
+                args = installed.command(GAME, cwd, launch, "-Dinvsuite.loopback=" + address,
+                                         "-Dinvsuite.reconnect=" + reconnect)
             with client_log.open("wb") as out:
-                client = subprocess.Popen(args, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT)
+                client = subprocess.Popen(args, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
                 wait_for(client, log, "InvSuiteTest joined the game", offset, 300)
                 if reconnect == "false":
@@ -117,14 +133,21 @@ def run(eula, jars):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
+    parser.add_argument("--neo-profile", help="Use an installed NeoForge profile containing 1.21.1")
     args = parser.parse_args()
     version = next(line.split("=")[1] for line in (ROOT / "gradle.properties").read_text().splitlines()
                    if line.startswith("mod_version="))
     jars = sorted((ROOT / "build/release/fabric/1.21-1.21.5").glob(f"*-{version}.jar"))
-    if len(jars) != 3:
+    if not args.neo_profile and len(jars) != 3:
         parser.error("Build the 1.21-1.21.5 profile first")
+    if args.neo_profile:
+        root = ROOT / "modules/neoforge/build" / args.neo_profile
+        jars = sorted((root / "candidates").glob(f"*-{version}-candidate.jar"))
+        if len(jars) != 3:
+            parser.error("Build all three NeoForge candidates first")
+        jars.append(root / "probes/invsuite-test.jar")
     digests = [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]
-    run(args.eula, jars)
+    run(args.eula, jars, args.neo_profile)
     if digests != [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]:
         raise RuntimeError("Tested jars changed")
     print("INVSUITE_LOOPBACK_PASS", *digests)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Prove the installed NeoForge overlap (2026-12-22)
+
+Added an independent NeoForge candidate build using the shared suite
+version and sources, native JarJar packaging, installed client and
+server checks and the same vanilla-server gameplay probe as Fabric.
+
 ## Packaged vanilla gameplay baseline (2026-12-22)
 
 Added a separate client test mod and two-JVM vanilla-server fixture. It

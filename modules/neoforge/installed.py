@@ -1,0 +1,106 @@
+"""Build commands for isolated, installed NeoForge clients and servers."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+MODULE = Path(__file__).resolve().parent
+ROOT = MODULE.parents[1]
+WORK = ROOT / "build/neo-matrix"
+PROFILES = json.loads((MODULE / "profiles.json").read_bytes())
+WINDOWS = sys.platform == "win32"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def java_for(game):
+    version = 25 if game.startswith("26.") else 17 if game in {"1.20.2", "1.20.3", "1.20.4"} else 21
+    return Path(os.environ[f"JAVA_HOME_{version}_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
+
+
+def wanted(lib):
+    system = "windows" if WINDOWS else "linux"
+    if lib.get("rules") and {"action": "allow", "os": {"name": system}} not in lib["rules"]:
+        return False
+    return not lib["name"].endswith(("windows-arm64", "windows-x86"))
+
+
+def client_args(folder, install, mc, nf):
+    version = install / "versions" / mc
+    game = json.loads((version / f"{mc}.json").read_bytes())
+    loader = f"neoforge-{nf}"
+    neo = json.loads((install / f"versions/{loader}/{loader}.json").read_bytes())
+    if neo["inheritsFrom"] != mc or neo["id"] != loader:
+        raise RuntimeError(f"Wrong installed NeoForge client for {mc}")
+    libs = install / "libraries"
+    paths = [libs / lib["downloads"]["artifact"]["path"] for lib in neo["libraries"]]
+    replaced = {tuple(lib["name"].split(":")[:2]) for lib in neo["libraries"]}
+    for lib in game["libraries"]:
+        if tuple(lib["name"].split(":")[:2]) in replaced or not wanted(lib):
+            continue
+        paths.append(WORK / "mc-libs" / lib["downloads"]["artifact"]["path"])
+    paths.append(version / f"{mc}.jar")
+    for path in paths:
+        if not path.is_file():
+            raise FileNotFoundError(path)
+    jvm = [arg.replace("${library_directory}", str(libs)).replace("${classpath_separator}", os.pathsep)
+           .replace("${version_name}", mc) for arg in neo["arguments"]["jvm"]]
+    if mc.startswith("26."):
+        jvm.extend(["--enable-native-access=ALL-UNNAMED", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED"])
+    (folder / "options.txt").write_text("""version:3955
+onboardAccessibility:false
+pauseOnLostFocus:false
+enableVsync:false
+soundCategory_master:0.0
+maxFps:30
+renderDistance:2
+mipmapLevels:0
+""")
+    return [*jvm, "-cp", os.pathsep.join(map(str, paths)), neo["mainClass"], *neo["arguments"]["game"],
+            "--version", loader, "--gameDir", str(folder), "--assetsDir", str(WORK / "assets"),
+            "--assetIndex", game["assetIndex"]["id"], "--accessToken", "0", "--username", "InvSuiteTest",
+            "--uuid", "fd8fa922f4cd4f56b49e6e50baaa297a", "--width", "520", "--height", "320"]
+
+
+def server_args(folder, install, nf, eula):
+    if "eula=true" not in eula.read_text().splitlines():
+        raise RuntimeError("Provide an accepted EULA from the disposable test server")
+    shutil.copyfile(eula, folder / "eula.txt")
+    shutil.copytree(install / "libraries", folder / "libraries", copy_function=os.link)
+    (folder / "server.properties").write_text("""server-ip=127.0.0.1
+server-port=0
+online-mode=false
+enforce-secure-profile=false
+difficulty=peaceful
+spawn-protection=0
+view-distance=3
+simulation-distance=3
+sync-chunk-writes=false
+level-type=minecraft:flat
+generate-structures=false
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+""")
+    args = "win_args.txt" if WINDOWS else "unix_args.txt"
+    return [f"@libraries/net/neoforged/neoforge/{nf}/{args}", "nogui"]
+
+
+def command(game, folder, args, *flags):
+    # An argument file keeps the complete installed classpath under the Windows limit.
+    if args[0].startswith("@"):
+        launch = args
+    else:
+        (folder / "client.args").write_text("\n".join(json.dumps(arg) for arg in args))
+        launch = ["@client.args"]
+    return [java_for(game), "-Xmx2G", "-XX:ActiveProcessorCount=4", *flags, *launch]
+
+
+def isolated_env(folder):
+    env = {k: v for k, v in os.environ.items() if k not in
+           ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH",
+            "MODRINTH_TOKEN", "CURSEFORGE_TOKEN", "CURSEFORGE_CORE_API_KEY")}
+    env["APPDATA"] = env["XDG_DATA_HOME"] = str(folder / "data")
+    return env
