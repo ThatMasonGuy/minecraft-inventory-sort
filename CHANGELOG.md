@@ -1,5 +1,11 @@
 # Changelog
 
+## Packaged vanilla gameplay baseline (2026-12-22)
+
+Added a separate client test mod and two-JVM vanilla-server fixture. It
+exercises inventory click dispatch, protected slots, search, catalogue
+replacement and persistence. Restricted test servers to loopback.
+
 ## Integrate the unpublished loader pilots and Fabric 3.4.1 (2026-12-22)
 
 Integrated the split Core and feature packages with upstream SDL input,

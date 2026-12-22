@@ -38,6 +38,28 @@ Use the checked-in wrapper with JDK 25. See [smoke tests](../gradle/smoke-tests.
 for the four client installs and optional InvSearch server. A successful
 headless test alone never promotes a new profile.
 
+## Packaged Fabric gameplay on a vanilla server
+
+Use Java 25 to run Gradle and set `JAVA_HOME_21_X64` to JDK 21.
+From the repository root, supply an already accepted disposable EULA file.
+
+```powershell
+.\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21-1.21.5" --no-daemon --console=plain
+python -B scripts/gameplay.py --eula modules/smokelaunch/run/eula.txt
+```
+
+The test downloads the official 1.21.1 server with Mojang manifest hashes,
+binds to loopback and allowlists only the offline test account. It stages
+the three packaged jars and a separate client probe. The server seeds a
+diamond in the hotbar and two stone stacks separated by gaps and four logs.
+The client opens a real survival inventory, calls the same sort operation
+as the button, checks the protected diamond, compacted order, merged stone,
+empty cursor, Search count and deduplicated Catalogue. A second client JVM
+must see the server's saved inventory and read the same catalogue back.
+Logs and the disposable world stay under `build/gameplay-*`. The probe
+is outside the public source sets. This test supplies the action directly.
+Manual mouse input and layout review remain separate.
+
 ## Additional in-game acceptance
 
 Create a disposable, seeded creative/survival test world and use the exact

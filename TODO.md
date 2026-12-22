@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+## Packaged vanilla gameplay baseline (2026-12-22)
+
+Ran `python -B scripts/gameplay.py` on Fabric 0.18.4, API 0.116.12+1.21.1
+and Minecraft 1.21.1 with JDK 21. The three 3.4.1 group jars and an isolated
+test probe joined the stock Mojang server twice. Both clients asserted one
+protected diamond, four logs before five merged stone, an empty cursor,
+one Search result with five stone, and one Catalogue location with five
+stone after replacing twelve. The second JVM loaded the saved catalogue.
+Local evidence in `build/gameplay-mc_2jb8x`. SHA-256 in Catalogue, Search,
+Sort order follows.
+
+- `046abb49eb34277c8c08b192c9d33a1cb5c4bda4a4eae21f53c6f8a564b3fdfc`
+- `5b297524209232425cca87ed6bf8b47e1eedc0fd6ae43b1f1d975a91969184fc`
+- `d2bcec2463ffa4d55009199b98a10b2198f04491fce99c94ec89d965be55f15f`
+
+Next build and test the same fixture on NeoForge 1.21.1.
+
 ## Integrate the unpublished loader pilots and Fabric 3.4.1 (2026-12-22)
 
 On `codex/invsuite-loader-store-migration`, integrated the 18 local commits

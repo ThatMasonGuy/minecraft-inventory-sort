@@ -76,9 +76,36 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 		project.delete(new File(runDir, 'InventorySearchSmoke'))
 		new File(runDir, 'eula.txt').text = 'eula=true' + System.lineSeparator()
 		new File(runDir, 'server.properties').text = [
-				'online-mode=false',
+				'server-ip=127.0.0.1',
+			'online-mode=false',
 				'server-port=0',
 				'level-name=InventorySearchSmoke'
 		].join(System.lineSeparator()) + System.lineSeparator()
 	}
+}
+
+// The probe can compile against the feature APIs. Only the packaged jars supply them at runtime.
+def loopback = providers.gradleProperty('invsuite_loopback').orNull
+if (loopback) {
+    if (rootProject.minecraft_loader != 'fabric' || rootProject.minecraft_version != '1.21.1'
+            || !(loopback ==~ /127[.]0[.]0[.]1:[0-9]{1,5}/)) {
+        throw new GradleException('Use the 1.21.1 loopback test launcher')
+    }
+    layout.buildDirectory.set(project.layout.projectDirectory.dir('build/gameplay'))
+    sourceSets.client.java.srcDirs(rootProject.file('tests/gameplay/shared'), rootProject.file('tests/gameplay/fabric'))
+    sourceSets.client.resources.srcDir(rootProject.file('tests/gameplay/resources'))
+    sourceSets.client.compileClasspath += files(['inventorysort-core', 'inventorysort', 'inventorysearch', 'inventorycatalogue'].collect {
+        project(":${it}").sourceSets.client.output
+    })
+    def sandbox = layout.buildDirectory.dir("loopback-${loopback.split(':').last()}").get().asFile
+    loom.runs.client.runDir = relativePath(sandbox)
+    tasks.named('runClient') {
+        sandbox.mkdirs()
+        new File(sandbox, 'options.txt').text = 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nmaxFps:30\nrenderDistance:2\n'
+        timeout.set(java.time.Duration.ofSeconds(180))
+        args '--width', '520', '--height', '320'
+        args '--quickPlayMultiplayer', loopback, '--username', 'InvSuiteTest'
+        systemProperty 'invsuite.loopback', loopback
+        systemProperty 'invsuite.reconnect', providers.gradleProperty('invsuite_reconnect').getOrElse('false')
+    }
 }
