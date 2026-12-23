@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## Packaged 26.x input proof (2026-12-23)
+
+- Ran the same nested Core against each exact stock Minecraft client.
+  26.1 through 26.2 returned KEYSYM, 257 / 259 / 1 for Enter, Backspace
+  and right click. 26.3 through 26.4.1 returned KEYBOARD, 40 / 42 / 3.
+  The complete Forge runner now checks these bindings automatically.
+- Fabric functionalChecks passed on 26.3 and 26.4. Four candidate
+  groups from 51342673325 passed the CLI audit. Await the last two
+  groups from 51344701200, then commit all nine records together.
+  Use gradle/forge-porting.md as the next-update guide.
+
 ## Reusable candidate evidence audit (2026-12-23)
 
 - scripts/audit_candidates.py rechecks a native run or selected

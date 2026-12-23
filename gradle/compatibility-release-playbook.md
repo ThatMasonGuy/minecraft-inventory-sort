@@ -36,7 +36,7 @@ For another mod substitute its own features, sides, IDs and gameplay tests.
 | Supported and candidate groups | `gradle/loader-profiles/<loader>.properties` |
 | Fabric anchor and exact loader/API pins | `gradle/version-profiles/*.properties` |
 | NeoForge anchor, pins, Java and adapters | `modules/neoforge/profiles.json` and [porting guide](neoforge-porting.md) |
-| Forge 1.21.11 pin | `gradle/loader-profiles/forge.properties` and `forge/build.gradle` |
+| Forge anchor, pins, Java, pack formats and adapters | `forge/profiles.json` and [porting guide](forge-porting.md) |
 | Local and hosted validation | `scripts/validate.py` and `scripts/artifacts.py` |
 | Upload planning and recovery | `scripts/publish.py` and `.github/workflows/modrinth-publish.yml` |
 

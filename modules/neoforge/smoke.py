@@ -2,14 +2,16 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import time
+import zipfile
 
 from installed import (FORGE, FORGE_PROFILES, FORGE_WORK, MODULE, PROFILES, ROOT, WORK,
-                       client_args, command, isolated_env, server_args, sha)
+                       classpath, client_args, command, isolated_env, server_args, sha, wanted)
 
 FEATURES = ("sort", "search", "catalogue")
 SETS = {"inventory" + name + "-only": [name] for name in FEATURES}
@@ -28,6 +30,27 @@ def check_log(text, case):
     return not any(failure in text for failure in (
         "Couldn't load mod:inventory", "Missing metadata in pack mod:inventory", "Mixin apply failed", "InjectionError", "InvalidMixinException", "Failed to load mod",
         "INVENTORYSORT_SMOKE_TEST_TIMEOUT", "NoSuchMethodError", "NoClassDefFoundError", "ModLoadingException"))
+
+
+def check_forge_input(run, games, jar):
+    # Compile the assertion against each stock client so javac embeds its
+    # constants. Test the same nested Core across the GLFW -> SDL boundary.
+    with zipfile.ZipFile(jar) as feature:
+        [core] = [name for name in feature.namelist() if name.endswith(".jar")]
+        library = run / "core.jar"
+        library.write_bytes(feature.read(core))
+    for game, pin in games.items():
+        folder = run / game / "input"
+        folder.mkdir(parents=True)
+        install = FORGE_WORK / "installed" / game
+        metadata, _, _ = classpath(install, game, pin, True)
+        paths = [library, install / "versions" / game / f"{game}.jar"]
+        paths.extend(WORK / "mc-libs" / lib["downloads"]["artifact"]["path"]
+                     for lib in metadata["libraries"] if wanted(lib))
+        args = ["-cp", os.pathsep.join(map(str, paths)), str(ROOT / "tests/forge/CheckInput.java")]
+        print("Checking packaged Forge input on", game, flush=True)
+        subprocess.run(command(game, folder, args), cwd=folder, env=isolated_env(folder),
+                       check=True, timeout=90)
 
 
 def launch(run, game, pin, profile, case, jars, hashes, eula, forge=False):
@@ -106,6 +129,9 @@ def main():
     hashes = {name: sha(path) for name, path in jars.items()}
     run = Path(tempfile.mkdtemp(dir=FORGE_WORK if args.forge else WORK, prefix="smoke-"))
     print(run, hashes, flush=True)
+
+    if args.forge and profile["compat"] == "26.x" and not args.cases:
+        check_forge_input(run, {game: profile["runtimes"][game] for game in games}, jars["sort"])
 
     def check(pair):
         game, case = pair

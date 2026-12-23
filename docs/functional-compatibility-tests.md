@@ -38,7 +38,18 @@ Use the checked-in wrapper with JDK 25. See [smoke tests](../gradle/smoke-tests.
 for the four client installs and optional InvSearch server. A successful
 headless test alone never promotes a new profile.
 
-## Packaged Fabric and NeoForge gameplay on a vanilla server
+## Packaged Forge 26.x input
+
+The complete Forge launcher matrix also checks Enter, Backspace,
+right-click and keyboard mode on each 26.x runtime before starting the
+installed game. The runner extracts the actual embedded Core and runs
+`tests/forge/CheckInput.java` in Java source-file mode against that
+version's stock client and libraries. Compiling the assertion each time
+makes the expected constants come from the exact game. The mod must
+read the correct values with one unchanged jar on both GLFW and SDL.
+The subsequent launches use the Forge installation and all feature jars.
+
+## Packaged Fabric, Forge and NeoForge gameplay on a vanilla server
 
 Use Java 25 to run Gradle and set `JAVA_HOME_21_X64` to JDK 21.
 From the repository root, supply an already accepted disposable EULA file.
@@ -48,8 +59,9 @@ From the repository root, supply an already accepted disposable EULA file.
 python -B scripts/gameplay.py --eula modules/smokelaunch/run/eula.txt
 ```
 
-For NeoForge see [the installed launcher](../gradle/neoforge-porting.md).
-Both release workers exercise gameplay first, then run the four client
+The [Forge](../gradle/forge-porting.md) and [NeoForge](../gradle/neoforge-porting.md)
+drivers use the same actions with their own client tick events.
+All three 1.21.1 workers exercise gameplay first, then run the four client
 installs and one dedicated Search server for each game in the group.
 The Python runner passes the ephemeral address and test phase in the
 test process environment. The client verifies its actual connected
@@ -71,7 +83,7 @@ Manual mouse input and layout review remain separate.
 
 For a quick Linux reproduction dispatch the same 1.21.1 test alone.
 The task uses the selected loader's 1.21.1 group and ignores the profile
-and smoke filters. It supports Fabric and NeoForge. The job uses the
+and smoke filters. It supports all three loaders. The job uses the
 three release jars, two client processes, one stock server and no store
 credentials. Download gameplay-<loader>-<attempt> for the evidence.
 A passing diagnostic cannot substitute for a complete release worker.
@@ -79,6 +91,7 @@ A passing diagnostic cannot substitute for a complete release worker.
 ~~~powershell
 gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=fabric
 gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=neoforge
+gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=forge
 ~~~
 
 ## Additional in-game acceptance

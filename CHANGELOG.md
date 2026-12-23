@@ -1,5 +1,12 @@
 # Changelog
 
+## Packaged 26.x input proof (2026-12-23)
+
+- Added an exact-game input check against the actual nested Forge Core.
+  Compile the assertion against stock client libraries, then launch the
+  installed mods with Forge as before. Checked the shared right-click
+  mapping in Fabric's functional probe and documented the update path.
+
 ## Reusable candidate evidence audit (2026-12-23)
 
 - Reused release log checks for native candidate artifacts. Added a

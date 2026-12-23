@@ -3,8 +3,9 @@
 ## Implemented architecture
 
 The release builds use one wrapper and version, shared gameplay and
-configuration, and separate launchers. Fabric uses Loom. Forge 1.21.11
-uses the native `forge/` driver. NeoForge uses `modules/neoforge/` with
+configuration, and separate launchers. Fabric uses Loom. Forge uses
+[the native driver](../gradle/forge-porting.md) in `forge/` and the
+shared installed launcher. NeoForge uses `modules/neoforge/` with
 ModDevGradle and the legacy 1.20.2 installer classpath. Each public
 feature includes its private Core. The release workflow consumes the
 same jar bytes on both stores. Follow [the operating playbook](../gradle/compatibility-release-playbook.md)
