@@ -25,7 +25,7 @@ The current supported/publishable profiles cover **Minecraft 1.20.x,
   `26.1-26.2` jar.
 - Stable `26.3` uses SDL input. The `26.4` overlay adapts the new widget, HUD and slot APIs.
 - `26.3-snapshot-1` is covered by a separate snapshot jar.
-- `26.3` and `26.4` have separate exact stable release jars.
+- Stable 26.3 is separate. The 26.4 build also covers 26.4.1.
 
 Do not mark `1.19.x` or older as compatible. Those versions remain out of scope
 because the current UI and rendering code depends on newer Minecraft APIs.

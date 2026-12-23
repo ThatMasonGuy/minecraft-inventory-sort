@@ -3,7 +3,7 @@ base {
 }
 
 // Keep the optional gameplay probe out of ordinary smoke launcher outputs.
-layout.buildDirectory.set(layout.projectDirectory.dir('build/smoke'))
+layout.buildDirectory.set(layout.projectDirectory.dir("build/smoke/${rootProject.minecraft_version_profile}"))
 
 sourceSets {
 	main {

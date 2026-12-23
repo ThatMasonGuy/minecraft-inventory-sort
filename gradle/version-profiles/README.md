@@ -137,10 +137,25 @@ GitHub Actions Modrinth workflow installs Java 17, Java 21, and Java 25 before
 the guarded publish gate without changing the fast push/PR workflow.
 
 
-Stable 26.3 and 26.4 are supported profiles. 26.4 uses
+Stable 26.3 and 26.4-26.4.1 are supported profiles. The latter uses
 `compat_group=26.x` plus `compat_overlay_group=26.4`: Java files in the
 overlay replace same-relative-path files from the base compatibility group.
 This avoids copying unchanged 26.x adapters. The build also filters these
 paths in sources JARs. No candidate is promoted until verified.
 For targeted candidate acceptance commands, see
 [`docs/functional-compatibility-tests.md`](../../docs/functional-compatibility-tests.md).
+
+## Fabric 26.4 and 26.4.1 checkpoint
+
+On 2026-12-23 the same 3.5.0 jars built from 26.4 passed each standalone
+install, the combined client and the Search dedicated server on both
+patches. The 26.4.1 runtime uses Fabric Loader 0.20.1 and Fabric API
+0.169.4+26.4.1. Both exact files are for launching tests. Use
+26.4-26.4.1 for releases. The original 26.4-only test record was run
+48719940491 with server run 48721501635.
+
+| Feature | Local candidate SHA-256 |
+| --- | --- |
+| InvSort | 56d465e52729af7bb9d30552ef6ff7904f3b2f5b8ca9dd1e2fec481f81fa8526 |
+| InvSearch | e0d339f3fa37d3a70c3010691c8874a8c52277b02c7090d995e0bbe13c522d35 |
+| InvCatalogue | d6daa6df7bb3eae2ae2a4602af209ec43ee71218d7236ac56d96c992af717c60 |

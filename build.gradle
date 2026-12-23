@@ -268,6 +268,10 @@ def loadLoaderProfile = { String requestedLoader ->
 }
 
 subprojects {
+    // A targeted build may run while the aggregate wrapper builds another game.
+    // Keep processed descriptors and intermediate jars private to their profile.
+    layout.buildDirectory.set(layout.projectDirectory.dir(
+            "build/${rootProject.minecraft_loader}/${rootProject.minecraft_version_profile}"))
 	apply plugin: rootProject.loom_plugin_id
 	apply plugin: 'maven-publish'
 

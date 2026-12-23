@@ -229,27 +229,21 @@
         }
       }
     },
-    "fabric/26.4": {
-      "loader_id": "fabric",
-      "profile_id": "26.4",
-      "game_versions": {
-        "26.4": {
-          "status": "pass",
-          "tested_at": "2026-12-11",
-          "method": "GitHub Actions runtime validation 48719940491",
-          "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721501635 passed."
-        }
-      }
-    },
     "fabric/26.4-26.4.1": {
       "loader_id": "fabric",
       "profile_id": "26.4-26.4.1",
       "game_versions": {
         "26.4": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Local 3.5.0 packaged Fabric clients and dedicated server",
+          "notes": "Four client installs and standalone Search server. Same 26.4 build for both runtimes. SHA-256 recorded in gradle/version-profiles/README.md."
         },
         "26.4.1": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Local 3.5.0 packaged Fabric clients and dedicated server",
+          "notes": "Four client installs and standalone Search server. Same 26.4 build for both runtimes. SHA-256 recorded in gradle/version-profiles/README.md."
         }
       }
     }

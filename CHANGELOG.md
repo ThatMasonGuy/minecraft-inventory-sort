@@ -1,5 +1,12 @@
 # Changelog
 
+## Fabric 26.4 through 26.4.1 (2026-12-22)
+
+- Isolated intermediary paths after a concurrent local build exposed shared
+  generated descriptors. A wrong game predicate failed verification.
+- Extended the existing 26.4 Fabric build to 26.4.1 without another public
+  artifact. Kept exact runtime profiles for the two installation checks.
+
 ## Packaged suite and launch evidence checks (2026-12-22)
 
 - Added recursive Core, feature, adapter, mixin, bytecode, dependency,

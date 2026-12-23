@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+## Fabric 26.4 through 26.4.1 (2026-12-22)
+
+- Promoted the single 26.4-26.4.1 group after all ten local launches on
+  the unchanged 3.5.0 trio passed. Each game loaded all three standalone
+  combinations, the combined client and the Search-only server. Checked
+  nested metadata and report hashes with scripts/artifacts.py --with-logs.
+  See gradle/version-profiles/README.md for exact local digests.
+- Ten Fabric groups remain, including 26.x and the separate snapshot.
+  A concurrent targeted build overwrote the first 1.20 descriptor and
+  verification rejected it. Isolated module outputs by loader and profile.
+  Retrying the full manifest in build/fabric350-isolated.log. The Linux retry
+  for the older NeoForge pair is run 51205831910 at 8a9f15c.
+- Next integrate the independent NeoForge driver with the root commands,
+  validate every release group and rehearse both stores.
+
 ## Packaged suite and launch evidence checks (2026-12-22)
 
 - Added reusable jar and log checks for the validator and publisher.
