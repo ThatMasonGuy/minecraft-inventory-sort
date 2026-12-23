@@ -1,5 +1,93 @@
 # Changelog
 
+## 3.6.0 Forge expansion verified for review (2026-12-24)
+
+- Recorded the [two-store rehearsal](gradle/verification/3.6.0-rehearsal.md)
+  and machine-readable hashes. All 28 groups passed, including the
+  Forge 1.21.1 vanilla-server gameplay checks and the seven 26.x input
+  checks. Audited all 168 plans against 84 downloaded files and their
+  370 launch logs. Publishing was disabled.
+- Verified the local three-loader builds, all 57 offline tests, workflow
+  lint, 21 gallery entries and six matching live listings. Documented
+  post-merge checks and how to update the published Forge range.
+
+## Forge promotion for the proposed 3.6.0 release (2026-12-23)
+
+- Enabled 24 stable Forge runtimes in nine groups per mod. Recorded the
+  exact tested pins, candidate hashes and per-game results. Added a
+  regression test for omitting 1.21.2 in both stores' upload plans.
+- Staged 3.6.0 with its own player notes and compatibility tables.
+  Existing Fabric and NeoForge support remains intact. The full suite
+  has 28 groups and 84 feature jars, each with its own copy of Core.
+
+## Packaged 26.x input proof (2026-12-23)
+
+- Added an exact-game input check against the actual nested Forge Core.
+  Compile the assertion against stock client libraries, then launch the
+  installed mods with Forge as before. Checked the shared right-click
+  mapping in Fabric's functional probe and documented the update path.
+
+## Reusable candidate evidence audit (2026-12-23)
+
+- Reused release log checks for native candidate artifacts. Added a
+  GitHub CLI audit for selected jobs, tested manifest identity, jar
+  contents, exact launch logs and hashes, and 1.21.1 gameplay evidence.
+
+## Headless server watcher cleanup (2026-12-23)
+
+- Fixed the headless smoke server shutdown on Forge 51.0.33 and 59.0.5
+  without changing player sessions. Isolated both callbacks by source
+  group, smoke property and exact pin. Kept timeout and exit checks intact.
+
+## Forge Mixin and pack format compatibility (2026-12-23)
+
+- Matched Forge 50 bytecode and Mixin levels to the bundled library.
+  Filled out pack ranges for earlier data formats and restored the
+  working modern metadata convention on 1.21.9 through 1.21.11.
+  Added regression coverage for runtime JDK versus bytecode levels.
+
+## Root commands for the native loaders (2026-12-23)
+
+- Replaced the remaining Forge Loom dispatch with the same root
+  task surface as NeoForge. Routed builds, spot checks, candidate
+  validation and local publishing through loader-specific manifests.
+  Removed unreachable Loom branches and allowed a matching JAVA_HOME
+  when a version-specific JDK variable is absent.
+
+## Installed Forge CI and gameplay (2026-12-23)
+
+- Shared the native candidate and release runners across Forge and NeoForge.
+  Added the isolated Forge 1.21.1 gameplay probe, installedForgeMatrix
+  dispatch and failure diagnostics. Locally verified the new candidate
+  build path and supported 1.21.11 path separately.
+
+## One Forge group across GLFW and SDL (2026-12-23)
+
+- Reduced the proposed Forge matrix to nine build groups using runtime
+  keyboard and mouse constants. Added archive checks for bounded Forge
+  dependency unions, FML floors, manifest mixins, SRG refmaps and bytecode.
+
+## Forge candidate packaging (2026-12-23)
+
+- Generalized the ForgeGradle/JarJar driver, including exact TOML ranges,
+  pack metadata, staged candidate isolation and remapping of both feature
+  and embedded Core on SRG games. Used pinned installation classpaths on
+  official-name versions as a fast path for CI.
+- Isolated events, input, HUD, mod lookup and optional Search networking.
+  Kept native client initialization ordered even when FML constructs the
+  feature first. Accommodated Forge 49.0.2's installer and server shim.
+
+## Installed Forge launcher baseline (2026-12-23)
+
+- Added Forge installer and shim support to the existing isolated
+  launcher, sharing verified game assets and keeping the two loaders'
+  installations and test evidence separate.
+
+## Forge expansion baseline (2026-12-23)
+
+- Recorded Forge candidates and exact loader pins separately from Fabric.
+  Added an offline check for gaps, duplicate games and Java levels.
+
 ## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
 
 - Named Fabric, NeoForge and Forge in the InvSearch and InvCatalogue

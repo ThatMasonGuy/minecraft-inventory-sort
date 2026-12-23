@@ -1,9 +1,4 @@
 buildscript {
-	def requestedLoader = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
-	def requestedLoaderProfile = new Properties()
-	file("gradle/loader-profiles/${requestedLoader}.properties").withInputStream {
-		requestedLoaderProfile.load(it)
-	}
 	def requestedVersionProfileName = providers.gradleProperty('minecraft_version_profile')
 			.orElse(providers.gradleProperty('target_minecraft_version'))
 			.orElse('1.21.11')
@@ -14,34 +9,23 @@ buildscript {
 	}
 
 	repositories {
-		if (requestedLoader != 'fabric') {
-			maven { url = 'https://maven.architectury.dev/' }
-			maven { url = 'https://maven.minecraftforge.net/' }
-			maven { url = 'https://maven.neoforged.net/releases/' }
-		}
 		maven { url = 'https://maven.fabricmc.net/' }
-		if (requestedLoader == 'fabric') {
-			// Use the existing NeoForge mirror for Loom dependencies that
-			// encountered repeated Central 429s on parallel GitHub runners.
-			maven {
-				url = 'https://maven.neoforged.net/releases/'
-				content {
-					includeGroup 'com.google.code.gson'
-					includeModule 'org.jetbrains.kotlin', 'kotlin-metadata-jvm'
-					includeModule 'org.jetbrains.kotlin', 'kotlin-stdlib'
-					includeModule 'org.jetbrains', 'annotations'
-				}
+		// Use the existing NeoForge mirror for Loom dependencies that
+		// encountered repeated Central 429s on parallel GitHub runners.
+		maven {
+			url = 'https://maven.neoforged.net/releases/'
+			content {
+				includeGroup 'com.google.code.gson'
+				includeModule 'org.jetbrains.kotlin', 'kotlin-metadata-jvm'
+				includeModule 'org.jetbrains.kotlin', 'kotlin-stdlib'
+				includeModule 'org.jetbrains', 'annotations'
 			}
 		}
 		mavenCentral()
 		gradlePluginPortal()
 	}
 	dependencies {
-		if (requestedLoaderProfile.getProperty('build_plugin_family') == 'architectury-loom') {
-			classpath "dev.architectury:architectury-loom:${requestedLoaderProfile.getProperty('architectury_loom_version') ?: '1.17-SNAPSHOT'}"
-		} else {
-			classpath "net.fabricmc:fabric-loom:${requestedVersionProfile.getProperty('loom_version')}"
-		}
+		classpath "net.fabricmc:fabric-loom:${requestedVersionProfile.getProperty('loom_version')}"
 	}
 }
 
@@ -60,7 +44,7 @@ def loaderId = loaderProfile.getProperty('loader_id')?.trim()
 if (!loaderId || loaderId != loaderProfileName) {
 	throw new GradleException("Loader profile '${loaderProfileName}' must declare loader_id=${loaderProfileName}.")
 }
-if (!['fabric-loom', 'architectury-loom'].contains(loaderProfile.getProperty('build_plugin_family'))) {
+if (loaderProfile.getProperty('build_plugin_family') != 'fabric-loom') {
 	throw new GradleException("Loader '${loaderId}' is candidate-only and has no production build configured yet.")
 }
 
@@ -108,9 +92,7 @@ ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedM
 		.collect { it.trim() }
 		.findAll { !it.isEmpty() }
 ext.unobfuscated_minecraft = profileProperty('unobfuscated_minecraft', 'false').toBoolean()
-ext.loom_plugin_id = loaderProfile.getProperty('build_plugin_family') == 'architectury-loom'
-		? 'dev.architectury.loom'
-		: (unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap')
+ext.loom_plugin_id = unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 ext.fabric_dependency_configuration = unobfuscated_minecraft ? 'implementation' : 'modImplementation'
 ext.release_jar_task_name = unobfuscated_minecraft ? 'jar' : 'remapJar'
 ext.coreProjectDependency = {
@@ -123,15 +105,6 @@ ext.coreProjectDependency = {
 allprojects {
 	version = rootProject.mod_version
 	group = rootProject.maven_group
-
-	repositories {
-		// Loom adds essential repositories automatically
-		if (rootProject.minecraft_loader == 'neoforge') {
-			maven { url = 'https://maven.neoforged.net/releases/' }
-		} else if (rootProject.minecraft_loader == 'forge') {
-			maven { url = 'https://maven.minecraftforge.net/' }
-		}
-	}
 }
 
 def publicFeatureProjects = [
@@ -144,11 +117,6 @@ def moduleAssetIncludes = [
 		':inventorysort'     : ['inventory-sort/invsort.jpg'],
 		':inventorysearch'   : ['inventory-sort/invsearch.jpg'],
 		':inventorycatalogue': ['inventory-sort/invcatalogue.jpg']
-]
-def publicFeatureModIds = [
-		':inventorysort'     : 'inventorysort',
-		':inventorysearch'   : 'inventorysearch',
-		':inventorycatalogue': 'inventorycatalogue'
 ]
 def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${minecraft_version_profile_id}")
 def profileListProperty = { String key, String defaultValue ->
@@ -220,7 +188,7 @@ def defaultGradleExecutable = System.getProperty('os.name').toLowerCase(Locale.R
 def gradleWrapperExecutable = (findProperty('inventorysort_gradle_executable') ?: defaultGradleExecutable).toString()
 def useSmokeTestXvfb = (findProperty('inventorysort_smoke_xvfb') ?: 'false').toString().toBoolean()
 def useSmokeTestNestedNoDaemon = (findProperty('inventorysort_smoke_nested_no_daemon') ?: 'true').toString().toBoolean()
-def defaultSmokeTimeoutSeconds = minecraft_loader == 'forge' ? '600' : '300'
+def defaultSmokeTimeoutSeconds = '300'
 def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: defaultSmokeTimeoutSeconds).toString() as long
 if (smokeTestExecTimeoutSeconds <= 0L) {
 	throw new GradleException("inventorysort_smoke_exec_timeout_seconds must be positive, got ${smokeTestExecTimeoutSeconds}.")
@@ -271,37 +239,21 @@ subprojects {
 	apply plugin: rootProject.loom_plugin_id
 	apply plugin: 'maven-publish'
 
-	if (rootProject.minecraft_loader == 'fabric') {
-		loom {
-			splitEnvironmentSourceSets()
-		}
+	loom {
+		splitEnvironmentSourceSets()
 	}
 
 	sourceSets {
-		def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
-		loaderClientSourceSet.java {
-				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
-			if (rootProject.minecraft_loader == 'fabric') {
-				exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
-				exclude 'tempeststudios/inventorysort/**/platform/forge/**'
-			} else {
-				exclude 'tempeststudios/inventorysort/**/platform/fabric/**'
-				if (rootProject.minecraft_loader == 'neoforge') {
-					exclude 'tempeststudios/inventorysort/**/platform/forge/**'
-				} else if (rootProject.minecraft_loader == 'forge') {
-					exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
-				}
-				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
-				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
-				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
-				exclude 'tempeststudios/inventorysort/compat/search/InventorySearchClientNetworking.java'
-			}
-                if (rootProject.compat_overlay_group) {
-                    srcDir rootProject.file("src/compat/${rootProject.compat_overlay_group}/client/java")
+		client.java {
+			srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
+			exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
+			exclude 'tempeststudios/inventorysort/**/platform/forge/**'
+			if (rootProject.compat_overlay_group) {
+				srcDir rootProject.file("src/compat/${rootProject.compat_overlay_group}/client/java")
 			}
 		}
-		loaderClientSourceSet.resources {
-				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/resources")
+		client.resources {
+			srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/resources")
 		}
 	}
 
@@ -310,14 +262,8 @@ subprojects {
 		if (!rootProject.unobfuscated_minecraft) {
 			mappings loom.officialMojangMappings()
 		}
-		if (rootProject.minecraft_loader == 'fabric') {
-			add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
-			add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
-		} else if (rootProject.minecraft_loader == 'neoforge') {
-			neoForge "net.neoforged:neoforge:${rootProject.loader_version}"
-		} else if (rootProject.minecraft_loader == 'forge') {
-			forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.loader_version}"
-		}
+		add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
+		add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
 	}
 
 	processResources {
@@ -336,24 +282,10 @@ subprojects {
 		]
 
 		inputs.properties(resourceProperties)
-		if (rootProject.minecraft_loader == 'fabric') {
-			exclude 'META-INF/neoforge.mods.toml'
-			exclude 'META-INF/mods.toml'
-			filesMatching("fabric.mod.json") {
-				expand(resourceProperties)
-			}
-		} else if (rootProject.minecraft_loader == 'neoforge') {
-			exclude 'fabric.mod.json'
-			exclude 'META-INF/mods.toml'
-			filesMatching("META-INF/neoforge.mods.toml") {
-				expand(resourceProperties)
-			}
-		} else if (rootProject.minecraft_loader == 'forge') {
-			exclude 'fabric.mod.json'
-			exclude 'META-INF/neoforge.mods.toml'
-			filesMatching("META-INF/mods.toml") {
-				expand(resourceProperties)
-			}
+		exclude 'META-INF/neoforge.mods.toml'
+		exclude 'META-INF/mods.toml'
+		filesMatching("fabric.mod.json") {
+			expand(resourceProperties)
 		}
 		filesMatching("*.mixins.json") {
 			expand(resourceProperties)
@@ -502,7 +434,6 @@ tasks.register('verifyReleaseJars') {
 			def entries = [] as Set
 			def embeddedCoreEntries = [] as Set
 			def fabricMetadata = null
-			def nativeMetadata = null
 			new java.util.zip.ZipFile(releaseJar).withCloseable { zip ->
 				def entryEnumeration = zip.entries()
 				while (entryEnumeration.hasMoreElements()) {
@@ -511,29 +442,14 @@ tasks.register('verifyReleaseJars') {
 
 				def modJsonEntry = zip.getEntry('fabric.mod.json')
 				def neoForgeMetadataEntry = zip.getEntry('META-INF/neoforge.mods.toml')
-				if (minecraft_loader == 'fabric') {
-					if (modJsonEntry == null) {
-						throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
-					}
-					if (zip.getEntry('META-INF/mods.toml') != null || neoForgeMetadataEntry != null) {
-						throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
-					}
-					zip.getInputStream(modJsonEntry).withCloseable { stream ->
-						fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
-					}
-				} else if (minecraft_loader == 'neoforge') {
-					if (neoForgeMetadataEntry == null) {
-						throw new GradleException("${releaseJar.name} is missing META-INF/neoforge.mods.toml")
-					}
-					if (modJsonEntry != null || zip.getEntry('META-INF/mods.toml') != null) {
-						throw new GradleException("${releaseJar.name} mixes NeoForge metadata with Fabric or Forge metadata")
-					}
-					if (zip.getEntry('META-INF/jarjar/metadata.json') == null) {
-						throw new GradleException("${releaseJar.name} is missing NeoForge JarJar metadata")
-					}
-					zip.getInputStream(neoForgeMetadataEntry).withCloseable { stream ->
-						nativeMetadata = stream.getText('UTF-8')
-					}
+				if (modJsonEntry == null) {
+					throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
+				}
+				if (zip.getEntry('META-INF/mods.toml') != null || neoForgeMetadataEntry != null) {
+					throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
+				}
+				zip.getInputStream(modJsonEntry).withCloseable { stream ->
+					fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
 				}
 
 				def embeddedCoreEntry = zip.getEntry(expectedCoreJar)
@@ -564,25 +480,13 @@ tasks.register('verifyReleaseJars') {
 				throw new GradleException("${releaseJar.name}!/${expectedCoreJar} packages non-runtime project files: ${embeddedCoreJunkEntries.join(', ')}")
 			}
 			def declaredIcon
-			if (minecraft_loader == 'fabric') {
-				if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
-					throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
-				}
-				if (fabricMetadata.depends.java != expectedJavaDependency) {
-					throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
-				}
-				declaredIcon = fabricMetadata.icon?.toString()
-			} else if (minecraft_loader == 'neoforge') {
-				def expectedModId = publicFeatureModIds[featureProject.path]
-				if (!nativeMetadata.contains("modId=\"${expectedModId}\"")) {
-					throw new GradleException("${releaseJar.name} does not declare NeoForge mod id ${expectedModId}")
-				}
-				if (!nativeMetadata.contains("versionRange=\"[${minecraft_version}]\"")) {
-					throw new GradleException("${releaseJar.name} does not declare exact NeoForge Minecraft dependency ${minecraft_version}")
-				}
-				def iconMatch = nativeMetadata =~ /logoFile="([^"]+)"/
-				declaredIcon = iconMatch.find() ? iconMatch.group(1) : null
+			if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
+				throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
 			}
+			if (fabricMetadata.depends.java != expectedJavaDependency) {
+				throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
+			}
+			declaredIcon = fabricMetadata.icon?.toString()
 			if (!declaredIcon || !entries.contains(declaredIcon)) {
 				throw new GradleException("${releaseJar.name} declares missing icon ${declaredIcon}")
 			}
@@ -699,11 +603,11 @@ tasks.register('verifyLoaderProfiles') {
 			if (expectedStatus == 'candidate' && !supportedProfiles.isEmpty()) {
 				throw new GradleException("Candidate loader '${requestedLoader}' cannot contain supported Minecraft profiles.")
 			}
-            if (requestedLoader == 'neoforge') {
-                def nativeProfiles = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+            if (requestedLoader in ['forge', 'neoforge']) {
+                def nativeProfiles = new groovy.json.JsonSlurper().parse(file(requestedLoader == 'forge' ? 'forge/profiles.json' : 'modules/neoforge/profiles.json'))
                 (supportedProfiles + candidateProfiles).each { key ->
                     if (!nativeProfiles[key]?.runtimes?.containsKey(nativeProfiles[key].anchor)) {
-                        throw new GradleException("Missing NeoForge anchor for $key")
+                        throw new GradleException("Missing $requestedLoader anchor for $key")
                     }
                 }
             } else {
@@ -739,29 +643,13 @@ tasks.register('printVersionProfile') {
 	}
 }
 
-def forgeGradleSuiteBuild = tasks.register('buildForgeGradleSuite', Exec) {
-	group = 'build'
-	description = 'Builds the Forge suite through its native ForgeGradle driver.'
-	onlyIf { minecraft_loader == 'forge' }
-	commandLine gradleWrapperExecutable,
-			'-p', 'forge',
-			'buildAllMods',
-			"-Pmod_version=${mod_version}",
-			'--no-daemon',
-			'--console=plain'
-}
-
 tasks.register('buildAllMods') {
 	group = 'build'
 	description = 'Builds all mod jars and collects public feature jars into build/release.'
 	dependsOn tasks.named('verifyLoaderProfiles')
-	if (minecraft_loader == 'forge') {
-		dependsOn forgeGradleSuiteBuild
-	} else {
-		dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
-		dependsOn tasks.named('collectReleaseJars')
-		dependsOn tasks.named('verifyReleaseJars')
-	}
+	dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
+	dependsOn tasks.named('collectReleaseJars')
+	dependsOn tasks.named('verifyReleaseJars')
 }
 
 def safeTaskSuffix = { String value ->
@@ -894,9 +782,7 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 			installSetsForSmoke.each { installSet ->
 				def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(gameVersion)}${installSet.taskSuffix}"
 				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${minecraft_loader}/${profileId}/${gameVersion}/${installSet.id}.txt")
-				def runArguments = minecraft_loader == 'forge'
-						? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runClient']
-						: [gradleWrapperExecutable, ':smokelaunch:runClient',
+				def runArguments = [gradleWrapperExecutable, ':smokelaunch:runClient',
 								"-Pminecraft_loader=${minecraft_loader}",
 								"-Ploom.platform=${minecraft_loader}",
 								"-Pminecraft_version_profile=${gameVersion}"]
@@ -1004,13 +890,9 @@ tasks.register('smokeTestSelectedClients') {
 
 def registerInventorySearchServerSmokeTask = { String taskName, String profileName, String profileId, Provider<Directory> releaseJarDirectory, Object buildDependency ->
 	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${minecraft_loader}/${profileId}/inventorysearch-server.txt")
-	def serverSmokeLog = minecraft_loader == 'forge'
-			? file('forge/run/smokelaunch/logs/latest.log')
-			: file("modules/smokelaunch/build/smoke/${profileName}/runs/server/logs/latest.log")
+	def serverSmokeLog = file("modules/smokelaunch/build/smoke/${profileName}/runs/server/logs/latest.log")
 	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/server")
-	def runArguments = minecraft_loader == 'forge'
-			? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runServer']
-			: [gradleWrapperExecutable, ':smokelaunch:runServer',
+	def runArguments = [gradleWrapperExecutable, ':smokelaunch:runServer',
 					"-Pminecraft_loader=${minecraft_loader}",
 					"-Ploom.platform=${minecraft_loader}",
 					"-Pminecraft_version_profile=${profileName}"]
@@ -1027,15 +909,11 @@ def registerInventorySearchServerSmokeTask = { String taskName, String profileNa
 		description = "Launches a dedicated ${profileName} server with the packaged InvSearch jar to verify the optional server hook loads."
 		dependsOn buildDependency
 		commandLine(runArguments as String[])
-		if (minecraft_loader != 'forge') {
-			environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
-		}
+		environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
 		timeout.set(java.time.Duration.ofSeconds(smokeTestExecTimeoutSeconds))
 
 		doFirst {
-			if (minecraft_loader != 'forge') {
-				nestedGradleHome.get().asFile.mkdirs()
-			}
+			nestedGradleHome.get().asFile.mkdirs()
 			def releaseDir = releaseJarDirectory.get().asFile
 			def searchJar = new File(releaseDir, "inventory-search-${version}.jar")
 			if (!searchJar.isFile()) {
@@ -1170,7 +1048,7 @@ tasks.named('check') {
 }
 
 // Compile the existing registry checks against Loom's selected client and module outputs.
-if (minecraft_loader == 'fabric' && (compat_overlay_group == '26.4' || minecraft_version == '26.3')) {
+if (compat_overlay_group == '26.4' || minecraft_version == '26.3') {
     project(':smokelaunch') {
         def features = [project(':inventorysort-core')] + publicFeatureProjects
         def gameClasspath = sourceSets.client.runtimeClasspath + files(features.collect {

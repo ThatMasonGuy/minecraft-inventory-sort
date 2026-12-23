@@ -131,7 +131,9 @@ jobs:
             build/neo-matrix/smoke-*/**/console.log
             build/neo-matrix/smoke-*/**/crash-reports/
             build/gameplay-*/*.log
-            forge/run/smokelaunch/logs/latest.log
+            build/forge-matrix/installed/*/*.log
+            build/forge-matrix/smoke-*/**/console.log
+            build/forge-matrix/smoke-*/**/crash-reports/
             modules/smokelaunch/build/smoke/**/logs/latest.log
 
   release:

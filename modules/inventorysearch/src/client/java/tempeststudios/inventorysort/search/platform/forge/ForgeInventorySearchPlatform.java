@@ -1,18 +1,10 @@
 package tempeststudios.inventorysort.search.platform.forge;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.ChannelBuilder;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.SimpleChannel;
 import tempeststudios.inventorysort.search.platform.InventorySearchClientPlatform;
 import tempeststudios.inventorysort.search.platform.InventorySearchClientPlatforms;
 import tempeststudios.inventorysort.search.platform.InventorySearchServerPlatform;
@@ -21,11 +13,6 @@ import tempeststudios.inventorysort.search.platform.InventorySearchServerPlatfor
 import java.util.function.Consumer;
 
 public final class ForgeInventorySearchPlatform implements InventorySearchClientPlatform, InventorySearchServerPlatform {
-    private static final SimpleChannel CHANNEL = ChannelBuilder
-            .named(Identifier.fromNamespaceAndPath("inventorysearch", "main"))
-            .networkProtocolVersion(1)
-            .optional()
-            .simpleChannel();
     private static ForgeInventorySearchPlatform instance;
 
     private boolean networkingInitialized;
@@ -49,28 +36,20 @@ public final class ForgeInventorySearchPlatform implements InventorySearchClient
             return;
         }
         networkingInitialized = true;
-        CHANNEL.play().clientbound().addMain(
-                AutoWorldMessage.class,
-                AutoWorldMessage.CODEC,
-                (message, context) -> {
-                    if (FMLEnvironment.dist == Dist.CLIENT) {
-                        ForgeInventorySearchClientPayloadHandler.handle(message);
-                    }
-                }
-        ).build();
-        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(this::onPlayerLoggedIn);
+        ForgeNetwork.register();
+        ForgeServerEvents.login(this::onPlayerLoggedIn);
     }
 
     @Override
     public void registerServerStarted(Consumer<MinecraftServer> callback) {
-        ServerStartedEvent.BUS.addListener(event -> callback.accept(event.getServer()));
+        ForgeServerEvents.started(callback);
     }
 
     private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             MinecraftServer server = player.level().getServer();
             if (server != null) {
-                CHANNEL.send(new AutoWorldMessage(profileName(server)), PacketDistributor.PLAYER.with(player));
+                ForgeNetwork.send(player, new AutoWorldMessage(profileName(server)));
             }
         }
     }
@@ -81,7 +60,5 @@ public final class ForgeInventorySearchPlatform implements InventorySearchClient
     }
 
     public record AutoWorldMessage(String profile) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, AutoWorldMessage> CODEC =
-                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, AutoWorldMessage::profile, AutoWorldMessage::new);
     }
 }

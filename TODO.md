@@ -1,5 +1,163 @@
 # Inventory Mods TODO
 
+## 3.6.0 Forge expansion verified for review (2026-12-24)
+
+- [3.6.0 rehearsal](gradle/verification/3.6.0-rehearsal.md) on
+  [7a80fb0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/7a80fb003309fb28f1c476a6d8e30e224f5da6ed)
+  passed all 28 groups. Audited 84 jars, 370 launches, three vanilla
+  join and reconnect pairs and 168 store plans. The release job skipped
+  publication. The new Forge range remains on the draft branch.
+- Review `codex/forge-stable-coverage` against `main`. 3.6.0 is a
+  proposal. Keep v3.5.0 and the six live listings intact until approval.
+  Follow [the Forge guide](gradle/forge-porting.md) for new games.
+- After an approved merge, verify the three-loader build on the merged
+  SHA and run both read-only checks below. Confirm the exact SHA, step
+  results and logs. The second run must skip the live Modrinth step.
+  Record the URLs and outcomes in the [Live Update Record](gradle/modrinth-project-pages.md#live-update-record).
+
+~~~powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
+~~~
+
+- With separate release approval, run a fresh validated release from
+  main per [publishing](gradle/modrinth-publishing.md). Verify downloads,
+  tag the released source and create the GitHub release. Once files are
+  live, update the three Forge compatibility lines in the [page source](gradle/modrinth-project-pages.md)
+  and sync and verify both stores with approval. The short summaries
+  already include all three loaders.
+
+## Forge promotion for the proposed 3.6.0 release (2026-12-23)
+
+- All nine Forge groups passed on 24 stable games. The evidence is in
+  [forge-candidates.json](gradle/verification/forge-candidates.json).
+  Audited successful workers from 51341085451 (45 launches) and
+  51342673325 (40). Both runs also had failures. The last two groups
+  passed in 51344701200 (35 launches and the vanilla join and reconnect).
+  All nine groups now use the supported path. No candidates remain.
+- Forge covers 1.20 through 26.4.1 apart from 1.20.5 and 1.21.2.
+  The earlier 3.5.0 files remain live. Both read-only listing scripts
+  matched all three projects. Keep the live descriptions until release.
+- Local buildAllVersions and verifySmokeTestMatrix passed for Forge
+  and NeoForge. Rechecked all 57 native jars. Finish the Fabric check
+  and audit the full branch rehearsal on both stores before a draft PR.
+  The next release needs separate approval.
+
+## Packaged 26.x input proof (2026-12-23)
+
+- Ran the same nested Core against each exact stock Minecraft client.
+  26.1 through 26.2 returned KEYSYM, 257 / 259 / 1 for Enter, Backspace
+  and right click. 26.3 through 26.4.1 returned KEYBOARD, 40 / 42 / 3.
+  The complete Forge runner now checks these bindings automatically.
+- Fabric functionalChecks passed on 26.3 and 26.4. Four candidate
+  groups from 51342673325 passed the CLI audit. Await the last two
+  groups from 51344701200, then commit all nine records together.
+  Use gradle/forge-porting.md as the next-update guide.
+
+## Reusable candidate evidence audit (2026-12-23)
+
+- scripts/audit_candidates.py rechecks a native run or selected
+  successful groups. See gradle/smoke-tests.md. Verified 45 launches in
+  the first three downloaded groups from 51341085451 with the new command.
+- 51342673325 covers the pack fixes. 51344701200 repeats the 1.21 and
+  1.21.9 groups after the headless shutdown correction. Await all logs
+  before promotion. Both live read-only store checks matched all three
+  summaries and descriptions on the published 3.5.0 baseline.
+
+## Headless server watcher cleanup (2026-12-23)
+
+- 1.21 and 1.21.9 both saved all dimensions but left a NightConfig
+  worker alive. JDK Flight Recorder traced pool-3-thread-1 to the config
+  file watcher. Forge 51.0.33 uses the global NightConfig watcher.
+  59.0.5 puts ConfigTracker.forceUnload in the GUI path.
+- The InvSearch server smoke hook now closes the corresponding watcher
+  at ServerStoppedEvent for just those two pins. Real installs never
+  enable this hook. The runner still requires exit code zero and clean
+  log markers. All four servers exited cleanly in local tests on
+  1.21, 1.21.1, 1.21.9 and 1.21.10.
+- Recheck both affected groups, including vanilla gameplay. The six
+  completed candidate groups audited so far cover 70 exact launches.
+
+## Forge Mixin and pack format compatibility (2026-12-23)
+
+- Verified Forge's shipped libraries. Forge 50 is the last pin with
+  Mixin 0.8.5, so 1.20.6 targets Java 17 bytecode on a Java 21 runtime.
+  Combined client and Search server passed after the fix.
+- The resource pack reader rejects supported_formats from 65, but
+  the data pack reader requires it through 81. Use the modern data
+  format as in the working 1.21.11 pilot on the three affected games.
+  The root 1.21.11 server and 1.21.9 combined client passed. The local
+  1.21.9 server saved all dimensions and its JVM was still running at
+  last check. Recheck clean exit in CI before accepting this range.
+- Recheck the affected candidates against all games and install sets.
+  Preserve the pack-error log gate, even when smoke markers pass.
+
+## Root commands for the native loaders (2026-12-23)
+
+- Fabric, Forge and NeoForge passed local buildAllMods and
+  verifySmokeTestMatrix. The initial hosted Fabric check tried to
+  load a Forge key from gradle/version-profiles. The root now reads
+  both native catalogs and uses gradle/native.gradle for their tasks.
+- Focused root Search server launch reached its pass marker, but the
+  log gate caught invalid modern pack metadata. The 1.20.6 runtime
+  also rejects JAVA_21 in Mixin 0.8.5. Fix both before promotion.
+  Candidate run 51341085451 is still in progress.
+
+## Installed Forge CI and gameplay (2026-12-23)
+
+- Forge 68.0.1 passed the 26.4.1 combined client and Search server.
+  The 1.21.1 candidate passed vanilla inventory actions on first join
+  and reconnect, including catalogue data. The test mod is separate.
+- Run compatibility validation with installedForgeMatrix and profile all.
+  Expect 120 launch cases across 24 games and two gameplay phases.
+  The runner builds the candidate exactly once, checks archives and
+  records hashes. Keep unverified profiles out of publishing.
+
+## One Forge group across GLFW and SDL (2026-12-23)
+
+- Compared the 26.1.2 and 26.3 Java outputs. Only the embedded
+  keyboard and mouse constants differed. Resolve those seven values
+  once from InputConstants on the actual runtime. The same 26.1-26.3
+  candidate bytes passed combined launches at both ends of the group.
+- 26.x runs Java 25. Forge's Mixin 0.8.7 rejects JAVA_25, so compile
+  the mod to Java 21 bytecode there and verify that exact level.
+  All nine candidate suites passed archive inspection. The 1.20.3
+  combined launch passed after setting libraryDirectory.
+- Next run all client combinations, Search servers and the 1.21.1 probe.
+  The two absent Forge targets remain excluded.
+
+## Forge candidate packaging (2026-12-23)
+
+- Installed all 24 published Forge targets from 1.20 to 26.4.1 and
+  verified 9,805 shared client files. All ten initial candidate groups
+  passed buildAllMods. The 1.20.4 decompiler succeeded with bounded CPU
+  and its automatic 4 GiB heap retry. Use JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=4.
+- The packaged 1.20.1 and 1.21.1 candidates passed combined client
+  and Search server launches. The 1.20.3 server and 1.20.2 client passed.
+  49.0.2 needs an explicit libraryDirectory on the client.
+- Next test a combined 26.1 through 26.3 group, add Forge to the gameplay
+  harness and run every case before changing release eligibility.
+
+## Installed Forge launcher baseline (2026-12-23)
+
+- Reused the isolated NeoForge runner with --forge. Validated 9,411
+  shared assets and libraries across six exact games. The staged
+  1.21.11 suite passed the combined client and dedicated Search server
+  on Forge 61.1.9. No replacement jars have shipped.
+- Next compile and validate candidates. 1.20 through 1.20.4 need SRG
+  remapping. ForgeGradle's default 1.20.4 decompiler ran out of memory
+  on the first probe. Limit heap and CPU on retries.
+
+## Forge expansion baseline (2026-12-23)
+
+- Started from 2e44e61. The [Forge index](https://files.minecraftforge.net/net/minecraftforge/forge/)
+  and Maven metadata have production installers for 24 of the 26 stable
+  games from 1.20 to 26.4.1. Forge skips 1.20.5 and 1.21.2.
+- Added forge/profiles.json with nine proposed groups alongside the
+  1.21.11 pilot. Only the pilot may ship. Next validate the actual
+  installers, runtime mappings, mixins and loader APIs before promoting
+  any range. Keep 3.5.0 as the published baseline.
+
 ## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
 
 - Added Fabric, NeoForge and Forge to the two remaining short summaries.

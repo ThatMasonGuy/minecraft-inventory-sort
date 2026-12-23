@@ -63,7 +63,8 @@ public final class InventoryFunctionalChecks {
         check(KeyboardInputCompat.keyType() == InputConstants.Type.KEYBOARD, "SDL keyboard mode");
         check(KeyboardInputCompat.confirmKey() == InputConstants.KEY_RETURN, "confirm uses SDL return");
         check(KeyboardInputCompat.openProfilesKey() == InputConstants.KEY_BACKSPACE, "profiles uses SDL backspace");
-        check(InputConstants.MOUSE_BUTTON_RIGHT == 3, "SDL right button");
+        check(KeyboardInputCompat.rightMouseButton() == InputConstants.MOUSE_BUTTON_RIGHT
+                && InputConstants.MOUSE_BUTTON_RIGHT == 3, "SDL right button");
         System.out.println("PASS SDL binding constants");
     }
 

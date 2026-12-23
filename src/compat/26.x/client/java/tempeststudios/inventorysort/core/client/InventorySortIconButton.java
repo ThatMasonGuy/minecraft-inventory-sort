@@ -1,6 +1,6 @@
 package tempeststudios.inventorysort.core.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import tempeststudios.inventorysort.compat.core.KeyboardInputCompat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -29,7 +29,7 @@ public class InventorySortIconButton extends Button {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (secondaryOnPress != null && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && active && visible && isMouseOver(event.x(), event.y())) {
+        if (secondaryOnPress != null && event.button() == KeyboardInputCompat.rightMouseButton() && active && visible && isMouseOver(event.x(), event.y())) {
             secondaryOnPress.onPress(this);
             return true;
         }

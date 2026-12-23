@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from artifacts import FEATURES, SETS, check_nested_classes, matches_server, neo_range, report_row, sha256, verified, verify_gameplay
-from profiles import supported_groups
+from artifacts import FEATURES, SETS, bytecode, check_nested_classes, matches_server, forge_range, neo_range, report_row, sha256, verified, verify_gameplay
+from profiles import groups, supported_groups
 
 
 class ArtifactsTest(unittest.TestCase):
@@ -24,6 +24,16 @@ class ArtifactsTest(unittest.TestCase):
         self.assertTrue(matches_server(log("26.4"), "26.4"))
         self.assertFalse(matches_server(log("26.4.1"), "26.4"))
         self.assertFalse(matches_server(log("26.3 Snapshot 1"), "26.3"))
+
+    def test_forge_mixin_levels_are_distinct_from_runtime_jdks(self):
+        catalog = {g.anchor: g for g in [*groups("forge"), *groups("forge", candidates=True)]}
+        for anchor, jdk, target in [("1.20.6", 21, 17), ("1.21.11", 21, 21), ("26.4", 25, 21)]:
+            with self.subTest(anchor=anchor):
+                self.assertEqual(catalog[anchor].java, jdk)
+                self.assertEqual(bytecode(catalog[anchor]), target)
+
+    def test_two_games_on_one_forge_major(self):
+        self.assertEqual(forge_range(["48.1.0", "49.0.2", "49.2.13"]), "[48.1.0,49),[49.0.2,50)")
 
     def test_adjacent_beta_pins(self):
         self.assertEqual(neo_range(["26.4.0.34-beta", "26.4.1.0-beta"]),

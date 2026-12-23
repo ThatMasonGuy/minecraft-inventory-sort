@@ -34,3 +34,14 @@ class ProfilesTest(unittest.TestCase):
                     select(candidate.key)
         self.assertEqual(len(select("1.21.11")), 1)
         self.assertEqual(len(select("26.x,neoforge-1.21.11,forge-1.21.11")), 3)
+
+    def test_forge_exact_stable_releases(self):
+        all_forge = [*groups("forge"), *groups("forge", candidates=True)]
+        games = [game for group in all_forge for game in group.runtimes]
+        expected = {g for group in groups("fabric") for g in group.runtimes} - {"1.20.5", "1.21.2"}
+        self.assertCountEqual(games, expected)
+        for group in all_forge:
+            self.assertIn(group.anchor, group.runtimes)
+            for game, pin in group.runtimes.items():
+                self.assertEqual(group.java, int(version(game)["java_version"]))
+                self.assertRegex(pin, r"^\d+\.\d+\.\d+$")

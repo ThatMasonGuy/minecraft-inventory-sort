@@ -26,7 +26,8 @@ Read these files before making changes:
    and CI plan that can be adapted to other mods.
 13. `docs/multiloader-roadmap.md` when touching Forge, NeoForge, loader
     abstraction, loader-aware packaging, or the unified build/publish pipeline.
-14. `gradle/neoforge-porting.md` for native builds and exact loader pins.
+14. `gradle/neoforge-porting.md` and `gradle/forge-porting.md` for native
+    builds, exact loader pins and candidate evidence.
 15. `docs/functional-compatibility-tests.md` for gameplay, reconnect and
     manual acceptance checks.
 
@@ -56,7 +57,7 @@ unrelated user changes.
     `.\gradlew.bat buildAllVersions --no-daemon --console=plain`.
   - Rebuild the other supported groups with
     `.\gradlew.bat buildAllVersions "-Pminecraft_loader=neoforge" --no-daemon --console=plain`
-    and `.\gradlew.bat -p forge buildAllMods --no-daemon --console=plain`.
+    and `.\gradlew.bat buildAllVersions "-Pminecraft_loader=forge" --no-daemon --console=plain`.
   - Use the same commands as the release workers for one group with
     `python -B scripts/validate.py <key>`. See `gradle/smoke-tests.md` for
     Java variables, EULA path and loader prefixes. Run Fabric launches
@@ -160,9 +161,9 @@ Examples of major boundaries for this project:
 - Require successful metadata and launch checks on every claimed
   Minecraft version before either store can receive a file. Each exact
   game needs all four client installations and a Search-only dedicated
-  server. The two 1.21.1 groups also require the stock-server gameplay
+  server. All 1.21.1 groups also require the stock-server gameplay
   test and reconnect. Keep store tokens out of builds and launches.
-- `modules/neoforge/profiles.json` defines NeoForge groups, pins and
+- `forge/profiles.json` and `modules/neoforge/profiles.json` define native groups, pins and
   adapter order. Keep the isolated ModDevGradle and ForgeGradle projects,
   the shared wrapper, and one `mod_version` in `gradle.properties`.
 - Keep `CHANGELOG.md` as the broad repo history. Keep store release

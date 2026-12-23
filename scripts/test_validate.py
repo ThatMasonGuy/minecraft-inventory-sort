@@ -2,7 +2,8 @@ import subprocess
 import unittest
 from unittest.mock import patch, call
 
-from validate import compile_group
+from profiles import supported_groups
+from validate import compile_group, gradle, installed_args
 
 ARGS = ["gradlew", "buildAllMods"]
 CI = {"GITHUB_ACTIONS": "true"}
@@ -37,3 +38,21 @@ class BuildTests(unittest.TestCase):
                 compile_group(ARGS, CI)
             run.assert_called_once()
             sleep.assert_not_called()
+
+
+class NativeBuildTests(unittest.TestCase):
+    def test_forge_candidate_and_release_are_distinct(self):
+        group = supported_groups()["forge-1.21.11"]
+        self.assertEqual(installed_args(group), ["--forge"])
+        for candidate in (False, True):
+            args = gradle(group, ["buildAllMods"], candidate=candidate)
+            self.assertIn("-Pforge_profile=1.21.11", args)
+            self.assertIn("-Pforge_installed=true", args)
+            self.assertIn("-Pforge_release=" + str(not candidate).lower(), args)
+            self.assertNotIn("-Pneo_profile=1.21.11", args)
+
+    def test_neoforge_keeps_its_own_driver(self):
+        group = supported_groups()["neoforge-1.21.11"]
+        self.assertEqual(installed_args(group), [])
+        self.assertIn("-Pneo_release=false", gradle(group, ["build"], candidate=True))
+        self.assertIn("-Pneo_release=true", gradle(group, ["build"]))

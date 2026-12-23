@@ -14,6 +14,23 @@ from smoke import FEATURES, SETS, check_log
 DESCRIPTORS = {"fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml"}
 
 
+def forge_range(pins):
+    # Forge 49 serves both 1.20.3 and 1.20.4. Repeating that major
+    # would produce overlapping Maven intervals. Keep each major's floor.
+    floors = {}
+    for pin in pins:
+        major = int(pin.split(".")[0])
+        floors.setdefault(major, pin)
+    return ",".join(f"[{pin},{major + 1})" for major, pin in floors.items())
+
+
+def bytecode(group):
+    if group.loader != "forge":
+        return group.java
+    # Forge 50 still ships Mixin 0.8.5. Later pins use 0.8.7.
+    return 17 if int(group.runtimes[group.anchor].split(".")[0]) <= 50 else 21
+
+
 def neo_range(pins):
     intervals = []
     for pin in pins:
@@ -55,7 +72,14 @@ def check_descriptor(group, name, jar, release, nested):
         [info] = data["mods"]
         pins = group.runtimes.values()
         expected = {"minecraft": ",".join(f"[{game}]" for game in group.runtimes),
-                    loader: neo_range(pins) if loader == "neoforge" else f"[{next(iter(pins))},)"}
+                    loader: neo_range(pins) if loader == "neoforge" else forge_range(pins)}
+        if loader == "forge":
+            floor = next(iter(pins)).split(".")[0]
+            if data["loaderVersion"] != f"[{floor},)":
+                raise ValueError(f"Incorrect FML floor for {mod}")
+            manifest = jar.read("META-INF/MANIFEST.MF").decode().splitlines()
+            if any(f"MixinConfigs: {config}" not in manifest for config in mixins):
+                raise ValueError(f"Missing Forge mixin declaration in {mod}")
         if nested:
             expected["inventorysort_core"] = f"[{release},)"
             [entry] = json.loads(jar.read("META-INF/jarjar/metadata.json"))["jars"]
@@ -78,8 +102,12 @@ def check_descriptor(group, name, jar, release, nested):
         raise ValueError(f"Unexpected contents in {mod}")
     for config in mixins:
         m = json.loads(jar.read(config))
-        if not m["required"] or m["compatibilityLevel"] != f"JAVA_{group.java}" or not m["client"]:
+        if not m["required"] or m["compatibilityLevel"] != f"JAVA_{bytecode(group)}" or not m["client"]:
             raise ValueError(f"Incorrect mixin level for {config}")
+        if loader == "forge" and legacy:
+            refmap = config.replace(".mixins.", ".refmap.")
+            if m.get("refmap") != refmap or not json.loads(jar.read(refmap))["data"]["searge"]:
+                raise ValueError(f"Missing SRG refmap for {config}")
         for cls in m["client"]:
             if m["package"].replace(".", "/") + "/" + cls + ".class" not in files:
                 raise ValueError(f"Missing mixin {cls}")
@@ -113,7 +141,7 @@ def inspect_jar(group, name, blob, release):
         if name == "core":
             allowed += ("tempeststudios/inventorysort/api/",)
         for path in classes:
-            if (int.from_bytes(jar.read(path)[6:8], "big") != group.java + 44
+            if (int.from_bytes(jar.read(path)[6:8], "big") != bytecode(group) + 44
                     or any(f"/platform/{other}/" in path for other in LOADERS if other != group.loader)
                     or "gameplay" in path.lower() or "smokelaunch" in path.lower()
                     or not path.startswith(allowed)):
@@ -125,7 +153,10 @@ def inspect_jar(group, name, blob, release):
 
 
 def suite(group, root, release):
-    folder = root / "release" / group.folder
+    return inspect_suite(group, root / "release" / group.folder, release)
+
+
+def inspect_suite(group, folder, release):
     files = {name: folder / f"inventory-{name}-{release}.jar" for name in FEATURES}
     if set(folder.glob("*.jar")) != set(files.values()):
         raise ValueError(f"Expected exactly three feature jars under {folder}")
@@ -176,20 +207,24 @@ def verified(group, root, release):
     logs = root / "smoke-logs" / group.folder
     if "1.21.1" in group.runtimes:
         verify_gameplay(logs / "gameplay", hashes, release)
+    verify_launches(group, logs, hashes)
+    return blobs
+
+
+def verify_launches(group, logs, hashes, installed=False):
     rows = [report_row(game, pin, case, hashes) for game, pin in group.runtimes.items() for case in SETS]
     if json.loads((logs / "report.json").read_bytes()) != rows:
         raise ValueError(f"Incomplete or stale smoke evidence for {group.key}")
     for row in rows:
         case, game, pin = row["case"], row["game"], row["pin"]
-        text = (logs / row["log"]).read_text(errors="replace")
+        log = logs / game / case / "console.log" if installed else logs / row["log"]
+        text = log.read_text(errors="replace")
         if (not check_log(text, case)
                 or (group.loader == "fabric" and f"Loading Minecraft {game} with Fabric Loader {pin}" not in text)
                 or (group.loader != "fabric" and pin not in text)
                 or (case != "server" and f"minecraftProfile={game} releaseProfile={group.label} installSet={case}" not in text)
                 or (case == "server" and not matches_server(text, game))):
             raise ValueError(f"Missing exact launch markers for {group.key} {game} {case}")
-    return blobs
-
 
 
 if __name__ == "__main__":

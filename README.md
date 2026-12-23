@@ -2,13 +2,13 @@
 
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
-## 3.5.0 compatibility
+## 3.6.0 compatibility (in development)
 
 | Loader | Minecraft | Extra download |
 | --- | --- | --- |
 | Fabric | Stable 1.20 through 26.4.1 | Fabric API |
 | NeoForge | Stable 1.20.2 through 26.4.1 | None |
-| Forge | 1.21.11 | None |
+| Forge | Stable 1.20 through 26.4.1 except 1.20.5 and 1.21.2 | None |
 
 Install any one of InvSort, InvSearch or InvCatalogue, or combine them.
 Each file includes Core. All three work on vanilla servers. A matching
@@ -16,7 +16,7 @@ InvSearch server install can supply the optional world profile hint.
 Use Java 17 through 1.20.4, Java 21 for 1.20.5 through 1.21.11 and
 Java 25 for 26.x. See [compatibility](COMPATIBILITY.md) for exact groups.
 The [3.5.0 release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
-links each tested file on both stores.
+links the currently published files. Forge support in 3.5.0 is limited to 1.21.11.
 
 - **License:** LGPL-3.0-only
 
@@ -126,28 +126,28 @@ profile the player selects.
 
 Use the root wrapper with Python 3.11+ and JDKs 17, 21 and 25. Set
 `JAVA_HOME_17_X64`, `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` for the
-launcher checks. Run Gradle on Java 25 for the current Fabric and NeoForge
-matrix and Java 21 for Forge. The default build uses Fabric 1.21.11.
+launcher checks. Run Gradle on Java 25 for the complete matrix. The default build uses Fabric 1.21.11.
 
 ~~~powershell
 .\gradlew.bat buildAllMods --no-daemon --console=plain
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=26.x"
 .\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge" "-Pminecraft_version_profile=26.4-26.4.1"
-.\gradlew.bat -p forge buildAllMods
+.\gradlew.bat buildAllMods "-Pminecraft_loader=forge" "-Pminecraft_version_profile=26.1-26.3"
 python -B -m unittest discover -s scripts
 ~~~
 
 On Linux use `./gradlew` and `python3`. Use `buildAllVersions` for every
 supported group of the selected loader. The output in
 `build/release/<loader>/<group>/` contains three standalone feature jars.
-Each contains the same private Core. The 20 supported groups produce
-60 jars for the suite, with 20 files per mod.
+Each contains the same private Core. The 28 supported groups produce
+84 jars for the suite, with 28 files per mod.
 
 ## Testing and releasing
 
 - [Profiles](gradle/version-profiles/README.md) explain the compile anchors
-  and exact runtimes. [NeoForge porting](gradle/neoforge-porting.md)
-  covers the isolated launcher and version-specific adapters.
+  and exact runtimes. The [Forge](gradle/forge-porting.md) and
+  [NeoForge](gradle/neoforge-porting.md) guides cover installed
+  launchers and version-specific adapters.
 - [Smoke tests](gradle/smoke-tests.md) cover the four client installs and
   dedicated Search server on every game. For one group run
   `python -B scripts/validate.py neoforge-1.21.11`. The

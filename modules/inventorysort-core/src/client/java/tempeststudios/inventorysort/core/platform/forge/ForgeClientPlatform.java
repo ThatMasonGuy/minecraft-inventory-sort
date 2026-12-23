@@ -1,6 +1,5 @@
 package tempeststudios.inventorysort.core.platform.forge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -8,14 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.resources.Identifier;
-import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.ModList;
-import tempeststudios.inventorysort.core.client.InventorySortDrawContexts;
-import tempeststudios.inventorysort.core.client.ServerWorldProfileHud;
 import tempeststudios.inventorysort.core.platform.ClientCommandInvocation;
 import tempeststudios.inventorysort.core.platform.ClientCommandSpec;
 import tempeststudios.inventorysort.core.platform.ClientPlatform;
@@ -26,38 +18,51 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public final class ForgeClientPlatform implements ClientPlatform {
-    private static final Identifier HUD_LAYER_ID = Identifier.fromNamespaceAndPath("inventorysort_core", "world_profile");
-    private static final KeyMapping.Category KEY_CATEGORY = new KeyMapping.Category(
-            Identifier.fromNamespaceAndPath("inventorysort", "general")
-    );
+    // FML may construct a feature before Core, even with AFTER in mods.toml.
+    private static final List<Runnable> waiting = new ArrayList<>();
+    private static boolean ready;
+    private static boolean worldProfileHudEnabled;
 
     private final List<KeyMapping> pendingKeyMappings = new ArrayList<>();
-    private boolean worldProfileHudEnabled;
 
     private ForgeClientPlatform() {
-        RegisterKeyMappingsEvent.BUS.addListener(this::registerKeyMappings);
-        AddGuiOverlayLayersEvent.BUS.addListener(this::registerGuiLayers);
+        ForgeClientEvents.keys(this::registerKeyMappings);
+        ForgeHud.install();
     }
 
-    public static void install() {
+    public static synchronized void install() {
         ClientPlatforms.install(new ForgeClientPlatform());
+        tempeststudios.inventorysort.core.client.InventorySortCoreClient.initializeClient();
+        ready = true;
+        waiting.forEach(Runnable::run);
+        waiting.clear();
+    }
+
+    public static synchronized void whenReady(Runnable initializer) {
+        if (ready) initializer.run();
+        else waiting.add(initializer);
+    }
+
+    public static void drawProfile(tempeststudios.inventorysort.core.client.InventorySortDrawContext context) {
+        if (worldProfileHudEnabled) {
+            tempeststudios.inventorysort.core.client.ServerWorldProfileHud.render(context);
+        }
     }
 
     @Override
     public void registerEndClientTick(Consumer<Minecraft> callback) {
-        TickEvent.ClientTickEvent.Post.BUS.addListener(event -> callback.accept(Minecraft.getInstance()));
+        ForgeClientEvents.tick(callback);
     }
 
     @Override
     public void registerClientCommand(ClientCommandSpec command) {
-        RegisterClientCommandsEvent.BUS.addListener(
+        ForgeClientEvents.commands(
                 event -> event.getDispatcher().register(toLiteralBuilder(command)));
     }
 
     @Override
     public KeyMapping registerKeyBinding(String translationKey, int defaultKeyCode) {
-        KeyMapping keyMapping = new KeyMapping(
-                translationKey, InputConstants.Type.KEYSYM, defaultKeyCode, KEY_CATEGORY);
+        KeyMapping keyMapping = ForgeKeys.key(translationKey, defaultKeyCode);
         pendingKeyMappings.add(keyMapping);
         return keyMapping;
     }
@@ -69,20 +74,11 @@ public final class ForgeClientPlatform implements ClientPlatform {
 
     @Override
     public String modVersion(String modId) {
-        return ModList.get().getModContainerById(modId)
-                .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("not_present");
+        return ForgeVersions.version(modId);
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
         pendingKeyMappings.forEach(event::register);
-    }
-
-    private void registerGuiLayers(AddGuiOverlayLayersEvent event) {
-        if (worldProfileHudEnabled) {
-            event.getLayeredDraw().add(HUD_LAYER_ID,
-                    (graphics, deltaTracker) -> ServerWorldProfileHud.render(InventorySortDrawContexts.wrap(graphics)));
-        }
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> toBuilder(ClientCommandSpec spec) {

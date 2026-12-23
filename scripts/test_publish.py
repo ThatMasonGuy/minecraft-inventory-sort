@@ -58,6 +58,16 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(bool(m["metadata"]["dependencies"]), loader == "fabric")
             self.assertIn("+" + loader + "-mc1.21.11", m["metadata"]["version_number"])
 
+    def test_forge_plans_preserve_the_1_21_2_gap(self):
+        games = ["1.21", "1.21.1", "1.21.3", "1.21.4", "1.21.5"]
+        labels = GAMES | {game: 100 + i for i, game in enumerate([*games, "1.21.2"])}
+        with patch.dict(GAMES, labels):
+            mr, cf = fake_plan("forge-1.21-1.21.5")
+        self.assertEqual(mr[0]["metadata"]["game_versions"], games)
+        expected = [labels[key] for key in [*games, "Forge", "Client", "Server"]]
+        self.assertEqual(cf[0]["metadata"]["gameVersions"], expected)
+        self.assertIs(mr[2], cf[2])
+
     def test_dry_run_creates_plans_without_any_requests(self):
         with patch.dict(os.environ, {}, clear=True):
             pub.deliver(fake_plan("neoforge-1.21.11"), True)

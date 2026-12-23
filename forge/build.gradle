@@ -1,16 +1,44 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id 'base'
-    id 'net.minecraftforge.gradle' version '[7.0.3,8)' apply false
+    id 'net.minecraftforge.gradle' version '7.0.42' apply false
+    id 'net.minecraftforge.renamer' version '1.1.8' apply false
     id 'net.minecraftforge.jarjar' version '0.2.3' apply false
 }
 
 def repoRoot = layout.projectDirectory.dir('..')
-def minecraftVersion = '1.21.11'
-def forgeVersion = '61.1.9'
+def loaderManifest = new Properties()
+repoRoot.file('gradle/loader-profiles/forge.properties').asFile.withInputStream { loaderManifest.load(it) }
+def label = providers.gradleProperty('forge_profile').getOrElse('1.21.11')
+def profile = new JsonSlurper().parse(file('profiles.json'))[label]
+def release = providers.gradleProperty('forge_release').getOrElse('true').toBoolean()
+if (!profile || !profile.runtimes[profile.anchor] ||
+        (release && !loaderManifest.supported_minecraft_version_profiles.tokenize(',').contains(label))) {
+    throw new GradleException("Unknown or unverified Forge range $label")
+}
+def minecraftVersion = profile.anchor
+def forgeVersion = profile.runtimes[minecraftVersion]
+def loaderFloor = profile.runtimes.values().first().tokenize('.').first()
+def games = profile.runtimes.keySet().collect { "[$it]" }.join(',')
+def loaders = profile.runtimes.values().groupBy { it.tokenize('.').first() }.collect { major, pins ->
+    "[${pins.first()},${major.toInteger() + 1})"
+}.join(',')
+def srg = profile.java == 17
+// Match classfiles and configs to bundled Mixin (0.8.5 through Forge
+// 50, 0.8.7 afterwards), independently of the JDK running Minecraft.
+def bytecode = loaderFloor.toInteger() <= 50 ? 17 : 21
+// In automation the pinned installation is already available for smoke tests.
+// Keep native ForgeGradle runs available without a preinstalled client.
+def installed = !srg && providers.gradleProperty('forge_installed').getOrElse('false').toBoolean()
+def compilePaths = installed ? providers.exec {
+    commandLine 'python', '-B', '../modules/neoforge/installed.py', '--forge', label
+}.standardOutput.asText.get().readLines() : []
 def suite = new Properties()
 repoRoot.file('gradle.properties').asFile.withInputStream { suite.load(it) }
-def suiteVersion = providers.gradleProperty('mod_version').orElse(suite.getProperty('mod_version')).get()
-def releaseDirectory = repoRoot.dir('build/release/forge/1.21.11')
+def suiteVersion = providers.gradleProperty('mod_version').orElse(suite.getProperty('mod_version')).get() + (release ? '' : '-candidate')
+def releaseDirectory = release ? repoRoot.dir("build/release/forge/$label") : layout.projectDirectory.dir("build/$label/candidates")
 def publicFeatureNames = ['inventorysort', 'inventorysearch', 'inventorycatalogue']
 
 def modules = [
@@ -19,7 +47,7 @@ def modules = [
                 javaRoots: [
                         'modules/inventorysort-core/src/client/java',
                         'src/client/java',
-                        'src/compat/1.21.11/client/java'
+                        "src/compat/${profile.compat}/client/java"
                 ],
                 javaIncludes: [
                         'tempeststudios/inventorysort/api/**',
@@ -48,7 +76,7 @@ def modules = [
                 javaRoots: [
                         'modules/inventorysort/src/client/java',
                         'src/client/java',
-                        'src/compat/1.21.11/client/java'
+                        "src/compat/${profile.compat}/client/java"
                 ],
                 javaIncludes: [
                         'tempeststudios/inventorysort/sort/**',
@@ -73,7 +101,7 @@ def modules = [
                         'modules/inventorysearch/src/main/java',
                         'modules/inventorysearch/src/client/java',
                         'src/client/java',
-                        'src/compat/1.21.11/client/java'
+                        "src/compat/${profile.compat}/client/java"
                 ],
                 javaIncludes: [
                         'tempeststudios/inventorysort/search/**',
@@ -98,7 +126,7 @@ def modules = [
                 javaRoots: [
                         'modules/inventorycatalogue/src/client/java',
                         'src/client/java',
-                        'src/compat/1.21.11/client/java'
+                        "src/compat/${profile.compat}/client/java"
                 ],
                 javaIncludes: [
                         'tempeststudios/inventorysort/catalogue/**',
@@ -134,19 +162,31 @@ subprojects {
     }
 
     apply plugin: 'java'
-    apply plugin: 'net.minecraftforge.gradle'
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/$label"))
+    if (!installed) apply plugin: 'net.minecraftforge.gradle'
 
     version = suiteVersion
     group = 'tempeststudios.inventorysort'
     base.archivesName = module.archive
 
     java {
-        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        toolchain.languageVersion = JavaLanguageVersion.of(profile.java)
         withSourcesJar()
     }
 
+    // Later overlays replace shared classes by source name, as on NeoForge.
+    def roots = module.javaRoots.collect { repoRoot.dir(it).asFile }
+    if (project.name != 'smokelaunch') {
+        if ('26.4' in profile.sources) roots.add(repoRoot.dir('src/compat/26.4/client/java').asFile)
+        profile.sources.each { roots.add(rootProject.file("src/$it/java")) }
+    }
+    def selected = [:]
+    roots.each { dir ->
+        fileTree(dir).matching { include '**/*.java' }.files.each { selected[it.name] = it }
+    }
     sourceSets.main.java {
-        module.javaRoots.each { srcDir repoRoot.dir(it) }
+        srcDirs roots
+        exclude { !it.directory && selected[it.name] != it.file }
         module.javaIncludes.each { include it }
         module.javaExcludes.each { exclude it }
     }
@@ -155,8 +195,9 @@ subprojects {
         module.resourceIncludes.each { include it }
     }
 
-    minecraft {
-        mappings channel: 'official', version: minecraftVersion
+    if (!installed) minecraft {
+        if (profile.java < 25) mappings channel: 'official', version: minecraftVersion
+        mavenizerArguments.addAll('--decompile-memory', '3G')
 
         runs {
             configureEach {
@@ -170,7 +211,7 @@ subprojects {
                     systemProperty 'inventorysort.smokeMinecraftProfile', minecraftVersion
                     systemProperty 'inventorysort.smokeLoader', 'forge'
                     systemProperty 'inventorysort.smokeReleaseProfile',
-                            providers.gradleProperty('inventorysort_smoke_release_profile').orElse('1.21.11').get()
+                            providers.gradleProperty('inventorysort_smoke_release_profile').orElse(label).get()
                     systemProperty 'inventorysort.smokeInstallSet',
                             providers.gradleProperty('inventorysort_smoke_install_set').orElse(project.name).get()
                     args '--width', '854', '--height', '480'
@@ -184,15 +225,22 @@ subprojects {
     }
 
     repositories {
-        minecraft.mavenizer(it)
-        maven fg.forgeMaven
-        maven fg.minecraftLibsMaven
+        if (installed) {
+            maven { url = 'https://maven.minecraftforge.net/' }
+        } else {
+            minecraft.mavenizer(it)
+            maven fg.forgeMaven
+            maven fg.minecraftLibsMaven
+        }
         mavenCentral()
     }
 
     dependencies {
-        implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
-        annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+        if (installed) compileOnly files(compilePaths)
+        else implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
+        if (loaderFloor.toInteger() >= 56) {
+            annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+        }
         if (['inventorysort', 'inventorysearch', 'inventorycatalogue'].contains(project.name)) {
             implementation project(':core')
         }
@@ -209,18 +257,85 @@ subprojects {
         }
     }
 
+    def mixinFile = module.resourceIncludes.find { it.endsWith('.mixins.json') }
+    def refmap = mixinFile?.replace('.mixins.json', '.refmap.json')
+    if (srg && project.name != 'smokelaunch') {
+        apply plugin: 'net.minecraftforge.renamer'
+        if (mixinFile) dependencies.add('annotationProcessor', 'org.spongepowered:mixin:0.8.5:processor')
+        renamer.mappings.from minecraft.dependency.toSrgFile
+        if (mixinFile) {
+            renamer.enableMixinRefmaps {
+                config(mixinFile)
+                refMap = refmap
+            }
+        }
+        if (project.name == 'core') {
+            // Mixin 0.8.5 can't erase the three bounds of the generic Screen invoker.
+            // Fill that single missing entry using the actual anchor's TSRG map.
+            tasks.named('compileJava') {
+                def mappings = tasks.named('formatMixinMappings')
+                doLast {
+                    def file = new File(temporaryDir, 'compileJava-refmap.json')
+                    def data = new JsonSlurper().parse(file)
+                    def owner = 'tempeststudios/inventorysort/core/mixin/ScreenAccessor'
+                    def arg = 'Lnet/minecraft/client/gui/components/events/GuiEventListener;'
+                    def descriptor = "($arg)$arg"
+                    def names = mappings.get().outputs.files.singleFile.readLines()
+                            .collect { it.trim() }.findAll { it.startsWith("addRenderableWidget $descriptor ") }
+                            .collect { it.tokenize().last() }.unique()
+                    if (names.size() != 1) throw new GradleException("Ambiguous widget invoker mapping $names")
+                    [data.mappings, data.data.searge].each {
+                        it[owner] = [addRenderableWidget: names.first() + descriptor]
+                    }
+                    file.text = JsonOutput.toJson(data)
+                }
+            }
+        }
+        renamer.classes(tasks.named('jar', Jar)) {
+            archiveClassifier = 'srg'
+            if (mixinFile) mappings renamer.mixin.generatedMappings
+        }
+    }
     def resourceProperties = [
             version                  : suiteVersion,
             minecraft_version        : minecraftVersion,
             loader_version           : forgeVersion,
-            mixin_compatibility_level: 'JAVA_21'
+            mixin_compatibility_level: "JAVA_${bytecode}"
     ]
 
+    def packFile = layout.buildDirectory.file("generated/pack.mcmeta")
+    def writePack = tasks.register('writePack') {
+        inputs.file(rootProject.buildFile)
+        inputs.property('formats', profile.pack)
+        outputs.file(packFile)
+        doLast {
+            def (low, high) = profile.pack
+            def format = low instanceof List ? [min_format: low, max_format: high] :
+                [pack_format: low, supported_formats: [low, high]]
+            packFile.get().asFile.text = JsonOutput.toJson([pack: format + [description: 'InvSuite']])
+        }
+    }
     processResources {
-        from(rootProject.file("pack.mcmeta"))
+        from(writePack)
         inputs.properties(resourceProperties)
-        filesMatching('META-INF/mods.toml') { expand(resourceProperties) }
-        filesMatching('*.mixins.json') { expand(resourceProperties) }
+        inputs.property('forgeGroup', profile)
+        inputs.file(rootProject.buildFile)
+        filesMatching('META-INF/mods.toml') {
+            filter { line ->
+                if (line.startsWith('loaderVersion=')) return 'loaderVersion="[' + loaderFloor + ',)"'
+                if (line.contains('loader_version')) return 'versionRange="' + loaders + '"'
+                if (line.contains('minecraft_version')) return 'versionRange="' + games + '"'
+                return line
+            }
+            expand(resourceProperties)
+        }
+        filesMatching('*.mixins.json') {
+            if ('guiMixin' in profile.sources && mixinFile == 'inventorysort-core.mixins.json') {
+                filter { line -> line.contains('"client": [') ? line + '\n    "ForgeHudMixin",' : line }
+            }
+            if (srg) filter { line -> line.contains('"required"') ? '  "refmap": "' + refmap + '",\n' + line : line }
+            expand(resourceProperties)
+        }
         if (module.assetInclude != null) {
             from(repoRoot.dir('src/main/resources/assets')) {
                 into 'assets'
@@ -232,14 +347,37 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
+        options.release = bytecode
+        options.incremental = false
+        inputs.property('forgeSources', profile.sources)
     }
 
     jar {
+        if (mixinFile) manifest.attributes('MixinConfigs': mixinFile)
         from(repoRoot.file('LICENSE')) {
             rename { "LICENSE_${module.archive}" }
         }
         from(repoRoot.file('LICENSE-GPL-3.0')) {
             rename { "LICENSE-GPL-3.0_${module.archive}" }
+        }
+    }
+}
+
+// Test mod is never part of a feature source set or release directory.
+if (profile.runtimes.containsKey('1.21.1')) {
+    project(':core') {
+        sourceSets {
+            gameplay {
+                java.srcDirs rootProject.file('src/gameplay/java'), repoRoot.dir('tests/gameplay/shared')
+                resources.srcDir rootProject.file('src/gameplay/resources')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                publicFeatureNames.each { compileClasspath += project(":$it").sourceSets.main.output }
+            }
+        }
+        tasks.register('gameplayJar', Jar) {
+            from sourceSets.gameplay.output
+            archiveFileName = 'invsuite-test.jar'
+            destinationDirectory = rootProject.layout.buildDirectory.dir("$label/probes")
         }
     }
 }
@@ -289,11 +427,32 @@ project(':smokelaunch') {
     }
 }
 
+// Old installations need SRG on both the feature and its embedded Core.
+if (srg) {
+    publicFeatureNames.each { feature ->
+        project(":" + feature) {
+            def mapped = tasks.named('renameJar')
+            def mappedCore = project(':core').tasks.named('renameJar')
+            tasks.register('srgBundle', Jar) {
+                dependsOn mapped, mappedCore
+                archiveClassifier = 'all'
+                destinationDirectory = layout.buildDirectory.dir('srg')
+                from({ zipTree(mapped.get().output.get().asFile) }) { exclude 'META-INF/MANIFEST.MF' }
+                from(mappedCore.flatMap { it.output }) {
+                    into 'META-INF/jarjar'
+                    rename { "inventory-sort-core-${suiteVersion}.jar" }
+                }
+                def mixin = modules[feature].resourceIncludes.find { it.endsWith('.mixins.json') }
+                if (mixin) manifest.attributes('MixinConfigs': mixin)
+            }
+        }
+    }
+}
+
 tasks.register('collectReleaseJars', Copy) {
     group = 'build'
-    description = 'Collects publish-ready Forge feature jars into the shared loader-qualified release tree.'
-    dependsOn publicFeatureNames.collect { project(":${it}").tasks.named('jarJar') }
-    from(publicFeatureNames.collect { project(":${it}").tasks.named('jarJar').flatMap { it.archiveFile } })
+    description = 'Collects exactly one set of verified Forge jars for the selected group.'
+    from(publicFeatureNames.collect { project(":$it").tasks.named(srg ? 'srgBundle' : 'jarJar').flatMap { it.archiveFile } })
     into releaseDirectory
     rename { it.replace('-all.jar', '.jar') }
     doFirst {
@@ -338,8 +497,8 @@ tasks.register('verifyReleaseJars') {
                 }
                 def metadata = zip.getInputStream(zip.getEntry('META-INF/mods.toml')).getText('UTF-8')
                 if (!metadata.contains("version=\"${suiteVersion}\"") ||
-                        !metadata.contains("versionRange=\"[${forgeVersion},)\"") ||
-                        !metadata.contains("versionRange=\"[${minecraftVersion}]\"")) {
+                        !metadata.contains("versionRange=\"${loaders}\"") ||
+                        !metadata.contains("versionRange=\"${games}\"")) {
                     throw new GradleException("${releaseJar.name} has incorrect Forge version metadata")
                 }
                 def jarJarMetadata = zip.getInputStream(zip.getEntry('META-INF/jarjar/metadata.json')).getText('UTF-8')
