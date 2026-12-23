@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Candidate validation workflow (2026-12-22)
+
+- All ten NeoForge groups rebuilt after final staging and metadata changes.
+  Local paired client and server probes also passed on 1.20.4, 1.20.5 and
+  1.20.6 after the initialization fixes. The manual compatibility workflow
+  can now validate all installed candidates in parallel with isolated logs.
+- Next dispatch installedNeoForgeMatrix on the branch, monitor its ten
+  groups, and verify the Fabric patch extension while it runs.
+
 ## Installed NeoForge candidates (2026-12-22)
 
 - Expanded the 1.21.1 prototype to 10 candidate groups across 24 exact stable

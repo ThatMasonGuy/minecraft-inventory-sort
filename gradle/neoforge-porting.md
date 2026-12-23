@@ -77,3 +77,17 @@ loader libraries for the oldest group which lacks Gradle module metadata.
 Game dependency ranges enumerate exact versions. Loader ranges admit
 updates on each tested line starting at its pin. Smoke servers use Java
 network transport to avoid native kqueue initialization on Windows.
+
+## Hosted candidate checks
+
+Dispatch the manual compatibility workflow on the branch under test.
+
+~~~powershell
+gh workflow run compatibility-validation.yml --ref <branch> -f minecraft_loader=neoforge -f validation_task=installedNeoForgeMatrix -f minecraft_version_profile=all
+~~~
+
+A comma-separated list of group IDs also works. Each worker prepares its
+pinned runtimes and builds once, then runs the five installs on every game.
+The group containing 1.21.1 also exercises the stock server. Inspect the
+report and console logs in Candidate artifacts before recording results.
+No store tokens are supplied to this workflow.

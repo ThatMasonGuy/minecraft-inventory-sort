@@ -23,6 +23,7 @@ on:
         type: choice
         default: buildAllMods
         options:
+          - installedNeoForgeMatrix
           - printVersionProfile
           - buildAllMods
           - smokeTestSelectedClients
@@ -52,8 +53,72 @@ on:
           - '21'
           - '17'
 
+permissions:
+  contents: read
+
 jobs:
+  candidates:
+    if: inputs.validation_task == 'installedNeoForgeMatrix'
+    runs-on: ubuntu-24.04
+    outputs:
+      ranges: ${{ steps.plan.outputs.ranges }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          SELECTED: ${{ inputs.minecraft_version_profile }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          with open("modules/neoforge/profiles.json") as source:
+              profiles = json.load(source)
+          selection = os.environ["SELECTED"]
+          ranges = list(profiles) if selection == "all" else selection.split(",")
+          if set(ranges) - profiles.keys() or len(set(ranges)) != len(ranges):
+              raise ValueError("Choose all or distinct NeoForge ranges")
+          print("ranges=" + json.dumps(ranges))
+          PY
+
+  installed:
+    needs: candidates
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(needs.candidates.outputs.ranges) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/installed-runtime
+      - name: Prepare installed clients and servers
+        run: python3 -B modules/neoforge/prepare.py --profile "$PROFILE" --jobs 2
+      - name: Build three candidate jars once
+        run: ./gradlew -p modules/neoforge build "-Pneo_profile=$PROFILE" --no-daemon --console=plain
+      - name: Run every install set on every declared game
+        run: xvfb-run -a -s '-screen 0 1280x720x24' python3 -B modules/neoforge/smoke.py "$PROFILE" --jobs 2 --eula "$RUNNER_TEMP/eula.txt"
+      - name: Check inventory actions and reconnect against vanilla
+        if: matrix.profile == '1.21-1.21.5'
+        run: |
+          ./gradlew -p modules/neoforge gameplayJar "-Pneo_profile=$PROFILE" --no-daemon --console=plain
+          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py --neo-profile "$PROFILE" --eula "$RUNNER_TEMP/eula.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Candidate-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            build/neo-matrix/installed/*/*.log
+            build/neo-matrix/smoke-*/**/console.log
+            build/neo-matrix/smoke-*/report.json
+            build/gameplay-*/*.log
+
   compatibility:
+    if: inputs.validation_task != 'installedNeoForgeMatrix'
     runs-on: ubuntu-24.04
     # SDL3 can use EGL instead of GLX on a virtual X server.
     env:

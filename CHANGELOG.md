@@ -1,5 +1,11 @@
 # Changelog
 
+## Candidate validation workflow (2026-12-22)
+
+- Routed push CI to the native builds for 1.21.11. Added a standalone
+  manual installed NeoForge candidate matrix with a vanilla gameplay gate
+  and a common Java and virtual display setup for hosted tests.
+
 ## Installed NeoForge candidates (2026-12-22)
 
 - Expanded NeoForge adapters for legacy channels, optional typed Search
