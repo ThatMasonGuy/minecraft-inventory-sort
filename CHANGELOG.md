@@ -1,5 +1,11 @@
 # Changelog
 
+## Forge 1.21.11 fresh installation (2026-12-23)
+
+- Added pack metadata to all Forge modules after reproducing a startup
+  warning on the fresh smoke client. Require it in archive verification.
+  Reuse isolated Forge assets after interrupted public downloads.
+
 ## Ten installed NeoForge groups promoted (2026-12-23)
 
 - Promoted 24 NeoForge game versions across ten independently validated

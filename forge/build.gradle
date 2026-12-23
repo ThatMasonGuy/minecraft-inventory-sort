@@ -217,6 +217,7 @@ subprojects {
     ]
 
     processResources {
+        from(rootProject.file("pack.mcmeta"))
         inputs.properties(resourceProperties)
         filesMatching('META-INF/mods.toml') { expand(resourceProperties) }
         filesMatching('*.mixins.json') { expand(resourceProperties) }

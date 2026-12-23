@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## Forge 1.21.11 fresh installation (2026-12-23)
+
+- Forge's first client reached a load warning screen on a clean launch.
+  All three loaded packs (feature, Core and disposable launcher) lacked
+  pack.mcmeta. Used the game's resource and data format bounds and added
+  the file to every Forge module. Sort alone now reaches its pass marker
+  with warnings enabled. Rechecked recursive release metadata and the
+  offline tests. Finish the other installations in build/forgepack.log.
+- Kept a separate disposable Forge asset cache across retries. The
+  publisher changes being prepared remain separate from this fix.
+
 ## Ten installed NeoForge groups promoted (2026-12-23)
 
 - Validated all 120 exact installed NeoForge launches from candidate runs

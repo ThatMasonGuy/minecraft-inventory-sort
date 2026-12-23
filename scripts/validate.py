@@ -87,7 +87,10 @@ def launch(group, hashes, env):
 
 def validate(group, args):
     BUILD.mkdir(exist_ok=True)
-    env = isolated_env(Path(tempfile.mkdtemp(dir=BUILD, prefix="validate-")))
+    # Slime Launcher installs the sound and language files in APPDATA on Windows.
+    # Keep the disposable Forge cache outside the user launcher across retries.
+    sandbox = BUILD / "forge-validation" if group.loader == "forge" else Path(tempfile.mkdtemp(dir=BUILD, prefix="validate-"))
+    env = isolated_env(sandbox)
     if group.loader == "forge":
         env["JAVA_HOME"] = env["JAVA_HOME_21_X64"]
     hashes = build(group, env, not args.build_only)

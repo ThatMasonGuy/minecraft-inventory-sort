@@ -66,7 +66,7 @@ def check_descriptor(group, name, jar, release, nested):
                 raise ValueError(f"Wrong JarJar reference for {mod}")
         deps = data["dependencies"][mod]
         if (info["modId"] != mod or info["version"] != release or data["modLoader"] != "javafml"
-                or info.get("logoFile", icon) != icon or (legacy and "pack.mcmeta" not in files)
+                or info.get("logoFile", icon) != icon or ((legacy or loader == "forge") and "pack.mcmeta" not in files)
                 or [m["config"] for m in data.get("mixins", [])] != mixins
                 or {d["modId"]: d["versionRange"] for d in deps} != expected
                 or any(d["side"] != ("BOTH" if name == "search" else "CLIENT") or
