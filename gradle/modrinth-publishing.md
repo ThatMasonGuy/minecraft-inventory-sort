@@ -48,6 +48,8 @@ and confirm the live step was skipped during a rehearsal.
 
 See the [3.5.0 rehearsal](verification/3.5.0-rehearsal.md) for an
 example with all three loaders, both store plans and the audit output.
+For published files use the [release record](verification/3.5.0-release.md)
+and compare against the actual upload receipts.
 
 From a checkout of the rehearsed source, use Python 3.11+ and a GitHub
 CLI login with read access. Supply the run ID from the URL and use the

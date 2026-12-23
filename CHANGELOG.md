@@ -1,5 +1,12 @@
 # Changelog
 
+## InvSuite 3.5.0 published on both stores (2026-12-23)
+
+- Released 3.5.0 from 12c0cb9. All 255 launches, both stock server
+  gameplay tests and 120 store downloads verified. Recorded release
+  metadata, hashes, the [GitHub release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
+  and the annotated v3.5.0 tag. No GitHub jar assets.
+
 ## Release dependency reads after a throttled build (2026-12-23)
 
 - Prefer the existing NeoForge repository for the plugin dependencies

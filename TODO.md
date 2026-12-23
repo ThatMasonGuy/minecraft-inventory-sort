@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## InvSuite 3.5.0 published on both stores (2026-12-23)
+
+- [GitHub release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
+  and annotated tag v3.5.0 point to 12c0cb9. The
+  [successful workflow](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51241180296)
+  passed all 20 groups and delivered 60 files per store. Verified 120
+  receipts and all 120 downloads against the tested jars. See the
+  [release record](gradle/verification/3.5.0-release.md) and file index.
+- All three live descriptions on each store show the new loader
+  guidance. Await the CFWidget cache refresh for automated description
+  and file label checks. Do not repeat writes or uploads. Record the
+  read-only results after the public feed catches up.
+
 ## Release dependency reads after a throttled build (2026-12-23)
 
 - Store updates on 7f4b4fd are recorded under Live Update Record.

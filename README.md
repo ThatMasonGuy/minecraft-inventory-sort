@@ -15,7 +15,8 @@ Each file includes Core. All three work on vanilla servers. A matching
 InvSearch server install can supply the optional world profile hint.
 Use Java 17 through 1.20.4, Java 21 for 1.20.5 through 1.21.11 and
 Java 25 for 26.x. See [compatibility](COMPATIBILITY.md) for exact groups.
-The table describes this branch. Published files are listed below.
+The [3.5.0 release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
+links each tested file on both stores.
 
 - **License:** LGPL-3.0-only
 

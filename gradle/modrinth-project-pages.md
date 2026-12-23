@@ -409,3 +409,13 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   the immediate public readback. All three Modrinth bodies match.
   Recheck CFWidget for all three projects before considering any new
   author operation. Do not repeat these submissions on a stale read.
+
+- 2026-12-23. Verified the new loader ranges and installation
+  guidance on the public CurseForge pages for
+  [InvSort](https://www.curseforge.com/minecraft/mc-mods/invsort),
+  [InvSearch](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios)
+  and [InvCatalogue](https://www.curseforge.com/minecraft/mc-mods/invcatalogue).
+  All three public Modrinth bodies matched the shared source exactly.
+  Kept the three short summaries and all gallery assets unchanged.
+  The InvSort summary still mentions Fabric. The long descriptions
+  cover Fabric, NeoForge and Forge. CFWidget verification pending.
