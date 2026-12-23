@@ -101,7 +101,7 @@ gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f pro
 - Icon: `src/main/resources/assets/inventory-sort/invsort.jpg`
 - Summary:
 
-One-click inventory sorting for Fabric. Sort chests, merge stacks, and set custom slot rules.
+One-click inventory sorting for Fabric, NeoForge, and Forge. Sort chests, merge stacks, and set custom slot rules.
 
 ### Description Markdown
 

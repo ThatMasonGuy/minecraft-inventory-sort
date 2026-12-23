@@ -1,5 +1,13 @@
 # Inventory Mods TODO
 
+## InvSort short summary for all supported loaders (2026-12-23)
+
+- Updated the shared InvSort summary to name Fabric, NeoForge and
+  Forge. The two other projects and all three descriptions are unchanged.
+- Apply only the InvSort summary on Modrinth and use General in the
+  CurseForge author dashboard for project 1866991. Verify each readback
+  and record it in the listing log. No new jars or release are needed.
+
 ## 3.5.0 release verification complete (2026-12-23)
 
 - [v3.5.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)

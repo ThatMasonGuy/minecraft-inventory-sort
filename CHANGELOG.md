@@ -1,5 +1,10 @@
 # Changelog
 
+## InvSort short summary for all supported loaders (2026-12-23)
+
+- Added NeoForge and Forge alongside Fabric in the InvSort store
+  summary. Preserved the feature text and long descriptions.
+
 ## 3.5.0 release verification complete (2026-12-23)
 
 - Confirmed the last eight InvSort entries after the public feed
