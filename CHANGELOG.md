@@ -1,5 +1,9 @@
 # Changelog
 
+## Snapshot server identity (2026-12-23)
+
+- Check Minecraft's exact server display name independently from Fabric's runtime ID for 26.3 Snapshot 1. Prevent partial version matches on every server.
+
 ## Forge dedicated pack handling (2026-12-23)
 
 - Aligned the Forge marker with 1.21.11's native pack metadata and

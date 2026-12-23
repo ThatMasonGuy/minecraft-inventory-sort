@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Snapshot server identity (2026-12-23)
+
+- Forge now passed all five fresh local launches in build/forgepack2.log.
+- Hosted dry run 51209069584 reached the snapshot server and failed the
+  final identity check despite a clean stop. Its archived Fabric loader
+  line says 26.3-snapshot-1 while Mojang logs 26.3 Snapshot 1. Verify
+  those exact values separately. Regression tests reject longer patch
+  numbers and a snapshot standing in for a stable server. Rehearse again.
+
 ## Forge dedicated pack handling (2026-12-23)
 
 - Forge's four clients passed with pack metadata but the dedicated server

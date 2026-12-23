@@ -140,6 +140,13 @@ def report_row(game, pin, case, hashes):
             "log": f"{game}-{case}.log"}
 
 
+def matches_server(text, game):
+    # Mojang logs the display name here. The Fabric loader line still uses the exact version ID.
+    display = {"26.3-snapshot-1": "26.3 Snapshot 1"}.get(game, game)
+    return any(line.rstrip().endswith("Starting minecraft server version " + display)
+               for line in text.splitlines()) and "Stopping server" in text
+
+
 def verified(group, root, release):
     blobs = suite(group, root, release)
     hashes = sha256(blobs)
@@ -154,7 +161,7 @@ def verified(group, root, release):
                 or (group.loader == "fabric" and f"Loading Minecraft {game} with Fabric Loader {pin}" not in text)
                 or (group.loader != "fabric" and pin not in text)
                 or (case != "server" and f"minecraftProfile={game} releaseProfile={group.label} installSet={case}" not in text)
-                or (case == "server" and (f"Starting minecraft server version {game}" not in text or "Stopping server" not in text))):
+                or (case == "server" and not matches_server(text, game))):
             raise ValueError(f"Missing exact launch markers for {group.key} {game} {case}")
     return blobs
 

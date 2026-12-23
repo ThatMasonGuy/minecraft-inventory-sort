@@ -4,11 +4,19 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from artifacts import FEATURES, SETS, neo_range, report_row, sha256, verified
+from artifacts import FEATURES, SETS, matches_server, neo_range, report_row, sha256, verified
 from profiles import supported_groups
 
 
 class ArtifactsTest(unittest.TestCase):
+    def test_exact_server_display_name(self):
+        def log(display):
+            return f"[main/INFO] Starting minecraft server version {display}\nStopping server"
+        self.assertTrue(matches_server(log("26.3 Snapshot 1"), "26.3-snapshot-1"))
+        self.assertFalse(matches_server(log("26.3 Snapshot 10"), "26.3-snapshot-1"))
+        self.assertFalse(matches_server(log("26.4.1"), "26.4"))
+        self.assertFalse(matches_server(log("26.3 Snapshot 1"), "26.3"))
+
     def test_adjacent_beta_pins(self):
         self.assertEqual(neo_range(["26.4.0.34-beta", "26.4.1.0-beta"]),
                          "[26.4.0.34-beta,26.4.1.0-beta),[26.4.1.0-beta,26.4.2)")
