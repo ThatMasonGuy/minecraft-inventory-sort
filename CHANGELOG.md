@@ -1,5 +1,11 @@
 # Changelog
 
+## Live 3.6.0 download guidance verified (2026-12-24)
+
+- Published and verified the new download guidance on all six listings.
+  Documented the stale immediate CFWidget results and the direct
+  public readback. The three submissions were accepted once each.
+
 ## 3.6.0 compatibility text for all three projects (2026-12-24)
 
 - Updated the source for InvSort, InvSearch and InvCatalogue to show

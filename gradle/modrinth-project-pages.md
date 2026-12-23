@@ -485,3 +485,21 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   Both ran on that main commit with `apply=false`, passed 24 offline
   tests and skipped the write guard. CurseForge used public CFWidget
   data. The descriptions still reflected Forge 1.21.11 for 3.5.0.
+
+- 2026-12-24 (local). [9e2611e](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/9e2611e7785ec54bc4826cb9e8148f61a4250887)
+  updated the 3.6.0 download instructions and Forge range. The gallery
+  dry run found 21 entries. No summaries or gallery items changed.
+  Separate runs for [InvSort](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51465884656),
+  [InvSearch](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51465941333)
+  and [InvCatalogue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51465993713)
+  each passed 24 offline tests and the current-main guard, updated and
+  verified the Modrinth body, and received a successful response to a
+  single CurseForge description submission. The immediate CFWidget
+  comparisons failed with old text. No submissions were repeated.
+- At 23:43 UTC on 23 December the public pages for
+  [InvSort](https://www.curseforge.com/minecraft/mc-mods/invsort),
+  [InvSearch](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios)
+  and [InvCatalogue](https://www.curseforge.com/minecraft/mc-mods/invcatalogue)
+  all showed 3.6.0 and Forge 1.20 through 26.4.1 except 1.20.5 and
+  1.21.2. The local Modrinth command verified all summaries and
+  Markdown bodies again. Wait for CFWidget before the last checks.

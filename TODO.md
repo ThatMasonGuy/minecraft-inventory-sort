@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Live 3.6.0 download guidance verified (2026-12-24)
+
+- All three public CurseForge pages and all three Modrinth projects
+  show the approved version and loader coverage. See [the listing log](gradle/modrinth-project-pages.md#live-update-record).
+  Never repeat the writes based on the immediate cache failures.
+- Await the CFWidget refresh. Recheck the public file IDs and labels
+  against [the index](gradle/verification/3.6.0-release.json), verify
+  both command-line comparisons, then record both read-only workflows.
+
 ## 3.6.0 compatibility text for all three projects (2026-12-24)
 
 - Updated the three download sections to name 3.6.0 and show the
