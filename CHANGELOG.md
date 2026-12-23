@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.6.0 Forge expansion verified for review (2026-12-24)
+
+- Recorded the [two-store rehearsal](gradle/verification/3.6.0-rehearsal.md)
+  and machine-readable hashes. All 28 groups passed, including the
+  Forge 1.21.1 vanilla-server gameplay checks and the seven 26.x input
+  checks. Audited all 168 plans against 84 downloaded files and their
+  370 launch logs. Publishing was disabled.
+- Verified the local three-loader builds, all 57 offline tests, workflow
+  lint, 21 gallery entries and six matching live listings. Documented
+  post-merge checks and how to update the published Forge range.
+
 ## Forge promotion for the proposed 3.6.0 release (2026-12-23)
 
 - Enabled 24 stable Forge runtimes in nine groups per mod. Recorded the

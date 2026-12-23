@@ -54,8 +54,9 @@ and confirm the live step was skipped during a rehearsal.
 
 ## Audit a complete rehearsal
 
-See the [3.5.0 rehearsal](verification/3.5.0-rehearsal.md) for an
-example with all three loaders, both store plans and the audit output.
+See the [3.6.0 rehearsal](verification/3.6.0-rehearsal.md) for the
+28-group run and [3.5.0](verification/3.5.0-rehearsal.md) for the
+previous matrix. Both describe the store plans and link to audit results.
 For published files use the [release record](verification/3.5.0-release.md)
 and compare against the actual upload receipts.
 

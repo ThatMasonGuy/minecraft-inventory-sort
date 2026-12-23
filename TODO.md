@@ -1,5 +1,32 @@
 # Inventory Mods TODO
 
+## 3.6.0 Forge expansion verified for review (2026-12-24)
+
+- [3.6.0 rehearsal](gradle/verification/3.6.0-rehearsal.md) on
+  [7a80fb0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/7a80fb003309fb28f1c476a6d8e30e224f5da6ed)
+  passed all 28 groups. Audited 84 jars, 370 launches, three vanilla
+  join and reconnect pairs and 168 store plans. The release job skipped
+  publication. The new Forge range remains on the draft branch.
+- Review `codex/forge-stable-coverage` against `main`. 3.6.0 is a
+  proposal. Keep v3.5.0 and the six live listings intact until approval.
+  Follow [the Forge guide](gradle/forge-porting.md) for new games.
+- After an approved merge, verify the three-loader build on the merged
+  SHA and run both read-only checks below. Confirm the exact SHA, step
+  results and logs. The second run must skip the live Modrinth step.
+  Record the URLs and outcomes in the [Live Update Record](gradle/modrinth-project-pages.md#live-update-record).
+
+~~~powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
+~~~
+
+- With separate release approval, run a fresh validated release from
+  main per [publishing](gradle/modrinth-publishing.md). Verify downloads,
+  tag the released source and create the GitHub release. Once files are
+  live, update the three Forge compatibility lines in the [page source](gradle/modrinth-project-pages.md)
+  and sync and verify both stores with approval. The short summaries
+  already include all three loaders.
+
 ## Forge promotion for the proposed 3.6.0 release (2026-12-23)
 
 - All nine Forge groups passed on 24 stable games. The evidence is in
