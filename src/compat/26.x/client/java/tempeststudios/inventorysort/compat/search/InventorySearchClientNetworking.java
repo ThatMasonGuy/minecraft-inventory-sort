@@ -2,7 +2,7 @@ package tempeststudios.inventorysort.compat.search;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import tempeststudios.inventorysort.ServerWorldProfileManager;
+import tempeststudios.inventorysort.core.client.ServerWorldProfileManager;
 import tempeststudios.inventorysort.compat.search.InventorySearchServerNetworking.AutoWorldPayload;
 
 public final class InventorySearchClientNetworking {

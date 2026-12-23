@@ -1,4 +1,17 @@
 pluginManagement {
+	def loaderName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+	if (loaderName == 'neoforge') return
+	def loaderProfileFile = file("gradle/loader-profiles/${loaderName}.properties")
+	if (!loaderProfileFile.isFile()) {
+		throw new RuntimeException("Unknown Minecraft loader '${loaderName}'. Add ${loaderProfileFile}.")
+	}
+	def loaderProfile = new Properties()
+	loaderProfileFile.withInputStream { loaderProfile.load(it) }
+	def buildPluginFamily = loaderProfile.getProperty('build_plugin_family')
+	if (!['fabric-loom', 'architectury-loom'].contains(buildPluginFamily)) {
+		throw new RuntimeException("Minecraft loader '${loaderName}' is a ${loaderProfile.getProperty('status') ?: 'candidate'} loader and has no production build configured yet (build_plugin_family=${buildPluginFamily ?: 'unset'}).")
+	}
+
 	def profileName = providers.gradleProperty('minecraft_version_profile')
 			.orElse(providers.gradleProperty('target_minecraft_version'))
 			.orElse('1.21.11')
@@ -16,6 +29,18 @@ pluginManagement {
 
 	repositories {
 		maven {
+			name = 'Architectury'
+			url = 'https://maven.architectury.dev/'
+		}
+		maven {
+			name = 'Forge'
+			url = 'https://maven.minecraftforge.net/'
+		}
+		maven {
+			name = 'NeoForge'
+			url = 'https://maven.neoforged.net/releases/'
+		}
+		maven {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
@@ -25,10 +50,16 @@ pluginManagement {
 	plugins {
 		id 'net.fabricmc.fabric-loom-remap' version selectedLoomVersion
 		id 'net.fabricmc.fabric-loom' version selectedLoomVersion
+		id 'dev.architectury.loom' version (loaderProfile.getProperty('architectury_loom_version') ?: '1.17-SNAPSHOT')
 	}
 }
 
 rootProject.name = 'inventory-sort'
+
+if (providers.gradleProperty('minecraft_loader').orNull == 'neoforge') {
+    rootProject.buildFileName = 'gradle/neoforge.gradle'
+    return
+}
 
 include 'inventorysort-core'
 include 'inventorysort'

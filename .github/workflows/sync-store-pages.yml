@@ -1,0 +1,59 @@
+name: Sync store descriptions
+
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: Listings to check
+        required: true
+        type: choice
+        default: both
+        options: [both, modrinth, curseforge]
+      apply:
+        description: Apply requested description changes from main (CurseForge summary is check-only)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: invsuite-store-pages
+  cancel-in-progress: false
+
+jobs:
+  listings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test listing commands offline
+        id: tests
+        run: python3 -B -m unittest discover -s scripts -p 'test_sync_*_page.py'
+      - name: Require a fresh manual dispatch from the current main commit for writes
+        if: inputs.apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+      - name: Modrinth summary and description
+        if: inputs.destination == 'both' || inputs.destination == 'modrinth'
+        env:
+          MODRINTH_TOKEN: ${{ inputs.apply && secrets.MODRINTH_TOKEN || '' }}
+        run: python3 -B scripts/sync_modrinth_page.py ${{ inputs.apply && '--apply' || '' }}
+      # During a check, report differences on both sites even if Modrinth differs.
+      - name: CurseForge summary check and description
+        if: >-
+          !cancelled() && steps.tests.outcome == 'success' &&
+          (!inputs.apply || success()) &&
+          (inputs.destination == 'both' || inputs.destination == 'curseforge')
+        env:
+          CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
+          CURSEFORGE_TOKEN: ${{ inputs.apply && secrets.CURSEFORGE_TOKEN || '' }}
+        run: python3 -B scripts/sync_curseforge_page.py ${{ inputs.apply && '--apply' || '' }}

@@ -1,0 +1,295 @@
+{
+  "run": "https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51217139146",
+  "source": "62314cdf0b7456f8140af2bd9fd5ee1dae911b02",
+  "attempt": 2,
+  "dry_run": true,
+  "destination": "both",
+  "curseforge_ids": {
+    "Forge": 7498,
+    "Fabric": 7499,
+    "Client": 9638,
+    "Server": 9639,
+    "1.20": 9971,
+    "1.20.1": 9990,
+    "NeoForge": 10150,
+    "1.20.2": 10236,
+    "1.20.3": 10395,
+    "1.20.4": 10407,
+    "1.20.5": 11163,
+    "1.20.6": 11198,
+    "1.21": 11457,
+    "1.21.1": 11779,
+    "1.21.2": 12079,
+    "1.21.3": 12084,
+    "1.21.4": 12281,
+    "1.21.5": 12934,
+    "1.21.6": 13422,
+    "1.21.7": 13506,
+    "1.21.8": 13620,
+    "1.21.9": 13927,
+    "1.21.10": 13964,
+    "1.21.11": 14406,
+    "26.1": 15933,
+    "26.1.1": 16021,
+    "26.1.2": 16082,
+    "26.2": 16498,
+    "26.3": 17045,
+    "26.4": 17552,
+    "26.4.1": 17636
+  },
+  "version": "3.5.0",
+  "plans": 120,
+  "groups": {
+    "1.20-1.20.4": {
+      "runtimes": {
+        "1.20": "0.18.4",
+        "1.20.1": "0.18.4",
+        "1.20.2": "0.18.4",
+        "1.20.3": "0.18.4",
+        "1.20.4": "0.18.4"
+      },
+      "launches": 25,
+      "sha256": {
+        "sort": "cff2f1b4028ca470234e64cd61591276330a0bc2fb8a8ebf4904b321019866da",
+        "search": "47ce1b4d04ab94422899dc4ec73d1abe0074a4386a481a21657ea1deb7a285bb",
+        "catalogue": "8c3c072e9c2b3d9d57c9394d5817884ce9d6c1ab7e862a034d660fde9f6a61d8"
+      }
+    },
+    "1.20.5-1.20.6": {
+      "runtimes": {
+        "1.20.5": "0.18.4",
+        "1.20.6": "0.18.4"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "8a1b8a2d052f1609a46e3946b6c6aa496cd0b8ca02779aaa5d975528376c7636",
+        "search": "2daeddd08bcd86077136b75b6c931a601b6665b319e6ae440c2df4a0d390e535",
+        "catalogue": "997fe4bccefbfac704999f3f5829377cef92e246809eb4c21a0593c544e42d3d"
+      }
+    },
+    "1.21-1.21.5": {
+      "runtimes": {
+        "1.21": "0.18.4",
+        "1.21.1": "0.18.4",
+        "1.21.2": "0.18.4",
+        "1.21.3": "0.18.4",
+        "1.21.4": "0.18.4",
+        "1.21.5": "0.18.4"
+      },
+      "launches": 30,
+      "sha256": {
+        "sort": "17a80262e9d472884ae6139b00b92a7d9c8324db84e29fa3caf028051017c8ec",
+        "search": "a57efd01d630d7fdaf456cf4b112ffe8d2c65d88d20d9217323b3044e9fc3017",
+        "catalogue": "c5db0eacb64b97e649d33546ba23866573506ea5f5185ca10930327cbd20a208"
+      }
+    },
+    "1.21.6-1.21.8": {
+      "runtimes": {
+        "1.21.6": "0.18.4",
+        "1.21.7": "0.18.4",
+        "1.21.8": "0.18.4"
+      },
+      "launches": 15,
+      "sha256": {
+        "sort": "0486eec8342e0504fa9e2b4cb7dddf47941a47e9816c84db1e1579206b9f6a45",
+        "search": "450c2785643eb26a3169104f0264f35aa242390c638afa8874714073aedf3079",
+        "catalogue": "4994ef9a1a6a0c58fb7bab1abc040239d05eb26abfe9c27d3ae2331ea172a006"
+      }
+    },
+    "1.21.9-1.21.10": {
+      "runtimes": {
+        "1.21.9": "0.18.4",
+        "1.21.10": "0.18.4"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "ecda3e5026d783108759a6fedcfa094614b3ae6eab7202662a41df68b1ec7fc1",
+        "search": "c404c02d5c11020828e99f3697aad13e314140b2e66c30836898b3a9e3388de8",
+        "catalogue": "a78551cb679857ae4d5d85f6d246da3d36193f6b6c50fd7ea71b25c5586d54f6"
+      }
+    },
+    "1.21.11": {
+      "runtimes": {
+        "1.21.11": "0.18.4"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "351b037f20967ca8ab4c3fe5a1a973dab494866ed06bae0f69e49d3284f986bb",
+        "search": "3d9b8df772cdc686de109d66c1f12a3fb25b8db7376c15ecbebf59aa2585fb50",
+        "catalogue": "a36ea33ea69068fc23a76e3771059939f02cd81a45af4dc7858c2b85f0804efa"
+      }
+    },
+    "26.x": {
+      "runtimes": {
+        "26.1": "0.19.2",
+        "26.1.1": "0.19.2",
+        "26.1.2": "0.19.2",
+        "26.2": "0.19.2"
+      },
+      "launches": 20,
+      "sha256": {
+        "sort": "48f6ad038e6e2a653452295bab0e7dbd23e182f4c0a4ebde68ab631b506441ea",
+        "search": "f4df6db60660226f3352ee24cc7f0fc1e294a3ee0e626d986b4a7ff4b771f061",
+        "catalogue": "83e0ad8559a23e1993277649545351ad30f3ab590975203dc099395566a03db8"
+      }
+    },
+    "26.3": {
+      "runtimes": {
+        "26.3": "0.19.5"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "d5280f606d7d0fbef95f86572adb71a09d008a02d263338e8a14514fac10cea7",
+        "search": "95380f06f2c0bed68ea79bc695ef810f7074b61ec27d3ee45e33ae0080bf957f",
+        "catalogue": "677e53ee4bc6c1636b6c1ab9d270a84d21f301688552bea7b6a9e616a591fc18"
+      }
+    },
+    "26.4-26.4.1": {
+      "runtimes": {
+        "26.4": "0.20.1",
+        "26.4.1": "0.20.1"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "1e6f0b548c4531fb572a2a8a240be5250e7dbf19a8dddf1ebdd69fdcbf5ca3bb",
+        "search": "6cafba6e689316b1586beb5a96742b4902dd92a39086ba47d5949986547c5d87",
+        "catalogue": "19dd4da71a6139ad6fbc3e3c359bc073bf9d6d3a8c17b46f6832ed406a864bdb"
+      }
+    },
+    "forge-1.21.11": {
+      "runtimes": {
+        "1.21.11": "61.1.9"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "5b31df9e35b7f2c10c5fd993710a70ec922b71b688346ad4863ae88c867acdee",
+        "search": "5eb50bc3965de4a696d40f1241739b60df313cc944d111c00f4f2211974671c3",
+        "catalogue": "53710279757a50c335ec288111bc65457634eca4a0e567f3467d761e6387b2ac"
+      }
+    },
+    "neoforge-1.20.2-1.20.3": {
+      "runtimes": {
+        "1.20.2": "20.2.93",
+        "1.20.3": "20.3.8-beta"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "650f041f2b6c45888d27b6447fa649bde783a9e878e377a8309df674100276b2",
+        "search": "6fa715998d0af8bd1989fc54f164927b44bfc08eddae4fecdbb8e8cc6ad3bbec",
+        "catalogue": "04d682e867d76ad9d455df295ca9cc05bea7ef65df53fa63d80225d45672708e"
+      }
+    },
+    "neoforge-1.20.4": {
+      "runtimes": {
+        "1.20.4": "20.4.253"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "fa448fe4ac73c38f28fae40c7727e1e21b36ef66ae6b8fd5b1aa1ca7a1dca7d5",
+        "search": "9afbf1578fc8e7b78074282ec97b89e5c6bb768e154c9300f011e8e312465d8e",
+        "catalogue": "54ed789f61e2936e5cae8f2d8408684f1b84a2bc88cdc455a0c5b13194447fbe"
+      }
+    },
+    "neoforge-1.20.5-1.20.6": {
+      "runtimes": {
+        "1.20.5": "20.5.21-beta",
+        "1.20.6": "20.6.144"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "95a5b7336bf2e428871111bdde042e495bff9f22136a218165cd3097c783df25",
+        "search": "56675058c8411416c6db406b62a53813bc833eefc186d18e85204631767c1e50",
+        "catalogue": "ecf2bc22acc05118709d10bcea4c27084dbed49fefbbca5d7c23a1cb1c33ce9c"
+      }
+    },
+    "neoforge-1.21-1.21.5": {
+      "runtimes": {
+        "1.21": "21.0.167",
+        "1.21.1": "21.1.268",
+        "1.21.2": "21.2.1-beta",
+        "1.21.3": "21.3.100",
+        "1.21.4": "21.4.161",
+        "1.21.5": "21.5.101"
+      },
+      "launches": 30,
+      "sha256": {
+        "sort": "0800984516c34d1a3765de88cf59192264a78dccc45e3f28e493b02c3f5e7cdb",
+        "search": "239e3257a1042c25dc6f0430cf79b0e7630710e598cad0f8ce42854592f7fe13",
+        "catalogue": "826eec739a3cf58be820db40ddfd5b3731e6e81b96920c77299e3b569b34fb55"
+      }
+    },
+    "neoforge-1.21.6-1.21.8": {
+      "runtimes": {
+        "1.21.6": "21.6.20-beta",
+        "1.21.7": "21.7.25-beta",
+        "1.21.8": "21.8.57"
+      },
+      "launches": 15,
+      "sha256": {
+        "sort": "0b566ead53ed204bebae3e179721ef5069ed0544aae7dfa0108edbe72bc2c6be",
+        "search": "bcf436e637f4b451fcb6428ad2b2cd52d0d899bd1fa950ce612a15fa0c202835",
+        "catalogue": "f808bac15d484b0c02327f8ef01ac82447f3c4b7a4f366cbbbe3bd6a991145e5"
+      }
+    },
+    "neoforge-1.21.9-1.21.10": {
+      "runtimes": {
+        "1.21.9": "21.9.16-beta",
+        "1.21.10": "21.10.64"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "c0db31798e48f62517b5a1941d582dc4bf78135005c673b41f2685e36b308f78",
+        "search": "704662fe7a1ca7ff57c31603363c0deb5d823b4bdbdd62cb4f1415469653b96e",
+        "catalogue": "111631ee533dd9c68ebd877605df346a18b52662d1d29152ce3b7f12c0e84461"
+      }
+    },
+    "neoforge-1.21.11": {
+      "runtimes": {
+        "1.21.11": "21.11.48"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "6766e4eec176bd5360facef4ca3a6e0d082269dd1e2050c0779c8391f7507387",
+        "search": "eb80585544994a40265935b9e10d179fc8f885e63a8009f2cfc90fe73f09ffd9",
+        "catalogue": "6452c433a8f8cccc5cdcfab47d6fe47711b2ca4e707338c4dcef2aec5a181781"
+      }
+    },
+    "neoforge-26.1-26.2": {
+      "runtimes": {
+        "26.1": "26.1.0.19-beta",
+        "26.1.1": "26.1.1.15-beta",
+        "26.1.2": "26.1.2.130",
+        "26.2": "26.2.0.95"
+      },
+      "launches": 20,
+      "sha256": {
+        "sort": "b8c749b5f469acff82847b5de6fa8158a4cbdfa59e792083ed4faee52c73856f",
+        "search": "89416f67d193821b99a38e9553da333f1a4e9b9093d8f8dce9437c58233d507c",
+        "catalogue": "152bd4e103ebc4abce4c57485d401af6bf81ca24bfb55305c43147c4c713f578"
+      }
+    },
+    "neoforge-26.3": {
+      "runtimes": {
+        "26.3": "26.3.0.119"
+      },
+      "launches": 5,
+      "sha256": {
+        "sort": "60d177ffe1a94fe73a058cc5ff877c4fec7e768dfe3d62f262e34d1a777b3ca6",
+        "search": "7197f783258bd7e44b47e8f9952c2c09542a124eac2fb60e61d11652dfd896c8",
+        "catalogue": "7ca61374ae24b52872745c7c8dc0b3b0c54b2045e4a585924800fc3cfb774aa9"
+      }
+    },
+    "neoforge-26.4-26.4.1": {
+      "runtimes": {
+        "26.4": "26.4.0.34-beta",
+        "26.4.1": "26.4.1.0-beta"
+      },
+      "launches": 10,
+      "sha256": {
+        "sort": "11c0e700c6f00e1b0c65c05ca64b60cc896d70ef73e9c081c63dde4923c7d907",
+        "search": "558f7ff2d6dcf569917baf37843cd3434e15a42caf6c38f530f41014dd989d53",
+        "catalogue": "970aacd7fc18f7cdc3e81c79f101a832f81c6407d263e1eebba8efd0db5795f6"
+      }
+    }
+  }
+}

@@ -1,7 +1,54 @@
+buildscript {
+	def requestedLoader = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+	def requestedLoaderProfile = new Properties()
+	file("gradle/loader-profiles/${requestedLoader}.properties").withInputStream {
+		requestedLoaderProfile.load(it)
+	}
+	def requestedVersionProfileName = providers.gradleProperty('minecraft_version_profile')
+			.orElse(providers.gradleProperty('target_minecraft_version'))
+			.orElse('1.21.11')
+			.get()
+	def requestedVersionProfile = new Properties()
+	file("gradle/version-profiles/${requestedVersionProfileName}.properties").withInputStream {
+		requestedVersionProfile.load(it)
+	}
+
+	repositories {
+		if (requestedLoader != 'fabric') {
+			maven { url = 'https://maven.architectury.dev/' }
+			maven { url = 'https://maven.minecraftforge.net/' }
+			maven { url = 'https://maven.neoforged.net/releases/' }
+		}
+		maven { url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	dependencies {
+		if (requestedLoaderProfile.getProperty('build_plugin_family') == 'architectury-loom') {
+			classpath "dev.architectury:architectury-loom:${requestedLoaderProfile.getProperty('architectury_loom_version') ?: '1.17-SNAPSHOT'}"
+		} else {
+			classpath "net.fabricmc:fabric-loom:${requestedVersionProfile.getProperty('loom_version')}"
+		}
+	}
+}
+
 plugins {
 	id 'base'
-	id 'net.fabricmc.fabric-loom-remap' apply false
-	id 'net.fabricmc.fabric-loom' apply false
+}
+
+def loaderProfileName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+def loaderProfileFile = file("gradle/loader-profiles/${loaderProfileName}.properties")
+if (!loaderProfileFile.isFile()) {
+	throw new GradleException("Unknown Minecraft loader '${loaderProfileName}'. Add ${loaderProfileFile}.")
+}
+def loaderProfile = new Properties()
+loaderProfileFile.withInputStream { loaderProfile.load(it) }
+def loaderId = loaderProfile.getProperty('loader_id')?.trim()
+if (!loaderId || loaderId != loaderProfileName) {
+	throw new GradleException("Loader profile '${loaderProfileName}' must declare loader_id=${loaderProfileName}.")
+}
+if (!['fabric-loom', 'architectury-loom'].contains(loaderProfile.getProperty('build_plugin_family'))) {
+	throw new GradleException("Loader '${loaderId}' is candidate-only and has no production build configured yet.")
 }
 
 def versionProfileName = providers.gradleProperty('minecraft_version_profile')
@@ -17,9 +64,7 @@ versionProfileFile.withInputStream { versionProfile.load(it) }
 
 [
 		'minecraft_version',
-		'loader_version',
 		'loom_version',
-		'fabric_api_version',
 		'java_version'
 ].each { key ->
 	if (!versionProfile.getProperty(key)) {
@@ -35,8 +80,10 @@ def selectedMinecraftVersion = versionProfile.getProperty('minecraft_version')
 
 ext.minecraft_version_profile = versionProfileName
 ext.minecraft_version_profile_id = profileProperty('profile_id', versionProfileName)
+ext.minecraft_loader = loaderId
+ext.minecraft_loader_status = loaderProfile.getProperty('status') ?: 'candidate'
 ext.minecraft_version = selectedMinecraftVersion
-ext.loader_version = versionProfile.getProperty('loader_version')
+ext.loader_version = loaderProfile.getProperty('loader_version') ?: versionProfile.getProperty('loader_version')
 ext.loom_version = versionProfile.getProperty('loom_version')
 ext.fabric_api_version = versionProfile.getProperty('fabric_api_version')
 ext.target_java_version = versionProfile.getProperty('java_version') as int
@@ -48,7 +95,9 @@ ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedM
 		.collect { it.trim() }
 		.findAll { !it.isEmpty() }
 ext.unobfuscated_minecraft = profileProperty('unobfuscated_minecraft', 'false').toBoolean()
-ext.loom_plugin_id = unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+ext.loom_plugin_id = loaderProfile.getProperty('build_plugin_family') == 'architectury-loom'
+		? 'dev.architectury.loom'
+		: (unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap')
 ext.fabric_dependency_configuration = unobfuscated_minecraft ? 'implementation' : 'modImplementation'
 ext.release_jar_task_name = unobfuscated_minecraft ? 'jar' : 'remapJar'
 ext.coreProjectDependency = {
@@ -64,6 +113,11 @@ allprojects {
 
 	repositories {
 		// Loom adds essential repositories automatically
+		if (rootProject.minecraft_loader == 'neoforge') {
+			maven { url = 'https://maven.neoforged.net/releases/' }
+		} else if (rootProject.minecraft_loader == 'forge') {
+			maven { url = 'https://maven.minecraftforge.net/' }
+		}
 	}
 }
 
@@ -78,45 +132,52 @@ def moduleAssetIncludes = [
 		':inventorysearch'   : ['inventory-sort/invsearch.jpg'],
 		':inventorycatalogue': ['inventory-sort/invcatalogue.jpg']
 ]
-def publicFeatureModrinthProjects = [
-		[
-				project          : project(':inventorysort'),
-				displayName      : 'InvSort',
-				projectIdProperty: 'modrinth_inventorysort_project_id'
-		],
-		[
-				project          : project(':inventorysearch'),
-				displayName      : 'InvSearch',
-				projectIdProperty: 'modrinth_inventorysearch_project_id'
-		],
-		[
-				project          : project(':inventorycatalogue'),
-				displayName      : 'InvCatalogue',
-				projectIdProperty: 'modrinth_inventorycatalogue_project_id'
-		]
+def publicFeatureModIds = [
+		':inventorysort'     : 'inventorysort',
+		':inventorysearch'   : 'inventorysearch',
+		':inventorycatalogue': 'inventorycatalogue'
 ]
-def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_version_profile_id}")
+def releaseOutputDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${minecraft_version_profile_id}")
 def profileListProperty = { String key, String defaultValue ->
-	(findProperty(key) ?: defaultValue)
+	def configuredValue = findProperty(key)
+	(configuredValue != null ? configuredValue : defaultValue)
 			.toString()
 			.split(',')
 			.collect { it.trim() }
 			.findAll { !it.isEmpty() }
 }
-def supportedMinecraftVersionProfiles = profileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
+def loaderProfileListProperty = { String key, String defaultValue ->
+	def value = loaderProfile.getProperty(key)
+	(value != null && !value.isBlank() ? value : defaultValue)
+			.split(',')
+			.collect { it.trim() }
+			.findAll { !it.isEmpty() }
+}
+def supportedMinecraftLoaders = profileListProperty('supported_minecraft_loaders', 'fabric')
+def candidateMinecraftLoaders = profileListProperty('candidate_minecraft_loaders', 'forge,neoforge')
+if (!supportedMinecraftLoaders.contains(minecraft_loader) && !candidateMinecraftLoaders.contains(minecraft_loader)) {
+	throw new GradleException("Loader '${minecraft_loader}' is neither supported nor candidate.")
+}
+if (!(supportedMinecraftLoaders as Set).intersect(candidateMinecraftLoaders as Set).isEmpty()) {
+	throw new GradleException('A loader cannot be both supported and candidate.')
+}
+def supportedMinecraftVersionProfiles = loaderProfileListProperty('supported_minecraft_version_profiles', minecraft_version_profile)
+def candidateMinecraftVersionProfiles = loaderProfileListProperty('candidate_minecraft_version_profiles', '')
 def requestedModrinthProfiles = profileListProperty('modrinth_release_profiles', '')
 def unknownModrinthProfiles = requestedModrinthProfiles.findAll { !supportedMinecraftVersionProfiles.contains(it) }
 if (!unknownModrinthProfiles.isEmpty()) {
 	throw new GradleException("Modrinth release profiles must be supported: ${unknownModrinthProfiles.join(', ')}")
 }
 def modrinthPublishingProfiles = requestedModrinthProfiles.isEmpty() ? supportedMinecraftVersionProfiles : requestedModrinthProfiles.unique()
-def candidateMinecraftVersionProfiles = profileListProperty('candidate_minecraft_version_profiles', '')
 def validationMinecraftVersionProfiles = (supportedMinecraftVersionProfiles + candidateMinecraftVersionProfiles).unique()
-def smokeTestRequiredMinecraftVersionProfiles = profileListProperty(
-		'smoke_test_required_minecraft_version_profiles',
-		supportedMinecraftVersionProfiles.join(',')
-)
-def maxPublicReleaseJarSizeBytes = (findProperty('public_release_max_jar_size_bytes') ?: '255000').toString() as long
+def smokeTestRequiredMinecraftVersionProfiles = minecraft_loader_status == 'supported'
+		? profileListProperty(
+				'smoke_test_required_minecraft_version_profiles',
+				supportedMinecraftVersionProfiles.join(','))
+		: []
+def maxPublicReleaseJarSizeBytes = (loaderProfile.getProperty('public_release_max_jar_size_bytes')
+		?: findProperty('public_release_max_jar_size_bytes')
+		?: '255000').toString() as long
 def forbiddenPackagedPathPattern = ~/(?i)(^|\/)(README|CHANGELOG|TODO|AGENTS|COMPATIBILITY)(\.|\/|$)|\.(md|adoc|txt|java|kt|kts|gradle|properties|ps1|bat|sh|xcf|psd|kra|blend|svg)$/
 def allowedPackagedPathPattern = ~/(?i)(^|\/)LICENSE(-GPL-3\.0)?(_[^\/]+)?$/
 def packagedJunkEntries = { Collection<String> entryNames ->
@@ -146,7 +207,8 @@ def defaultGradleExecutable = System.getProperty('os.name').toLowerCase(Locale.R
 def gradleWrapperExecutable = (findProperty('inventorysort_gradle_executable') ?: defaultGradleExecutable).toString()
 def useSmokeTestXvfb = (findProperty('inventorysort_smoke_xvfb') ?: 'false').toString().toBoolean()
 def useSmokeTestNestedNoDaemon = (findProperty('inventorysort_smoke_nested_no_daemon') ?: 'true').toString().toBoolean()
-def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: '300').toString() as long
+def defaultSmokeTimeoutSeconds = minecraft_loader == 'forge' ? '600' : '300'
+def smokeTestExecTimeoutSeconds = (findProperty('inventorysort_smoke_exec_timeout_seconds') ?: defaultSmokeTimeoutSeconds).toString() as long
 if (smokeTestExecTimeoutSeconds <= 0L) {
 	throw new GradleException("inventorysort_smoke_exec_timeout_seconds must be positive, got ${smokeTestExecTimeoutSeconds}.")
 }
@@ -178,25 +240,55 @@ def profileGameVersionsFor = { Properties profile ->
 			.findAll { !it.isEmpty() }
 }
 
+def loadLoaderProfile = { String requestedLoader ->
+	def requestedFile = file("gradle/loader-profiles/${requestedLoader}.properties")
+	if (!requestedFile.isFile()) {
+		throw new GradleException("Unknown Minecraft loader '${requestedLoader}'. Add ${requestedFile}.")
+	}
+	def requestedProfile = new Properties()
+	requestedFile.withInputStream { requestedProfile.load(it) }
+	return requestedProfile
+}
+
 subprojects {
+    // A targeted build may run while the aggregate wrapper builds another game.
+    // Keep processed descriptors and intermediate jars private to their profile.
+    layout.buildDirectory.set(layout.projectDirectory.dir(
+            "build/${rootProject.minecraft_loader}/${rootProject.minecraft_version_profile}"))
 	apply plugin: rootProject.loom_plugin_id
 	apply plugin: 'maven-publish'
 
-	loom {
-		splitEnvironmentSourceSets()
+	if (rootProject.minecraft_loader == 'fabric') {
+		loom {
+			splitEnvironmentSourceSets()
+		}
 	}
 
 	sourceSets {
-		client {
-			java {
+		def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+		loaderClientSourceSet.java {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/java")
+			if (rootProject.minecraft_loader == 'fabric') {
+				exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
+				exclude 'tempeststudios/inventorysort/**/platform/forge/**'
+			} else {
+				exclude 'tempeststudios/inventorysort/**/platform/fabric/**'
+				if (rootProject.minecraft_loader == 'neoforge') {
+					exclude 'tempeststudios/inventorysort/**/platform/forge/**'
+				} else if (rootProject.minecraft_loader == 'forge') {
+					exclude 'tempeststudios/inventorysort/**/platform/neoforge/**'
+				}
+				exclude 'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/core/HudCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
+				exclude 'tempeststudios/inventorysort/compat/search/InventorySearchClientNetworking.java'
+			}
                 if (rootProject.compat_overlay_group) {
                     srcDir rootProject.file("src/compat/${rootProject.compat_overlay_group}/client/java")
-                }
 			}
-			resources {
+		}
+		loaderClientSourceSet.resources {
 				srcDir rootProject.file("src/compat/${rootProject.compat_group}/client/resources")
-			}
 		}
 	}
 
@@ -205,8 +297,14 @@ subprojects {
 		if (!rootProject.unobfuscated_minecraft) {
 			mappings loom.officialMojangMappings()
 		}
-		add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
-		add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
+		if (rootProject.minecraft_loader == 'fabric') {
+			add(rootProject.fabric_dependency_configuration, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
+			add(rootProject.fabric_dependency_configuration, "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}")
+		} else if (rootProject.minecraft_loader == 'neoforge') {
+			neoForge "net.neoforged:neoforge:${rootProject.loader_version}"
+		} else if (rootProject.minecraft_loader == 'forge') {
+			forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.loader_version}"
+		}
 	}
 
 	processResources {
@@ -219,13 +317,30 @@ subprojects {
 				mixin_compatibility_level: "JAVA_${rootProject.target_java_version}",
 				minecraft_dependency: rootProject.minecraft_dependency,
 				minecraft_version_profile_id: rootProject.minecraft_version_profile_id,
+				loader_id: rootProject.minecraft_loader,
 				compat_group: rootProject.compat_group,
 				modrinth_game_versions: rootProject.modrinth_game_versions.join(',')
 		]
 
 		inputs.properties(resourceProperties)
-		filesMatching("fabric.mod.json") {
-			expand(resourceProperties)
+		if (rootProject.minecraft_loader == 'fabric') {
+			exclude 'META-INF/neoforge.mods.toml'
+			exclude 'META-INF/mods.toml'
+			filesMatching("fabric.mod.json") {
+				expand(resourceProperties)
+			}
+		} else if (rootProject.minecraft_loader == 'neoforge') {
+			exclude 'fabric.mod.json'
+			exclude 'META-INF/mods.toml'
+			filesMatching("META-INF/neoforge.mods.toml") {
+				expand(resourceProperties)
+			}
+		} else if (rootProject.minecraft_loader == 'forge') {
+			exclude 'fabric.mod.json'
+			exclude 'META-INF/neoforge.mods.toml'
+			filesMatching("META-INF/mods.toml") {
+				expand(resourceProperties)
+			}
 		}
 		filesMatching("*.mixins.json") {
 			expand(resourceProperties)
@@ -330,7 +445,8 @@ subprojects {
 			}
 			args('--width', '854', '--height', '480')
 			def smokeRunId = smokeInstallSet != null && !smokeInstallSet.toString().isBlank() ? smokeInstallSet.toString() : 'default'
-			workingDir rootProject.layout.buildDirectory.dir("smoke-run/${rootProject.minecraft_version_profile}/${project.name}/${smokeRunId}").get().asFile
+			jvmArgs("-Dinventorysort.smokeLoader=${rootProject.minecraft_loader}")
+			workingDir rootProject.layout.buildDirectory.dir("smoke-run/${rootProject.minecraft_loader}/${rootProject.minecraft_version_profile}/${project.name}/${smokeRunId}").get().asFile
 		}
 	}
 }
@@ -362,7 +478,7 @@ tasks.register('verifyReleaseJars') {
 		String expectedJavaDependency = ">=${rootProject.target_java_version}"
 
 		publicFeatureProjects.each { featureProject ->
-			def releaseJar = layout.buildDirectory.file("release/${minecraft_version_profile_id}/${featureProject.base.archivesName.get()}-${version}.jar").get().asFile
+			def releaseJar = layout.buildDirectory.file("release/${minecraft_loader}/${minecraft_version_profile_id}/${featureProject.base.archivesName.get()}-${version}.jar").get().asFile
 			if (!releaseJar.isFile()) {
 				throw new GradleException("Missing release jar: ${releaseJar}")
 			}
@@ -373,6 +489,7 @@ tasks.register('verifyReleaseJars') {
 			def entries = [] as Set
 			def embeddedCoreEntries = [] as Set
 			def fabricMetadata = null
+			def nativeMetadata = null
 			new java.util.zip.ZipFile(releaseJar).withCloseable { zip ->
 				def entryEnumeration = zip.entries()
 				while (entryEnumeration.hasMoreElements()) {
@@ -380,11 +497,30 @@ tasks.register('verifyReleaseJars') {
 				}
 
 				def modJsonEntry = zip.getEntry('fabric.mod.json')
-				if (modJsonEntry == null) {
-					throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
-				}
-				zip.getInputStream(modJsonEntry).withCloseable { stream ->
-					fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
+				def neoForgeMetadataEntry = zip.getEntry('META-INF/neoforge.mods.toml')
+				if (minecraft_loader == 'fabric') {
+					if (modJsonEntry == null) {
+						throw new GradleException("${releaseJar.name} is missing fabric.mod.json")
+					}
+					if (zip.getEntry('META-INF/mods.toml') != null || neoForgeMetadataEntry != null) {
+						throw new GradleException("${releaseJar.name} mixes Fabric metadata with Forge or NeoForge metadata")
+					}
+					zip.getInputStream(modJsonEntry).withCloseable { stream ->
+						fabricMetadata = new groovy.json.JsonSlurper().parse(stream)
+					}
+				} else if (minecraft_loader == 'neoforge') {
+					if (neoForgeMetadataEntry == null) {
+						throw new GradleException("${releaseJar.name} is missing META-INF/neoforge.mods.toml")
+					}
+					if (modJsonEntry != null || zip.getEntry('META-INF/mods.toml') != null) {
+						throw new GradleException("${releaseJar.name} mixes NeoForge metadata with Fabric or Forge metadata")
+					}
+					if (zip.getEntry('META-INF/jarjar/metadata.json') == null) {
+						throw new GradleException("${releaseJar.name} is missing NeoForge JarJar metadata")
+					}
+					zip.getInputStream(neoForgeMetadataEntry).withCloseable { stream ->
+						nativeMetadata = stream.getText('UTF-8')
+					}
 				}
 
 				def embeddedCoreEntry = zip.getEntry(expectedCoreJar)
@@ -414,14 +550,28 @@ tasks.register('verifyReleaseJars') {
 			if (!embeddedCoreJunkEntries.isEmpty()) {
 				throw new GradleException("${releaseJar.name}!/${expectedCoreJar} packages non-runtime project files: ${embeddedCoreJunkEntries.join(', ')}")
 			}
-			if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
-				throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
+			def declaredIcon
+			if (minecraft_loader == 'fabric') {
+				if (fabricMetadata.depends.minecraft != expectedMinecraftDependency) {
+					throw new GradleException("${releaseJar.name} declares Minecraft dependency ${fabricMetadata.depends.minecraft}, expected ${expectedMinecraftDependency}")
+				}
+				if (fabricMetadata.depends.java != expectedJavaDependency) {
+					throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
+				}
+				declaredIcon = fabricMetadata.icon?.toString()
+			} else if (minecraft_loader == 'neoforge') {
+				def expectedModId = publicFeatureModIds[featureProject.path]
+				if (!nativeMetadata.contains("modId=\"${expectedModId}\"")) {
+					throw new GradleException("${releaseJar.name} does not declare NeoForge mod id ${expectedModId}")
+				}
+				if (!nativeMetadata.contains("versionRange=\"[${minecraft_version}]\"")) {
+					throw new GradleException("${releaseJar.name} does not declare exact NeoForge Minecraft dependency ${minecraft_version}")
+				}
+				def iconMatch = nativeMetadata =~ /logoFile="([^"]+)"/
+				declaredIcon = iconMatch.find() ? iconMatch.group(1) : null
 			}
-			if (fabricMetadata.depends.java != expectedJavaDependency) {
-				throw new GradleException("${releaseJar.name} declares Java dependency ${fabricMetadata.depends.java}, expected ${expectedJavaDependency}")
-			}
-			if (!fabricMetadata.icon || !entries.contains(fabricMetadata.icon.toString())) {
-				throw new GradleException("${releaseJar.name} declares missing icon ${fabricMetadata.icon}")
+			if (!declaredIcon || !entries.contains(declaredIcon)) {
+				throw new GradleException("${releaseJar.name} declares missing icon ${declaredIcon}")
 			}
 			def allowedAssets = (moduleAssetIncludes[featureProject.path] ?: [])
 					.collect { "assets/${it}" } as Set
@@ -446,15 +596,22 @@ tasks.register('verifySmokeTestMatrix') {
 		}
 
 		def smokeMatrix = new groovy.json.JsonSlurper().parse(smokeFile)
+		if (smokeMatrix.schema_version != 2) {
+			throw new GradleException("Smoke-test matrix schema_version must be 2 for loader-aware keys.")
+		}
 		def profilesNode = smokeMatrix.profiles ?: [:]
 		def validStatuses = ['pass', 'pending', 'fail'] as Set
 
 		smokeTestRequiredMinecraftVersionProfiles.each { profileName ->
 			def profile = loadVersionProfile(profileName)
 			def profileId = profileIdFor(profileName, profile)
-			def smokeProfile = profilesNode[profileId]
+			def smokeKey = "${minecraft_loader}/${profileId}"
+			def smokeProfile = profilesNode[smokeKey]
 			if (!smokeProfile) {
-				throw new GradleException("Smoke-test matrix is missing required profile '${profileId}'.")
+				throw new GradleException("Smoke-test matrix is missing required profile '${smokeKey}'.")
+			}
+			if (smokeProfile.loader_id != minecraft_loader) {
+				throw new GradleException("Smoke-test profile '${smokeKey}' must declare loader_id=${minecraft_loader}.")
 			}
 
 			profileGameVersionsFor(profile).each { gameVersion ->
@@ -477,9 +634,13 @@ tasks.register('verifySmokeTestMatrix') {
 		candidateMinecraftVersionProfiles.each { profileName ->
 			def profile = loadVersionProfile(profileName)
 			def profileId = profileIdFor(profileName, profile)
-			def smokeProfile = profilesNode[profileId]
+			def smokeKey = "${minecraft_loader}/${profileId}"
+			def smokeProfile = profilesNode[smokeKey]
 			if (!smokeProfile) {
-				throw new GradleException("Smoke-test matrix is missing candidate profile '${profileId}'. Add pending records before CI validation.")
+				throw new GradleException("Smoke-test matrix is missing candidate profile '${smokeKey}'. Add pending records before CI validation.")
+			}
+			if (smokeProfile.loader_id != minecraft_loader) {
+				throw new GradleException("Smoke-test profile '${smokeKey}' must declare loader_id=${minecraft_loader}.")
 			}
 
 			profileGameVersionsFor(profile).each { gameVersion ->
@@ -501,11 +662,50 @@ tasks.register('verifySmokeTestMatrix') {
 	}
 }
 
+tasks.register('verifyLoaderProfiles') {
+	group = 'verification'
+	description = 'Verifies supported and candidate loader manifests cannot overlap or publish prematurely.'
+
+	doLast {
+		(supportedMinecraftLoaders + candidateMinecraftLoaders).unique().each { requestedLoader ->
+			def requestedProfile = loadLoaderProfile(requestedLoader)
+			if (requestedProfile.getProperty('loader_id') != requestedLoader) {
+				throw new GradleException("Loader profile '${requestedLoader}' must declare loader_id=${requestedLoader}.")
+			}
+			def expectedStatus = supportedMinecraftLoaders.contains(requestedLoader) ? 'supported' : 'candidate'
+			if (requestedProfile.getProperty('status') != expectedStatus) {
+				throw new GradleException("Loader profile '${requestedLoader}' must declare status=${expectedStatus}.")
+			}
+			def supportedProfiles = (requestedProfile.getProperty('supported_minecraft_version_profiles') ?: '')
+					.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+			def candidateProfiles = (requestedProfile.getProperty('candidate_minecraft_version_profiles') ?: '')
+					.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+			if (!(supportedProfiles as Set).intersect(candidateProfiles as Set).isEmpty()) {
+				throw new GradleException("Loader '${requestedLoader}' has Minecraft profiles listed as both supported and candidate.")
+			}
+			if (expectedStatus == 'candidate' && !supportedProfiles.isEmpty()) {
+				throw new GradleException("Candidate loader '${requestedLoader}' cannot contain supported Minecraft profiles.")
+			}
+            if (requestedLoader == 'neoforge') {
+                def nativeProfiles = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+                (supportedProfiles + candidateProfiles).each { key ->
+                    if (!nativeProfiles[key]?.runtimes?.containsKey(nativeProfiles[key].anchor)) {
+                        throw new GradleException("Missing NeoForge anchor for $key")
+                    }
+                }
+            } else {
+                (supportedProfiles + candidateProfiles).each { profileName -> loadVersionProfile(profileName) }
+            }
+		}
+	}
+}
+
 tasks.register('printVersionProfile') {
 	group = 'help'
 	description = 'Prints the active Minecraft/Fabric build profile.'
 
 	doLast {
+		println "Minecraft loader: ${minecraft_loader} (${minecraft_loader_status})"
 		println "Minecraft version profile: ${minecraft_version_profile}"
 		println "Profile id: ${minecraft_version_profile_id}"
 		println "Minecraft: ${minecraft_version}"
@@ -526,12 +726,29 @@ tasks.register('printVersionProfile') {
 	}
 }
 
+def forgeGradleSuiteBuild = tasks.register('buildForgeGradleSuite', Exec) {
+	group = 'build'
+	description = 'Builds the Forge suite through its native ForgeGradle driver.'
+	onlyIf { minecraft_loader == 'forge' }
+	commandLine gradleWrapperExecutable,
+			'-p', 'forge',
+			'buildAllMods',
+			"-Pmod_version=${mod_version}",
+			'--no-daemon',
+			'--console=plain'
+}
+
 tasks.register('buildAllMods') {
 	group = 'build'
 	description = 'Builds all mod jars and collects public feature jars into build/release.'
-	dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
-	dependsOn tasks.named('collectReleaseJars')
-	dependsOn tasks.named('verifyReleaseJars')
+	dependsOn tasks.named('verifyLoaderProfiles')
+	if (minecraft_loader == 'forge') {
+		dependsOn forgeGradleSuiteBuild
+	} else {
+		dependsOn ':inventorysort-core:build', ':inventorysort:build', ':inventorysearch:build', ':inventorycatalogue:build'
+		dependsOn tasks.named('collectReleaseJars')
+		dependsOn tasks.named('verifyReleaseJars')
+	}
 }
 
 def safeTaskSuffix = { String value ->
@@ -551,6 +768,8 @@ def registerProfileBuildTasks = { List<String> profiles, String taskPrefix, Stri
 			description = "${descriptionPrefix} ${profile}."
 			commandLine gradleWrapperExecutable,
 					'buildAllMods',
+					"-Pminecraft_loader=${minecraft_loader}",
+					"-Ploom.platform=${minecraft_loader}",
 					"-Pminecraft_version_profile=${profile}",
 					'--no-daemon',
 					'--console=plain'
@@ -654,23 +873,26 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 	profilesForSmoke.each { profileName ->
 		def profile = loadVersionProfile(profileName)
 		def profileId = profileIdFor(profileName, profile)
-		def releaseJarDirectory = layout.buildDirectory.dir("release/${profileId}")
+		def releaseJarDirectory = layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}")
 		def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
 		def gameVersionsForSmoke = applySelectionFilters ? filteredSmokeGameVersions(profile) : profileGameVersionsFor(profile)
 
 		gameVersionsForSmoke.each { gameVersion ->
 			installSetsForSmoke.each { installSet ->
 				def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(gameVersion)}${installSet.taskSuffix}"
-				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${profileId}/${gameVersion}/${installSet.id}.txt")
-				def runArguments = [
-						gradleWrapperExecutable,
-						':smokelaunch:runClient',
-						"-Pminecraft_version_profile=${gameVersion}",
+				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${minecraft_loader}/${profileId}/${gameVersion}/${installSet.id}.txt")
+				def runArguments = minecraft_loader == 'forge'
+						? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runClient']
+						: [gradleWrapperExecutable, ':smokelaunch:runClient',
+								"-Pminecraft_loader=${minecraft_loader}",
+								"-Ploom.platform=${minecraft_loader}",
+								"-Pminecraft_version_profile=${gameVersion}"]
+				runArguments.addAll([
 						'-Pinventorysort_smoke_test=true',
 						"-Pinventorysort_smoke_release_profile=${profileId}",
 						"-Pinventorysort_smoke_install_set=${installSet.id}",
 						"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}"
-				]
+				])
 				if (useSmokeTestNestedNoDaemon) {
 					runArguments.add('--no-daemon')
 				}
@@ -768,16 +990,21 @@ tasks.register('smokeTestSelectedClients') {
 }
 
 def registerInventorySearchServerSmokeTask = { String taskName, String profileName, String profileId, Provider<Directory> releaseJarDirectory, Object buildDependency ->
-	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${profileId}/inventorysearch-server.txt")
-	def serverSmokeLog = file('modules/smokelaunch/run/logs/latest.log')
-	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/${taskName}")
-	def runArguments = [
-			gradleWrapperExecutable,
-			':smokelaunch:runServer',
-			"-Pminecraft_version_profile=${profileName}",
+	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${minecraft_loader}/${profileId}/inventorysearch-server.txt")
+	def serverSmokeLog = minecraft_loader == 'forge'
+			? file('forge/run/smokelaunch/logs/latest.log')
+			: file("modules/smokelaunch/build/smoke/${profileName}/runs/server/logs/latest.log")
+	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/server")
+	def runArguments = minecraft_loader == 'forge'
+			? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runServer']
+			: [gradleWrapperExecutable, ':smokelaunch:runServer',
+					"-Pminecraft_loader=${minecraft_loader}",
+					"-Ploom.platform=${minecraft_loader}",
+					"-Pminecraft_version_profile=${profileName}"]
+	runArguments.addAll([
 			"-Pinventorysort_smoke_mods=@${modListFile.get().asFile.absolutePath}",
 			'-Pinventorysearch_server_smoke_test=true'
-	]
+	])
 	if (useSmokeTestNestedNoDaemon) {
 		runArguments.add('--no-daemon')
 	}
@@ -787,11 +1014,15 @@ def registerInventorySearchServerSmokeTask = { String taskName, String profileNa
 		description = "Launches a dedicated ${profileName} server with the packaged InvSearch jar to verify the optional server hook loads."
 		dependsOn buildDependency
 		commandLine(runArguments as String[])
-		environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
+		if (minecraft_loader != 'forge') {
+			environment 'GRADLE_USER_HOME', nestedGradleHome.get().asFile.absolutePath
+		}
 		timeout.set(java.time.Duration.ofSeconds(smokeTestExecTimeoutSeconds))
 
 		doFirst {
-			nestedGradleHome.get().asFile.mkdirs()
+			if (minecraft_loader != 'forge') {
+				nestedGradleHome.get().asFile.mkdirs()
+			}
 			def releaseDir = releaseJarDirectory.get().asFile
 			def searchJar = new File(releaseDir, "inventory-search-${version}.jar")
 			if (!searchJar.isFile()) {
@@ -829,23 +1060,20 @@ def registerInventorySearchServerSmokeTasks = { List<String> profiles, String ta
 	profiles.each { profileName ->
 		def profile = loadVersionProfile(profileName)
 		def profileId = profileIdFor(profileName, profile)
-		def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}"
-		def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
-		def smokeTask = registerInventorySearchServerSmokeTask(
-				taskName,
-				profileName,
-				profileId,
-				layout.buildDirectory.dir("release/${profileId}"),
-				tasks.named(buildTaskName))
-
-		if (previousServerSmokeTask != null) {
-			def predecessor = previousServerSmokeTask
-			smokeTask.configure {
-				mustRunAfter predecessor
-			}
-		}
-		previousServerSmokeTask = smokeTask
-		serverSmokeTasks.add(smokeTask)
+        def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
+        profileGameVersionsFor(profile).each { game ->
+            def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(game)}"
+            def smokeTask = registerInventorySearchServerSmokeTask(
+                    taskName, game, profileId,
+                    layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}"),
+                    tasks.named(buildTaskName))
+            if (previousServerSmokeTask != null) {
+                def predecessor = previousServerSmokeTask
+                smokeTask.configure { mustRunAfter predecessor }
+            }
+            previousServerSmokeTask = smokeTask
+            serverSmokeTasks.add(smokeTask)
+        }
 	}
 
 	return serverSmokeTasks
@@ -902,239 +1130,15 @@ tasks.register('publishValidation') {
 	dependsOn tasks.named('verifySmokeTestMatrix')
 }
 
-def modrinthProperty = { String key, String defaultValue ->
-	def value = findProperty(key)
-	return value != null && !value.toString().isBlank() ? value.toString().trim() : defaultValue
+ext.localModrinthGroups = {
+    modrinthPublishingProfiles.collect { profileName ->
+        def profile = loadVersionProfile(profileName)
+        [id: profileIdFor(profileName, profile), games: profileGameVersionsFor(profile)]
+    }
 }
-
-def modrinthToken = {
-	def propertyToken = findProperty('modrinth_token')
-	if (propertyToken != null && !propertyToken.toString().isBlank()) {
-		return propertyToken.toString().trim()
-	}
-	def envToken = System.getenv('MODRINTH_TOKEN')
-	return envToken != null && !envToken.isBlank() ? envToken.trim() : null
-}
-
-def modrinthReleaseNotesFile = {
-	def defaultNotesFile = "gradle/release-notes/${mod_version}.md"
-	file(modrinthProperty('modrinth_changelog_file', defaultNotesFile))
-}
-
-def modrinthChangelogText = {
-	def notesFile = modrinthReleaseNotesFile()
-	if (!notesFile.isFile()) {
-		throw new GradleException("Missing Modrinth release notes: ${notesFile}. Add gradle/release-notes/${mod_version}.md or pass -Pmodrinth_changelog_file=<path>.")
-	}
-
-	def notes = notesFile.getText('UTF-8').trim()
-	if (notes.isBlank()) {
-		throw new GradleException("Modrinth release notes file is blank: ${notesFile}")
-	}
-	return notes
-}
-
-def modrinthVersionNumberFor = { String profileId ->
-	def suffixMode = modrinthProperty('modrinth_profile_version_suffix', 'auto')
-	if (!['auto', 'always', 'never'].contains(suffixMode)) {
-		throw new GradleException("modrinth_profile_version_suffix must be auto, always, or never.")
-	}
-	if (suffixMode == 'always' || (suffixMode == 'auto' && supportedMinecraftVersionProfiles.size() > 1)) {
-		return "${mod_version}+mc${profileId}"
-	}
-	return mod_version.toString()
-}
-
-def modrinthUploadPlans = {
-	def versionType = modrinthProperty('modrinth_version_type', 'release')
-	if (!['release', 'beta', 'alpha'].contains(versionType)) {
-		throw new GradleException("modrinth_version_type must be release, beta, or alpha.")
-	}
-
-	def requestedStatus = modrinthProperty('modrinth_requested_status', 'listed')
-	if (!['listed', 'archived', 'draft', 'unlisted', ''].contains(requestedStatus)) {
-		throw new GradleException("modrinth_requested_status must be listed, archived, draft, unlisted, or blank.")
-	}
-
-	def fabricApiProjectId = modrinthProperty('modrinth_fabric_api_project_id', '')
-	def includeFabricApiDependency = (findProperty('modrinth_include_fabric_api_dependency') ?: 'true').toString().toBoolean()
-	def featured = (findProperty('modrinth_featured') ?: 'false').toString().toBoolean()
-	def changelog = modrinthChangelogText()
-	def plans = []
-
-	modrinthPublishingProfiles.each { profileName ->
-		def profile = loadVersionProfile(profileName)
-		def profileId = profileIdFor(profileName, profile)
-		def gameVersions = profileGameVersionsFor(profile)
-
-		publicFeatureModrinthProjects.each { feature ->
-			def featureProject = feature.project
-			def projectId = modrinthProperty(feature.projectIdProperty, '')
-			if (projectId.isBlank()) {
-				throw new GradleException("Missing ${feature.projectIdProperty}; cannot prepare Modrinth upload for ${featureProject.path}.")
-			}
-
-			def releaseJar = layout.buildDirectory
-					.file("release/${profileId}/${featureProject.base.archivesName.get()}-${version}.jar")
-					.get()
-					.asFile
-			if (!releaseJar.isFile()) {
-				throw new GradleException("Missing Modrinth upload jar: ${releaseJar}")
-			}
-
-			def dependencies = []
-			if (includeFabricApiDependency && !fabricApiProjectId.isBlank()) {
-				dependencies.add([
-						project_id     : fabricApiProjectId,
-						dependency_type: 'required'
-				])
-			}
-
-			def versionNumber = modrinthVersionNumberFor(profileId)
-			def data = [
-					name          : "${feature.displayName} ${mod_version} for Minecraft ${profileId}",
-					version_number: versionNumber,
-					changelog     : changelog,
-					dependencies  : dependencies,
-					game_versions : gameVersions,
-					version_type  : versionType,
-					loaders       : ['fabric'],
-					featured      : featured,
-					project_id    : projectId,
-					file_parts    : ['file'],
-					primary_file  : 'file'
-			]
-			if (!requestedStatus.isBlank()) {
-				data.requested_status = requestedStatus
-			}
-
-			plans.add([
-					displayName: feature.displayName,
-					profileId  : profileId,
-					gameVersions: gameVersions,
-					jar        : releaseJar,
-					data       : data
-			])
-		}
-	}
-
-	return plans
-}
-
-def writeModrinthUploadPlan = { List<Map> plans ->
-	def planFile = layout.buildDirectory.file('modrinth/upload-plan.json').get().asFile
-	planFile.parentFile.mkdirs()
-	def notesFile = modrinthReleaseNotesFile()
-	def printablePlans = plans.collect { plan ->
-		[
-				mod              : plan.displayName,
-				profile_id       : plan.profileId,
-				project_id       : plan.data.project_id,
-				version_number   : plan.data.version_number,
-				version_type     : plan.data.version_type,
-				requested_status : plan.data.requested_status,
-				release_notes    : notesFile.path,
-				game_versions    : plan.gameVersions,
-				loaders          : plan.data.loaders,
-				jar              : plan.jar.absolutePath,
-				dependency_count : plan.data.dependencies.size()
-		]
-	}
-	planFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(printablePlans))
-	println "Wrote Modrinth upload plan: ${planFile}"
-}
-
-def printModrinthUploadPlan = { List<Map> plans ->
-	plans.each { plan ->
-		println "Modrinth plan: ${plan.displayName} ${plan.data.version_number} profile=${plan.profileId} project=${plan.data.project_id} games=${plan.gameVersions.join(',')} jar=${plan.jar.name}"
-	}
-}
-
-def uploadModrinthPlan = { Map plan, String token ->
-	def apiBaseUrl = modrinthProperty('modrinth_api_base_url', 'https://api.modrinth.com/v2').replaceAll('/+$', '')
-	def userAgent = modrinthProperty('modrinth_user_agent', "TempestStudios/inventory-sort/${mod_version}")
-	def boundary = "----InventorySortModrinth${System.currentTimeMillis()}${Math.abs(new Random().nextInt())}"
-	def connection = (java.net.HttpURLConnection) new URL("${apiBaseUrl}/version").openConnection()
-	connection.setRequestMethod('POST')
-	connection.setConnectTimeout(30000)
-	connection.setReadTimeout(120000)
-	connection.setDoOutput(true)
-	connection.setRequestProperty('Authorization', token)
-	connection.setRequestProperty('User-Agent', userAgent)
-	connection.setRequestProperty('Content-Type', "multipart/form-data; boundary=${boundary}")
-
-	connection.outputStream.withCloseable { output ->
-		def writeText = { String text -> output.write(text.getBytes('UTF-8')) }
-		writeText("--${boundary}\r\n")
-		writeText('Content-Disposition: form-data; name="data"\r\n')
-		writeText('Content-Type: application/json\r\n\r\n')
-		writeText(groovy.json.JsonOutput.toJson(plan.data))
-		writeText("\r\n")
-
-		writeText("--${boundary}\r\n")
-		writeText("Content-Disposition: form-data; name=\"file\"; filename=\"${plan.jar.name}\"\r\n")
-		writeText('Content-Type: application/java-archive\r\n\r\n')
-		plan.jar.withInputStream { input -> input.transferTo(output) }
-		writeText("\r\n")
-		writeText("--${boundary}--\r\n")
-	}
-
-	def statusCode = connection.responseCode
-	def responseText = statusCode >= 200 && statusCode < 300
-			? connection.inputStream.getText('UTF-8')
-			: (connection.errorStream != null ? connection.errorStream.getText('UTF-8') : '')
-
-	if (statusCode < 200 || statusCode >= 300) {
-		throw new GradleException("Modrinth upload failed for ${plan.displayName} ${plan.data.version_number} (${statusCode}): ${responseText}")
-	}
-
-	def response = new groovy.json.JsonSlurper().parseText(responseText)
-	println "Uploaded ${plan.displayName} ${plan.data.version_number} to Modrinth version ${response.id}"
-}
-
-tasks.register('prepareModrinthUploads') {
-	group = 'publishing'
-	description = 'Builds, smoke-tests, validates, and writes the Modrinth upload plan for supported profiles.'
-	dependsOn tasks.named('publishValidation')
-
-	doLast {
-		def plans = modrinthUploadPlans()
-		if (plans.isEmpty()) {
-			throw new GradleException('No Modrinth uploads were prepared.')
-		}
-		writeModrinthUploadPlan(plans)
-		printModrinthUploadPlan(plans)
-	}
-}
-
-tasks.register('publishModrinthDryRun') {
-	group = 'publishing'
-	description = 'Runs the supported-profile publish gate and prints the Modrinth uploads without calling the API.'
-	dependsOn tasks.named('prepareModrinthUploads')
-
-	doLast {
-		println 'Modrinth dry run complete. No API upload was performed.'
-	}
-}
-
-tasks.register('publishModrinth') {
-	group = 'publishing'
-	description = 'Runs the supported-profile publish gate and uploads supported release jars to Modrinth.'
-	dependsOn tasks.named('prepareModrinthUploads')
-
-	doLast {
-		if (!(findProperty('modrinth_confirm_publish') ?: 'false').toString().toBoolean()) {
-			throw new GradleException('Real Modrinth publishing requires -Pmodrinth_confirm_publish=true. Use publishModrinthDryRun for a safe test.')
-		}
-
-		def token = modrinthToken()
-		if (token == null) {
-			throw new GradleException('Missing Modrinth token. Set MODRINTH_TOKEN or -Pmodrinth_token=... outside the repo.')
-		}
-
-		modrinthUploadPlans().each { uploadModrinthPlan(it, token) }
-	}
-}
+ext.localModrinthArchive = { name -> project(":inventory$name").base.archivesName.get() }
+ext.localModrinthNeedsSuffix = supportedMinecraftLoaders.size() > 1 || supportedMinecraftVersionProfiles.size() > 1
+apply from: 'gradle/local-modrinth.gradle'
 
 tasks.register('buildAllVersions') {
 	group = 'build'
@@ -1148,5 +1152,36 @@ tasks.named('build') {
 
 tasks.named('check') {
 	dependsOn tasks.named('verifyReleaseJars')
+	dependsOn tasks.named('verifyLoaderProfiles')
 	dependsOn tasks.named('verifySmokeTestMatrix')
+}
+
+// Compile the existing registry checks against Loom's selected client and module outputs.
+if (minecraft_loader == 'fabric' && (compat_overlay_group == '26.4' || minecraft_version == '26.3')) {
+    project(':smokelaunch') {
+        def features = [project(':inventorysort-core')] + publicFeatureProjects
+        def gameClasspath = sourceSets.client.runtimeClasspath + files(features.collect {
+            [it.sourceSets.main.output, it.sourceSets.client.output]
+        })
+        def compileChecks = tasks.register('compileFunctionalChecks', JavaCompile) {
+            source rootProject.fileTree('tests/functional') { include '**/*.java' }
+            classpath = gameClasspath
+            destinationDirectory = layout.buildDirectory.dir('functional/classes')
+            options.compilerArgs.add('-proc:none')
+            options.release = 25
+        }
+        tasks.register('functionalChecks', JavaExec) {
+            dependsOn compileChecks
+            classpath = gameClasspath + files(compileChecks.flatMap { it.destinationDirectory })
+            mainClass = 'tempeststudios.inventorysort.InventoryFunctionalChecks'
+            systemProperty 'inventorysort.isolatedFunctionalTest', 'true'
+            doFirst {
+                def sandbox = java.nio.file.Files.createTempDirectory(layout.buildDirectory.get().asFile.toPath(), 'functional-')
+                def data = java.nio.file.Files.createDirectory(sandbox.resolve('data')).toFile()
+                workingDir sandbox.toFile()
+                environment 'XDG_DATA_HOME', data.absolutePath
+                environment 'APPDATA', data.absolutePath
+            }
+        }
+    }
 }

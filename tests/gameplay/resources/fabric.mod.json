@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "invsuite_test",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {"client": ["invsuite.test.FabricProbe"]}
+}

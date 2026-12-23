@@ -28,16 +28,32 @@ the uploaded Modrinth CDN URLs.
 Image titles and descriptions live in `gallery/metadata.json`. Keep the image
 file names aligned with that manifest.
 
+Each description image has a description_url in this manifest. It is
+the existing public Modrinth CDN URL matching the root PNG's SHA-1.
+The Python commands check each selector, root image and URL before
+comparing the pages. If the hosted URL changes, verify the new source
+and update the matching metadata entry.
+
 ## Sync
 
-Use the project-page sync script after changing gallery images, image metadata,
-or `gradle/modrinth-project-pages.md`:
+Use [the store guide](../gradle/modrinth-project-pages.md) to check or
+edit text on either store. Neither Python listing command uploads images.
 
-```powershell
+For gallery changes, first inspect the local plan.
+
+~~~powershell
 .\scripts\sync-modrinth-project-pages.ps1 -DryRun
-.\scripts\sync-modrinth-project-pages.ps1 -ReplaceGallery
-```
+~~~
 
-The script reads `MODRINTH_TOKEN` from the process environment or `.env`. It
-updates page-level Modrinth metadata only: project summaries, long descriptions,
-and gallery images. It does not upload mod versions or release jars.
+Only with separate authorization for live gallery and page changes,
+run the same script without -DryRun. Use -ReplaceGallery only when the
+local set should replace every live gallery image. The PowerShell
+script also writes the Modrinth summaries and descriptions. It uses
+MODRINTH_TOKEN from the environment or ignored .env file. After a
+change, verify the CDN references and recheck the listings on both
+stores. Gallery edits never publish a jar.
+
+The manual modrinth project pages workflow always checks the gallery
+first. Live changes require a new dispatch on the current main commit,
+with dry_run=false and a separate replace_gallery switch. It shares
+the listing workflow's concurrency group to avoid competing edits.

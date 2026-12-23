@@ -1,0 +1,169 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150' apply false
+}
+
+def repo = file('../..')
+def shared = new Properties()
+new File(repo, 'gradle.properties').withInputStream { shared.load(it) }
+def manifest = new Properties()
+new File(repo, 'gradle/loader-profiles/neoforge.properties').withInputStream { manifest.load(it) }
+def profile = new JsonSlurper().parse(file('profiles.json'))[neo_profile]
+def release = providers.gradleProperty('neo_release').getOrElse('false').toBoolean()
+if (!profile || !profile.runtimes[profile.anchor] ||
+        (release && !manifest.supported_minecraft_version_profiles.tokenize(',').contains(neo_profile))) {
+    throw new GradleException("Unknown or unpublished NeoForge range ${neo_profile}")
+}
+group = shared.maven_group
+version = shared.mod_version + (release ? '' : '-candidate')
+layout.buildDirectory.set(layout.projectDirectory.dir("build/${neo_profile}"))
+java.toolchain.languageVersion = JavaLanguageVersion.of(profile.java)
+compileJava.options.release = profile.java
+// This task shares its Gradle identity across different source overlays. Recompile
+// the selected group as a unit after changes to avoid stale nested classes.
+compileJava.options.incremental = false
+compileJava.inputs.property('adapterSources', profile.sources)
+compileJava.doFirst {
+    // Gradle remembers the previous task output, which can be another group's
+    // directory. Remove only generated classes in the active compilation tree.
+    def classes = destinationDirectory.get().asFile.canonicalFile
+    def expected = file("build/${neo_profile}/classes/java/main").canonicalFile
+    if (classes != expected || !classes.toPath().startsWith(file('build').canonicalFile.toPath())) {
+        throw new GradleException("Unexpected NeoForge output: $classes")
+    }
+    project.delete(project.fileTree(classes) { include 'tempeststudios/inventorysort/**/*.class' })
+}
+repositories { mavenCentral() }
+if (profile.adapter == 'legacy') {
+    // The 20.2 and 20.3 releases predate ModDevGradle module metadata.
+    // Compile against the official installer output used for exact client tests.
+    def paths = providers.exec {
+        commandLine 'python', '-B', 'installed.py', neo_profile
+    }.standardOutput.asText.get().readLines()
+    dependencies { compileOnly files(paths) }
+    compileJava.options.compilerArgs.add('-proc:none')
+} else {
+    apply plugin: 'net.neoforged.moddev'
+    neoForge { version = profile.runtimes[profile.anchor] }
+}
+
+def names = ['core', 'sort', 'search', 'catalogue']
+def module = { name -> new File(repo, "modules/" + (name == 'core' ? 'inventorysort-core' : "inventory${name}")) }
+def overlay = new File(repo, "src/compat/${profile.compat}/client/java")
+def roots = [new File(repo, 'src/client/java')]
+names.each { name -> roots.addAll([new File(module(name), 'src/main/java'), new File(module(name), 'src/client/java')]) }
+roots.add(overlay)
+if (profile.adapter == 'hud') roots.add(new File(repo, 'src/compat/26.4/client/java'))
+profile.sources.each { roots.add(file("src/${it}")) }
+// Adapter sources replace the corresponding shared class by filename.
+def selected = [:]
+roots.each { dir ->
+    fileTree(dir).matching { include '**/*.java' }.files.each { source ->
+        selected[source.name] = source
+    }
+}
+sourceSets.main.java {
+    srcDirs roots
+    exclude '**/platform/fabric/**', '**/platform/forge/**', '**/compat/search/InventorySearchClientNetworking.java'
+    exclude '**/compat/core/ClientCommandCompat.java', '**/compat/core/HudCompat.java', '**/compat/core/KeyBindingCompat.java'
+    exclude { !it.directory && selected[it.name] != it.file }
+}
+
+def legacy = profile.java == 17
+def loader = legacy ? '[1,3)' : '[3,)'
+def games = profile.runtimes.keySet().collect { "[${it}]" }.join(',')
+// Allow updates within each tested loader line without admitting a different game.
+def versions = profile.runtimes.values()
+def pins = versions.collect { pin ->
+    def line = pin.tokenize('.').dropRight(1)
+    line[-1] = line.last().toInteger() + 1
+    def next = line.join('.')
+    // Maven sorts the first beta below a bare version number.
+    def ceiling = versions.find { it.startsWith("${next}.0-") } ?: next
+    "[${pin},${ceiling})"
+}.join(',')
+
+def output = release ? new File(repo, "build/release/neoforge/${neo_profile}") : layout.buildDirectory.dir('candidates').get().asFile
+def coreName = "inventory-sort-core-${version}.jar"
+def metadata = layout.buildDirectory.file('nested/META-INF/jarjar/metadata.json')
+def generate = tasks.register('writeJarJar') {
+    inputs.property('version', version)
+    outputs.file(metadata)
+    doLast {
+        metadata.get().asFile.text = JsonOutput.toJson([jars: [[
+            identifier: [group: project.group, artifact: 'inventory-sort-core'],
+            version: [range: "[${version},)", artifactVersion: version],
+            path: "META-INF/jarjar/${coreName}", isObfuscated: false
+        ]]])
+    }
+}
+
+def core
+def outputs = names.collect { name ->
+    def task = tasks.register("${name}Jar", Jar) {
+        def archive = name == 'core' ? 'inventory-sort-core' : "inventory-${name}"
+        archiveFileName = "${archive}-${project.version}.jar"
+        destinationDirectory = layout.buildDirectory.dir(name == 'core' ? 'private' : 'public')
+        from(sourceSets.main.output.classesDirs) {
+            def pkg = 'tempeststudios/inventorysort'
+            include "${pkg}/${name}/**", "${pkg}/compat/${name}/**"
+            if (name == 'core') include "${pkg}/api/**"
+        }
+        def properties = [
+            version: project.version, loader_version: pins, loader: loader,
+            minecraft_version: games, mixin_compatibility_level: "JAVA_${profile.java}"
+        ]
+        inputs.properties(properties)
+        inputs.file(project.buildFile)
+        from(new File(module(name), 'src/main/resources')) {
+            include 'META-INF/neoforge.mods.toml', '*.mixins.json', 'assets/**'
+            filesMatching('*.mixins.json') { expand(properties) }
+            filesMatching('META-INF/neoforge.mods.toml') {
+                if (legacy) it.name = 'mods.toml'
+                filter { line ->
+                    if (line.startsWith('license=')) return 'modLoader="javafml"\nloaderVersion="' + loader + '"\n' + line
+                    if (line.contains('loader_version')) return 'versionRange="' + pins + '"'
+                    if (line.contains('minecraft_version')) return 'versionRange="' + games + '"'
+                    if (legacy && line == 'type="required"') return 'mandatory=true\ntype="required"'
+                    return line
+                }
+                expand(properties)
+            }
+        }
+        if (legacy) from('src/preComponents/pack.mcmeta')
+        from(new File(repo, 'src/main/resources')) {
+            include 'assets/inventory-sort/' + (name == 'core' ? 'icon.png' : "inv${name}.jpg")
+        }
+        from(repo) {
+            include 'LICENSE', 'LICENSE-GPL-3.0'
+            rename { "${it}_${archive}" }
+        }
+        if (name != 'core') {
+            from(core.flatMap { it.archiveFile }) { into 'META-INF/jarjar' }
+            from(generate) { into 'META-INF/jarjar' }
+        }
+    }
+    if (name == 'core') core = task
+    task
+}
+jar.enabled = false
+tasks.register('stageSuite', Sync) {
+    from(outputs.tail())
+    into output
+}
+assemble.dependsOn('stageSuite')
+
+sourceSets {
+    gameplay {
+        java.srcDir new File(repo, 'tests/gameplay/shared')
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+tasks.register('gameplayJar', Jar) {
+    from sourceSets.gameplay.output
+    archiveFileName = 'invsuite-test.jar'
+    destinationDirectory = layout.buildDirectory.dir('probes')
+}

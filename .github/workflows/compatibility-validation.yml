@@ -3,17 +3,28 @@ name: compatibility validation
 on:
   workflow_dispatch:
     inputs:
+      minecraft_loader:
+        description: 'Minecraft loader to validate'
+        required: true
+        type: choice
+        default: 'fabric'
+        options:
+          - fabric
+          - forge
+          - neoforge
       minecraft_version_profile:
         description: 'Minecraft version profile to validate'
         required: true
         type: string
-        default: '26.x'
+        default: '1.21.11'
       validation_task:
-        description: 'Gradle task to run for the selected profile'
+        description: 'Profile task or the fixed 1.21.1 vanillaGameplay check on Fabric or NeoForge'
         required: true
         type: choice
         default: buildAllMods
         options:
+          - vanillaGameplay
+          - installedNeoForgeMatrix
           - printVersionProfile
           - buildAllMods
           - smokeTestSelectedClients
@@ -22,7 +33,7 @@ on:
         description: 'Comma-separated smoke release profile/profile_id filters for smokeTestSelectedClients'
         required: false
         type: string
-        default: '26.1-26.2-pre-3'
+        default: '1.21.11'
       smoke_game_versions:
         description: 'Comma-separated exact Minecraft game versions for smokeTestSelectedClients'
         required: false
@@ -43,8 +54,109 @@ on:
           - '21'
           - '17'
 
+permissions:
+  contents: read
+
 jobs:
+  gameplay:
+    if: inputs.validation_task == 'vanillaGameplay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LOADER: ${{ inputs.minecraft_loader }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/installed-runtime
+      - name: Stage the 1.21.1 release group and isolated test mod
+        run: |
+          case "$LOADER" in
+            fabric)
+              python3 -B scripts/validate.py 1.21-1.21.5 --build-only ;;
+            neoforge)
+              python3 -B modules/neoforge/prepare.py --games 1.21.1
+              python3 -B scripts/validate.py neoforge-1.21-1.21.5 --build-only
+              ./gradlew -p modules/neoforge gameplayJar -Pneo_profile=1.21-1.21.5 -Pneo_release=true --console=plain ;;
+            *) echo "The vanilla gameplay fixture requires Fabric or NeoForge on 1.21.1."; exit 1 ;;
+          esac
+      - name: Sort, search, catalogue and reconnect
+        run: |
+          probe=()
+          if [[ "$LOADER" == neoforge ]]; then
+            probe=(--neo-profile 1.21-1.21.5 --release)
+          fi
+          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py "${probe[@]}" --eula "$RUNNER_TEMP/eula.txt" --evidence build/vanilla-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ inputs.minecraft_loader }}-${{ github.run_attempt }}
+          path: |
+            build/vanilla-proof/
+            build/gameplay-*/*.log
+
+  candidates:
+    if: inputs.validation_task == 'installedNeoForgeMatrix'
+    runs-on: ubuntu-24.04
+    outputs:
+      ranges: ${{ steps.plan.outputs.ranges }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          SELECTED: ${{ inputs.minecraft_version_profile }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          with open("modules/neoforge/profiles.json") as source:
+              profiles = json.load(source)
+          selection = os.environ["SELECTED"]
+          ranges = list(profiles) if selection == "all" else selection.split(",")
+          if set(ranges) - profiles.keys() or len(set(ranges)) != len(ranges):
+              raise ValueError("Choose all or distinct NeoForge ranges")
+          print("ranges=" + json.dumps(ranges))
+          PY
+
+  installed:
+    needs: candidates
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(needs.candidates.outputs.ranges) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/installed-runtime
+      - name: Prepare installed clients and servers
+        run: python3 -B modules/neoforge/prepare.py --profile "$PROFILE" --jobs 2
+      - name: Build three candidate jars once
+        run: ./gradlew -p modules/neoforge build "-Pneo_profile=$PROFILE" --no-daemon --console=plain
+      - name: Run every install set on every declared game
+        run: xvfb-run -a -s '-screen 0 1280x720x24' python3 -B modules/neoforge/smoke.py "$PROFILE" --jobs 2 --eula "$RUNNER_TEMP/eula.txt"
+      - name: Check inventory actions and reconnect against vanilla
+        if: matrix.profile == '1.21-1.21.5'
+        run: |
+          ./gradlew -p modules/neoforge gameplayJar "-Pneo_profile=$PROFILE" --no-daemon --console=plain
+          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py --neo-profile "$PROFILE" --eula "$RUNNER_TEMP/eula.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Candidate-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            build/neo-matrix/installed/*/*.log
+            build/neo-matrix/smoke-*/**/console.log
+            build/neo-matrix/smoke-*/report.json
+            build/gameplay-*/*.log
+
   compatibility:
+    if: inputs.validation_task != 'installedNeoForgeMatrix' && inputs.validation_task != 'vanillaGameplay'
     runs-on: ubuntu-24.04
     # SDL3 can use EGL instead of GLX on a virtual X server.
     env:
@@ -78,13 +190,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - name: select gradle jdk 21
-        if: ${{ inputs.gradle_java_version == '21' }}
+        if: ${{ inputs.minecraft_loader == 'forge' || inputs.gradle_java_version == '21' }}
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'microsoft'
       - name: select gradle jdk 25
-        if: ${{ inputs.gradle_java_version == '25' }}
+        if: ${{ inputs.minecraft_loader != 'forge' && inputs.gradle_java_version == '25' }}
         uses: actions/setup-java@v4
         with:
           java-version: '25'
@@ -93,42 +205,45 @@ jobs:
         run: chmod +x ./gradlew
       - name: print java runtime
         run: java -version
-      - name: print selected profile
-        run: >
-          ./gradlew printVersionProfile
-          -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
-          --no-daemon
-          --console=plain
-      - name: validate selected profile
-        if: ${{ inputs.validation_task != 'smokeTestSelectedClients' }}
-        run: >
-          ./gradlew ${{ inputs.validation_task }}
-          -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
-          --no-daemon
-          --console=plain
-      - name: install virtual display
-        if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
+      - name: Install virtual display
+        if: inputs.validation_task == 'smokeTestSelectedClients'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth flite1-dev libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 mesa-vulkan-drivers vulkan-tools mesa-utils
-      - name: smoke selected profile
-        if: ${{ inputs.validation_task == 'smokeTestSelectedClients' }}
-        run: >
-          ./gradlew smokeTestSelectedClients
-          -Pminecraft_version_profile=${{ inputs.minecraft_version_profile }}
-          -Pinventorysort_smoke_profiles=${{ inputs.smoke_profiles }}
-          -Pinventorysort_smoke_game_versions=${{ inputs.smoke_game_versions }}
-          -Pinventorysort_smoke_install_sets=${{ inputs.smoke_install_sets }}
-          -Pinventorysort_smoke_xvfb=true
-          --no-daemon
-          --console=plain
+      - name: Check requested task and profile
+        env:
+          TASK: ${{ inputs.validation_task }}
+          LOADER: ${{ inputs.minecraft_loader }}
+          PROFILE: ${{ inputs.minecraft_version_profile }}
+          RANGES: ${{ inputs.smoke_profiles }}
+          GAMES: ${{ inputs.smoke_game_versions }}
+          CASES: ${{ inputs.smoke_install_sets }}
+        run: |
+          case "$TASK" in
+            printVersionProfile|buildAllMods|smokeTestSelectedClients|smokeTestInventorySearchServer) ;;
+            *) exit 1 ;;
+          esac
+          [[ "$PROFILE" =~ ^[0-9a-z.-]+$ ]]
+          mkdir -p modules/smokelaunch/run
+          printf 'eula=true\n' > modules/smokelaunch/run/eula.txt
+          run=(./gradlew "$TASK" "-Pminecraft_loader=$LOADER" "-Ploom.platform=$LOADER"
+               "-Pminecraft_version_profile=$PROFILE" "-Pinventorysort_smoke_profiles=$RANGES"
+               "-Pinventorysort_smoke_game_versions=$GAMES" "-Pinventorysort_smoke_install_sets=$CASES"
+               --no-daemon --console=plain)
+          if [[ "$TASK" == smokeTestSelectedClients ]]; then
+            xvfb-run -a -s '-screen 0 1280x720x24' "${run[@]}"
+          else
+            "${run[@]}"
+          fi
       - name: capture validation artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Compatibility Validation
+          name: Compatibility-Validation-${{ inputs.minecraft_loader }}
           path: |
             build/release/
             build/reports/
             modules/*/build/reports/
+            modules/smokelaunch/build/smoke/**/logs/latest.log
+            build/neo-matrix/smoke-*/**/console.log
             modules/smokelaunch/run/logs/latest.log
             modules/smokelaunch/run/hs_err_pid*.log
             build/smoke-run/**/logs/latest.log

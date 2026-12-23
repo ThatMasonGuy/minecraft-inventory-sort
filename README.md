@@ -1,11 +1,22 @@
-# Inventory Sort (Fabric)
+# Inventory Sort
 
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
-- **Mod ID:** `inventorysort`
-- **Minecraft:** Stable `26.3` and `26.4` supported; older builds are also available.
-- **Loader:** Fabric
-- **Java:** 17+ for `1.20-1.20.4`, 21+ for `1.20.5+`, 25+ for `26.x`
+## 3.5.0 compatibility
+
+| Loader | Minecraft | Extra download |
+| --- | --- | --- |
+| Fabric | Stable 1.20 through 26.4.1 | Fabric API |
+| NeoForge | Stable 1.20.2 through 26.4.1 | None |
+| Forge | 1.21.11 | None |
+
+Install any one of InvSort, InvSearch or InvCatalogue, or combine them.
+Each file includes Core. All three work on vanilla servers. A matching
+InvSearch server install can supply the optional world profile hint.
+Use Java 17 through 1.20.4, Java 21 for 1.20.5 through 1.21.11 and
+Java 25 for 26.x. See [compatibility](COMPATIBILITY.md) for exact groups.
+The table describes this branch. Published files are listed below.
+
 - **License:** LGPL-3.0-only
 
 ## Downloads
@@ -14,7 +25,7 @@ A lightweight Minecraft inventory mod suite that adds robust sorting capabilitie
 - **InvSearch:** [Modrinth](https://modrinth.com/mod/wIOLlhbN/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios/files)
 - **InvCatalogue:** [Modrinth](https://modrinth.com/mod/invcatalogue/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invcatalogue/files)
 
-Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
+Choose the file matching both the loader and exact game version.
 
 ## Features
 
@@ -48,7 +59,7 @@ Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26
   item. Prefix a query with `<` to search only known enchanted, potion, or
   component-backed variants, such as `<sil` for Silk Touch.
 - **Optional Server Auto Profile:** InvSearch does not need a server install,
-  but if it is installed on a Fabric server it can send the active world name
+  but if it is installed on a matching-loader server it can send the active world name
   to clients so tracking can select an `auto` world/profile without manual
   setup.
 - **Expanded Location/Details View:** View detailed context about where your items are stored to easily locate them in a massive base.
@@ -80,7 +91,7 @@ Inventory Mods stores cross-instance data outside the launcher instance folder:
 
 Single-player tracking namespaces include a stable launcher-instance id so two different instances can each have a world named `world` without sharing storage. Multiplayer server namespaces stay shared across instances for the same Minecraft account, and separated for different accounts on the same computer.
 
-When InvSearch is also installed on a Fabric server, it sends the server world
+When InvSearch is also installed on a matching Fabric, Forge, or NeoForge server, it sends the server world
 name to clients as an optional auto profile. The tracked-world selector can use
 that `auto` profile when available, fall back to `default`, or keep any manual
 profile the player selects.
@@ -89,12 +100,8 @@ profile the player selects.
 
 - **No Server Required:** InvSort, InvSearch, and InvCatalogue all work as
   client-side utility mods where such mods are allowed. InvSearch may also be
-  installed on a Fabric server to send the optional auto world/profile hint to
+  installed on a matching-loader server to send the optional auto world/profile hint to
   clients, but it adds no blocks, items, or gameplay mechanics.
-- **Framework:** Requires **Fabric Loader** and **Fabric API** matching the target Minecraft version.
-- **Current Release Target:** The split release jars are supported/publishable
-  for Minecraft Java Edition, including stable `26.3` and `26.4`. Choose the jar
-  for your exact game version from the download pages above.
 - **"Known Current Locations":** The tracking features rely on what your client has *seen*. It provides "known current locations," not guaranteed live server truth. If another player empties a chest while you are away, your client will still remember the old contents until you reopen and rescan that container.
 
 ## Future Plans
@@ -108,69 +115,50 @@ profile the player selects.
 
 ## Installation
 
-1. Install **Fabric Loader** for the Minecraft version targeted by the jar.
-2. Install **Fabric API** matching your game version.
-3. Place the built mod JAR into your `.minecraft/mods` folder.
-4. Launch the game with the Fabric profile.
+1. Install **Fabric Loader**, **Forge**, or **NeoForge** for the Minecraft
+   version and loader named by the download.
+2. For Fabric only, install **Fabric API** matching your game version.
+3. Place the matching-loader mod JAR into your `.minecraft/mods` folder.
+4. Launch the game with that loader profile.
 
 ## Building from Source
 
-```bash
-./gradlew buildAllMods
-```
+Use the root wrapper with Python 3.11+ and JDKs 17, 21 and 25. Set
+`JAVA_HOME_17_X64`, `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` for the
+launcher checks. Run Gradle on Java 25 for the current Fabric and NeoForge
+matrix and Java 21 for Forge. The default build uses Fabric 1.21.11.
 
-Publish-ready feature artifacts are collected in:
+~~~powershell
+.\gradlew.bat buildAllMods --no-daemon --console=plain
+.\gradlew.bat buildAllMods "-Pminecraft_version_profile=26.x"
+.\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge" "-Pminecraft_version_profile=26.4-26.4.1"
+.\gradlew.bat -p forge buildAllMods
+python -B -m unittest discover -s scripts
+~~~
 
-- `build/release/<profile_id>/`
+On Linux use `./gradlew` and `python3`. Use `buildAllVersions` for every
+supported group of the selected loader. The output in
+`build/release/<loader>/<group>/` contains three standalone feature jars.
+Each contains the same private Core. The 20 supported groups produce
+60 jars for the suite, with 20 files per mod.
 
-The default Minecraft version profile is `1.21.11`. To inspect or switch build
-profiles:
+## Testing and releasing
 
-```bash
-./gradlew printVersionProfile
-./gradlew buildAllMods -Pminecraft_version_profile=1.21.11
-./gradlew buildAllMods -Pminecraft_version_profile=26.x
-./gradlew buildAllVersions
-./gradlew publishValidation
-./gradlew publishModrinthDryRun
-./gradlew ciValidation
-```
-
-`buildAllMods` is the normal local and push/PR sanity check. It builds the
-default profile, collects the public jars, and verifies release jar metadata.
-`buildAllVersions` builds supported/publishable profiles. `ciValidation` also
-builds candidate profiles, verifies release metadata, checks
-`gradle/smoke-tests.json`, and launches packaged release jars through the
-automated smoke matrix. The manual Modrinth publish workflow runs the expensive
-publish gate before upload, so local development can stay on faster builds.
-
-Minecraft `1.20-1.20.4` builds require Java 17, `1.20.5+` builds require Java
-21, and `26.x` builds require Java 25. The normal push/PR workflow stays on the
-fast Java 21 default-profile build, while the manual GitHub Actions Modrinth
-workflow installs all three toolchains before the full publish gate. Local full
-matrix compile work also needs Java 17, Java 21, and Java 25 JDKs installed or
-exposed through Gradle toolchain detection.
-
-Modrinth publishing is configured through supported profiles only:
-
-```bash
-./gradlew publishModrinthDryRun
-./gradlew publishModrinth -Pmodrinth_confirm_publish=true
-```
-
-Real uploads require `MODRINTH_TOKEN` outside the repo. See
-`gradle/modrinth-publishing.md`. Each published `mod_version` also needs a
-focused Modrinth changelog at `gradle/release-notes/<mod_version>.md`.
-For the reusable compatibility-group strategy behind the build, smoke-test, and
-publish pipeline, see `gradle/compatibility-release-playbook.md`.
-
-Module-local build artifacts are also generated in:
-
-- `modules/inventorysort/build/libs/`
-- `modules/inventorysearch/build/libs/`
-- `modules/inventorycatalogue/build/libs/`
-
-Each public feature JAR includes the shared Core JAR internally.
+- [Profiles](gradle/version-profiles/README.md) explain the compile anchors
+  and exact runtimes. [NeoForge porting](gradle/neoforge-porting.md)
+  covers the isolated launcher and version-specific adapters.
+- [Smoke tests](gradle/smoke-tests.md) cover the four client installs and
+  dedicated Search server on every game. For one group run
+  `python -B scripts/validate.py neoforge-1.21.11`. The
+  [gameplay checks](docs/functional-compatibility-tests.md) exercise
+  inventory actions on a vanilla 1.21.1 server and verify a reconnect.
+- [Release publishing](gradle/modrinth-publishing.md) explains the manual
+  `modrinth publish` workflow for Modrinth and CurseForge. It defaults to
+  a dry run. Push and PR builds check 1.21.11 on each loader. Only the
+  manual workflow runs the full matrix and prepares store uploads.
+- [Store descriptions](gradle/modrinth-project-pages.md) are independent
+  of file releases. Use `python -B scripts/sync_modrinth_page.py` and
+  `python -B scripts/sync_curseforge_page.py` for read-only comparisons.
 
 ## Development
 

@@ -14,22 +14,37 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
+concurrency:
+  group: invsuite-store-pages
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: checkout repository
-        uses: actions/checkout@v4
-      - name: sync project pages
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check local gallery and selectors
+        shell: pwsh
+        run: ./scripts/sync-modrinth-project-pages.ps1 -DryRun
+      - name: Require current main for approved gallery changes
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+      - name: Sync gallery and matching project pages
+        if: ${{ !inputs.dry_run }}
         shell: pwsh
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          $args = @()
-          if ('${{ inputs.dry_run }}' -eq 'true') {
-            $args += '-DryRun'
-          }
-          if ('${{ inputs.replace_gallery }}' -eq 'true') {
-            $args += '-ReplaceGallery'
-          }
-          ./scripts/sync-modrinth-project-pages.ps1 @args
+          REPLACE_GALLERY: ${{ inputs.replace_gallery }}
+        run: ./scripts/sync-modrinth-project-pages.ps1 -ReplaceGallery:($env:REPLACE_GALLERY -eq 'true')

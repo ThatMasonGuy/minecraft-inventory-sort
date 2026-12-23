@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="LGPL-3.0-only"
+clientSideOnly=true
+
+[[mods]]
+modId="inventorycatalogue"
+version="${version}"
+displayName="Inventory Catalogue"
+authors="Tempest Studios"
+logoFile="assets/inventory-sort/invcatalogue.jpg"
+description='''Run storage catalogue sessions that count your Minecraft base and write clear item reports.'''
+
+[[dependencies.inventorycatalogue]]
+modId="inventorysort_core"
+mandatory=true
+versionRange="[${version},)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.inventorycatalogue]]
+modId="forge"
+mandatory=true
+versionRange="[${loader_version},)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.inventorycatalogue]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="CLIENT"

@@ -4,7 +4,7 @@ import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import tempeststudios.inventorysort.mixin.AbstractContainerScreenInvoker;
+import tempeststudios.inventorysort.core.mixin.AbstractContainerScreenInvoker;
 
 public final class ContainerClickCompat {
     private ContainerClickCompat() {}

@@ -1,0 +1,361 @@
+plugins {
+    id 'base'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)' apply false
+    id 'net.minecraftforge.jarjar' version '0.2.3' apply false
+}
+
+def repoRoot = layout.projectDirectory.dir('..')
+def minecraftVersion = '1.21.11'
+def forgeVersion = '61.1.9'
+def suite = new Properties()
+repoRoot.file('gradle.properties').asFile.withInputStream { suite.load(it) }
+def suiteVersion = providers.gradleProperty('mod_version').orElse(suite.getProperty('mod_version')).get()
+def releaseDirectory = repoRoot.dir('build/release/forge/1.21.11')
+def publicFeatureNames = ['inventorysort', 'inventorysearch', 'inventorycatalogue']
+
+def modules = [
+        core: [
+                archive: 'inventory-sort-core',
+                javaRoots: [
+                        'modules/inventorysort-core/src/client/java',
+                        'src/client/java',
+                        'src/compat/1.21.11/client/java'
+                ],
+                javaIncludes: [
+                        'tempeststudios/inventorysort/api/**',
+                        'tempeststudios/inventorysort/core/**',
+                        'tempeststudios/inventorysort/compat/core/**'
+                ],
+                javaExcludes: [
+                        'tempeststudios/inventorysort/core/platform/fabric/**',
+                        'tempeststudios/inventorysort/core/platform/neoforge/**',
+                        'tempeststudios/inventorysort/compat/core/ClientCommandCompat.java',
+                        'tempeststudios/inventorysort/compat/core/HudCompat.java',
+                        'tempeststudios/inventorysort/compat/core/KeyBindingCompat.java'
+                ],
+                resourceRoots: [
+                        'modules/inventorysort-core/src/main/resources'
+                ],
+                resourceIncludes: [
+                        'META-INF/mods.toml',
+                        'inventorysort-core.mixins.json',
+                        'assets/inventory-sort/lang/en_us.json'
+                ],
+                assetInclude: 'inventory-sort/icon.png'
+        ],
+        inventorysort: [
+                archive: 'inventory-sort',
+                javaRoots: [
+                        'modules/inventorysort/src/client/java',
+                        'src/client/java',
+                        'src/compat/1.21.11/client/java'
+                ],
+                javaIncludes: [
+                        'tempeststudios/inventorysort/sort/**',
+                        'tempeststudios/inventorysort/compat/sort/**'
+                ],
+                javaExcludes: [
+                        'tempeststudios/inventorysort/sort/platform/fabric/**',
+                        'tempeststudios/inventorysort/sort/platform/neoforge/**'
+                ],
+                resourceRoots: [
+                        'modules/inventorysort/src/main/resources'
+                ],
+                resourceIncludes: [
+                        'META-INF/mods.toml',
+                        'inventorysort.mixins.json'
+                ],
+                assetInclude: 'inventory-sort/invsort.jpg'
+        ],
+        inventorysearch: [
+                archive: 'inventory-search',
+                javaRoots: [
+                        'modules/inventorysearch/src/main/java',
+                        'modules/inventorysearch/src/client/java',
+                        'src/client/java',
+                        'src/compat/1.21.11/client/java'
+                ],
+                javaIncludes: [
+                        'tempeststudios/inventorysort/search/**',
+                        'tempeststudios/inventorysort/compat/search/**'
+                ],
+                javaExcludes: [
+                        'tempeststudios/inventorysort/search/platform/fabric/**',
+                        'tempeststudios/inventorysort/search/platform/neoforge/**',
+                        'tempeststudios/inventorysort/compat/search/InventorySearchClientNetworking.java'
+                ],
+                resourceRoots: [
+                        'modules/inventorysearch/src/main/resources'
+                ],
+                resourceIncludes: [
+                        'META-INF/mods.toml',
+                        'inventorysearch.mixins.json'
+                ],
+                assetInclude: 'inventory-sort/invsearch.jpg'
+        ],
+        inventorycatalogue: [
+                archive: 'inventory-catalogue',
+                javaRoots: [
+                        'modules/inventorycatalogue/src/client/java',
+                        'src/client/java',
+                        'src/compat/1.21.11/client/java'
+                ],
+                javaIncludes: [
+                        'tempeststudios/inventorysort/catalogue/**',
+                        'tempeststudios/inventorysort/compat/catalogue/**'
+                ],
+                javaExcludes: [
+                        'tempeststudios/inventorysort/catalogue/platform/fabric/**',
+                        'tempeststudios/inventorysort/catalogue/platform/neoforge/**'
+                ],
+                resourceRoots: [
+                        'modules/inventorycatalogue/src/main/resources'
+                ],
+                resourceIncludes: [
+                        'META-INF/mods.toml'
+                ],
+                assetInclude: 'inventory-sort/invcatalogue.jpg'
+        ],
+        smokelaunch: [
+                archive: 'inventory-sort-forge-smokelaunch',
+                javaRoots: ['forge/projects/smokelaunch/src/main/java'],
+                javaIncludes: ['**/*.java'],
+                javaExcludes: [],
+                resourceRoots: ['forge/projects/smokelaunch/src/main/resources'],
+                resourceIncludes: ['META-INF/mods.toml'],
+                assetInclude: null
+        ]
+]
+
+subprojects {
+    def module = modules[project.name]
+    if (module == null) {
+        throw new GradleException("Missing Forge module configuration for ${project.path}")
+    }
+
+    apply plugin: 'java'
+    apply plugin: 'net.minecraftforge.gradle'
+
+    version = suiteVersion
+    group = 'tempeststudios.inventorysort'
+    base.archivesName = module.archive
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        withSourcesJar()
+    }
+
+    sourceSets.main.java {
+        module.javaRoots.each { srcDir repoRoot.dir(it) }
+        module.javaIncludes.each { include it }
+        module.javaExcludes.each { exclude it }
+    }
+    sourceSets.main.resources {
+        module.resourceRoots.each { srcDir repoRoot.dir(it) }
+        module.resourceIncludes.each { include it }
+    }
+
+    minecraft {
+        mappings channel: 'official', version: minecraftVersion
+
+        runs {
+            configureEach {
+                workingDir = rootProject.layout.projectDirectory.dir("run/${project.name}")
+                systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            }
+
+            register('client') {
+                if (providers.gradleProperty('inventorysort_smoke_test').orElse('false').get().toBoolean()) {
+                    systemProperty 'inventorysort.smokeTest', 'true'
+                    systemProperty 'inventorysort.smokeMinecraftProfile', minecraftVersion
+                    systemProperty 'inventorysort.smokeLoader', 'forge'
+                    systemProperty 'inventorysort.smokeReleaseProfile',
+                            providers.gradleProperty('inventorysort_smoke_release_profile').orElse('1.21.11').get()
+                    systemProperty 'inventorysort.smokeInstallSet',
+                            providers.gradleProperty('inventorysort_smoke_install_set').orElse(project.name).get()
+                    args '--width', '854', '--height', '480'
+                }
+            }
+
+            register('server') {
+                args '--nogui'
+            }
+        }
+    }
+
+    repositories {
+        minecraft.mavenizer(it)
+        maven fg.forgeMaven
+        maven fg.minecraftLibsMaven
+        mavenCentral()
+    }
+
+    dependencies {
+        implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
+        annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+        if (['inventorysort', 'inventorysearch', 'inventorycatalogue'].contains(project.name)) {
+            implementation project(':core')
+        }
+    }
+
+    if (['inventorysort', 'inventorysearch', 'inventorycatalogue'].contains(project.name)) {
+        apply plugin: 'net.minecraftforge.jarjar'
+        jarJar.register()
+        dependencies {
+            jarJar project(':core')
+        }
+        tasks.named('build') {
+            dependsOn tasks.named('jarJar')
+        }
+    }
+
+    def resourceProperties = [
+            version                  : suiteVersion,
+            minecraft_version        : minecraftVersion,
+            loader_version           : forgeVersion,
+            mixin_compatibility_level: 'JAVA_21'
+    ]
+
+    processResources {
+        from(rootProject.file("pack.mcmeta"))
+        inputs.properties(resourceProperties)
+        filesMatching('META-INF/mods.toml') { expand(resourceProperties) }
+        filesMatching('*.mixins.json') { expand(resourceProperties) }
+        if (module.assetInclude != null) {
+            from(repoRoot.dir('src/main/resources/assets')) {
+                into 'assets'
+                include module.assetInclude
+            }
+        }
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    jar {
+        from(repoRoot.file('LICENSE')) {
+            rename { "LICENSE_${module.archive}" }
+        }
+        from(repoRoot.file('LICENSE-GPL-3.0')) {
+            rename { "LICENSE-GPL-3.0_${module.archive}" }
+        }
+    }
+}
+
+project(':smokelaunch') {
+    tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+        def smokeMods = providers.gradleProperty('inventorysort_smoke_mods')
+        doFirst {
+            if (!smokeMods.isPresent() || smokeMods.get().isBlank()) {
+                throw new GradleException('Set inventorysort_smoke_mods to a packaged Forge jar.')
+            }
+            def smokeModValue = smokeMods.get()
+            def modFiles = smokeModValue.startsWith('@')
+                    ? rootProject.file(smokeModValue.substring(1)).readLines()
+                            .findAll { !it.isBlank() }
+                            .collect { rootProject.file(it.trim()) }
+                    : smokeModValue.split(',').collect { rootProject.file(it.trim()) }
+            def missing = modFiles.findAll { !it.isFile() }
+            if (!missing.isEmpty()) {
+                throw new GradleException("Missing packaged Forge smoke mods: ${missing}")
+            }
+            def modsDirectory = rootProject.layout.projectDirectory.dir('run/smokelaunch/mods').asFile
+            delete modsDirectory
+            copy {
+                from modFiles
+                into modsDirectory
+            }
+        }
+    }
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        if (providers.gradleProperty('inventorysearch_server_smoke_test').orElse('false').get().toBoolean()) {
+            systemProperty 'inventorysearch.serverSmokeTest', 'true'
+        }
+        doFirst {
+            def runDirectory = rootProject.layout.projectDirectory.dir('run/smokelaunch').asFile
+            runDirectory.mkdirs()
+            delete new File(runDirectory, 'InventorySearchSmoke')
+            new File(runDirectory, 'eula.txt').text = 'eula=true' + System.lineSeparator()
+            new File(runDirectory, 'server.properties').text = [
+                    'server-ip=127.0.0.1',
+                    'use-native-transport=false',
+                    'online-mode=false',
+                    'server-port=0',
+                    'level-name=InventorySearchSmoke'
+            ].join(System.lineSeparator()) + System.lineSeparator()
+        }
+    }
+}
+
+tasks.register('collectReleaseJars', Copy) {
+    group = 'build'
+    description = 'Collects publish-ready Forge feature jars into the shared loader-qualified release tree.'
+    dependsOn publicFeatureNames.collect { project(":${it}").tasks.named('jarJar') }
+    from(publicFeatureNames.collect { project(":${it}").tasks.named('jarJar').flatMap { it.archiveFile } })
+    into releaseDirectory
+    rename { it.replace('-all.jar', '.jar') }
+    doFirst {
+        delete releaseDirectory
+    }
+}
+
+tasks.register('verifyReleaseJars') {
+    group = 'verification'
+    description = 'Verifies Forge public jars contain only native metadata and the exact nested production Core.'
+    dependsOn tasks.named('collectReleaseJars')
+
+    doLast {
+        def expectedCore = "META-INF/jarjar/inventory-sort-core-${suiteVersion}.jar"
+        def expectedAssets = [
+                inventorysort: 'assets/inventory-sort/invsort.jpg',
+                inventorysearch: 'assets/inventory-sort/invsearch.jpg',
+                inventorycatalogue: 'assets/inventory-sort/invcatalogue.jpg'
+        ]
+        publicFeatureNames.each { featureName ->
+            def feature = modules[featureName]
+            def releaseJar = new File(releaseDirectory.asFile, "${feature.archive}-${suiteVersion}.jar")
+            if (!releaseJar.isFile()) {
+                throw new GradleException("Missing Forge release jar: ${releaseJar}")
+            }
+            if (releaseJar.length() > 300000L) {
+                throw new GradleException("${releaseJar.name} is ${releaseJar.length()} bytes, exceeding 300000 bytes")
+            }
+            new java.util.zip.ZipFile(releaseJar).withCloseable { zip ->
+                def requiredEntries = [
+                        'META-INF/mods.toml',
+                        'META-INF/jarjar/metadata.json',
+                        expectedCore,
+                        expectedAssets[featureName]
+                ]
+                def missing = requiredEntries.findAll { zip.getEntry(it) == null }
+                if (!missing.isEmpty()) {
+                    throw new GradleException("${releaseJar.name} is missing Forge release entries: ${missing}")
+                }
+                if (zip.getEntry('fabric.mod.json') != null || zip.getEntry('META-INF/neoforge.mods.toml') != null) {
+                    throw new GradleException("${releaseJar.name} mixes Forge metadata with another loader")
+                }
+                def metadata = zip.getInputStream(zip.getEntry('META-INF/mods.toml')).getText('UTF-8')
+                if (!metadata.contains("version=\"${suiteVersion}\"") ||
+                        !metadata.contains("versionRange=\"[${forgeVersion},)\"") ||
+                        !metadata.contains("versionRange=\"[${minecraftVersion}]\"")) {
+                    throw new GradleException("${releaseJar.name} has incorrect Forge version metadata")
+                }
+                def jarJarMetadata = zip.getInputStream(zip.getEntry('META-INF/jarjar/metadata.json')).getText('UTF-8')
+                if (!jarJarMetadata.contains("inventory-sort-core-${suiteVersion}.jar") ||
+                        !jarJarMetadata.contains('"artifact": "core"')) {
+                    throw new GradleException("${releaseJar.name} has incorrect Forge JarJar metadata")
+                }
+            }
+        }
+    }
+}
+
+tasks.register('buildAllMods') {
+    group = 'build'
+    description = 'Builds and verifies all Forge public modules.'
+    dependsOn subprojects.findAll { it.name != 'smokelaunch' }.collect { it.tasks.named('build') }
+    dependsOn tasks.named('collectReleaseJars')
+    dependsOn tasks.named('verifyReleaseJars')
+}

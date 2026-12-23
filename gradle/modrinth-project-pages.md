@@ -1,7 +1,88 @@
-# Modrinth Project Pages
+# Store summaries and descriptions
 
-This file is the source-of-truth copy for public Modrinth project summaries and
-description pages. Update it before changing live Modrinth project metadata.
+The three project sections below are the shared source. The listing
+commands read each Summary and fenced Description Markdown only, stop
+at Live Update Record and verify all project identities before editing.
+The preserved text describes the currently published Fabric versions.
+Keep future wording changes separate from release tooling.
+
+## Read-only checks
+
+Use Python 3.11 or newer from the project root.
+
+~~~powershell
+python -B -m unittest discover -s scripts
+python -B scripts/sync_modrinth_page.py
+python -B scripts/sync_curseforge_page.py
+python -B scripts/sync_curseforge_page.py --project search
+~~~
+
+Omit --project to check all three. Otherwise select sort, search or
+catalogue. Exit zero means all selected fields match. Any error or drift
+exits nonzero. Modrinth compares exact summary and Markdown. CurseForge
+checks the summary separately against General and compares the rendered
+description, including images, headings, lists, emphasis, code and links.
+CFWidget reads are public and can lag by an hour. Set the separate
+CURSEFORGE_CORE_API_KEY environment variable to request direct Core API
+reads. Never give an author token to a public read endpoint.
+
+Each gallery placeholder maps to a recorded description_url in
+gallery/metadata.json. Each selected PNG must match the root gallery
+copy and the hash in its verified CDN URL. The listing commands never
+change icons, gallery order or uploads. If an image changes, follow
+[the gallery guide](../gallery/README.md), verify the new hosted URL and
+update the mapping. The older PowerShell gallery tool still needs its
+own dry run before any authorized gallery operation.
+
+## Read-only workflow checks after a separately approved merge
+
+Run each command on the new default-branch commit. Let the first run
+finish before starting the second.
+
+~~~powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
+gh run view <run-id> --json url,headSha,conclusion,jobs
+gh run view <run-id> --log
+~~~
+
+Check the SHA against main, dispatch inputs, test results and both live
+step conclusions. The first run must check all six listings. The second
+must skip the live Modrinth step and check all three CurseForge projects.
+Both run the same offline tests. Record run URLs, commit, conclusions
+and observed differences under Live Update Record. In read-only mode
+both stores are checked even when Modrinth differs.
+
+## Authorized updates only
+
+Review the diff, run the checks above, and get explicit approval for
+the specific projects and destinations. The manual sync-store-pages
+workflow defaults to both checks with apply=false. A write requires a
+new dispatch on current main with apply=true. The CLI equivalents for
+one selected project are shown below for future authorized work only.
+
+~~~powershell
+python -B scripts/sync_modrinth_page.py --project sort --apply
+python -B scripts/sync_curseforge_page.py --project sort --apply
+~~~
+
+Set MODRINTH_TOKEN or CURSEFORGE_TOKEN only for the corresponding write
+using the environment or this repository's ignored .env. Modrinth sends
+one PATCH containing just the changed fields. CurseForge's undocumented
+author endpoint accepts a POST to
+https://minecraft.curseforge.com/api/projects/<id>/update-project with
+X-Api-Token and a single multipart metadata field containing description
+and descriptionType=markdown. The short summary stays check-only.
+These write paths have only been verified against mocks.
+
+## Recovery
+
+Writes stop on failure. After a rejection, redirect, timeout or stale
+readback, check the author page and run the read-only commands again.
+Allow up to an hour for CFWidget caching and time for moderation.
+Resolve a summary discrepancy separately in General if authorized.
+Confirm which projects changed before requesting approval for just the
+remaining edits. Never repeat an uncertain POST automatically.
 
 ## Inventory Sort
 
@@ -247,3 +328,12 @@ reports, walk through the storage you care about and open each container once.
 Is your Minecraft version missing, or is there a feature you’d like to see?
 [Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/issues/new). Include the mod name and Minecraft version so I can look into it.
 ```
+
+## Live Update Record
+
+- 2026-12-23. All three parsed summaries and Markdown bodies matched
+  f2de110 before CDN substitution. The three live Modrinth projects
+  matched exactly. The three CFWidget summaries and rendered bodies
+  matched, including the six description images. The gallery dry run
+  found 21 gallery entries. No public writes. Both read-only workflow
+  runs on main remain pending a separately approved merge.

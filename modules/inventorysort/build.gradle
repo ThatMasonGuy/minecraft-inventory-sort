@@ -6,22 +6,27 @@ loom {
 	mods {
 		"inventorysort" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+			if (rootProject.minecraft_loader == 'fabric') {
+				sourceSet sourceSets.client
+			}
 		}
 	}
 }
 
 sourceSets {
-	client {
-		java {
+	def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+	loaderClientSourceSet.java {
+			if (rootProject.minecraft_loader != 'fabric') {
+				srcDir 'src/client/java'
+			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/compat/sort/**"
-			include "tempeststudios/inventorysort/InventorySortConfigScreen.java"
-			include "tempeststudios/inventorysort/InventorySortClient.java"
-			include "tempeststudios/inventorysort/InventorySorter.java"
-			include "tempeststudios/inventorysort/SortRuleStore.java"
-			include "tempeststudios/inventorysort/mixin/HandledScreenMixin.java"
-		}
+			include "tempeststudios/inventorysort/sort/platform/**"
+			include "tempeststudios/inventorysort/sort/client/InventorySortConfigScreen.java"
+			include "tempeststudios/inventorysort/sort/client/InventorySortClient.java"
+			include "tempeststudios/inventorysort/sort/client/InventorySorter.java"
+			include "tempeststudios/inventorysort/sort/client/SortRuleStore.java"
+			include "tempeststudios/inventorysort/sort/mixin/HandledScreenMixin.java"
 	}
 }
 

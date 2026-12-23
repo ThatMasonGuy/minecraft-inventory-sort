@@ -1,5 +1,354 @@
 # Inventory Mods TODO
 
+## 3.5.0 stable release rehearsal verified (2026-12-23)
+
+- Full two-store rehearsal 51217139146 passed at 62314cd on attempt 2.
+  Two external dependency downloads required a retry of the affected
+  dry-run groups. All 20 groups, 255 launches, both stock-server gameplay
+  checks and 120 plans passed. The upload step was skipped. See
+  [the evidence and audit command](gradle/verification/3.5.0-rehearsal.md)
+  and the adjacent JSON for all 60 SHA-256 values and 51 runtime pins.
+- The three fast builds, 48 offline tests, both read-only listing checks,
+  actionlint and whitespace checks passed. All six listings still match
+  the preserved Fabric copy. No author writes, tags or releases.
+- Keep the migration PR in draft for review. After a separately approved
+  merge, run both read-only dispatches in gradle/modrinth-project-pages.md
+  and append their URLs, main SHA and step conclusions to Live Update
+  Record. The CurseForge-only run must skip the live Modrinth check.
+  Updating listing copy and releasing 3.5.0 require separate approval.
+
+## Bounded Maven read recovery and fast package checks (2026-12-23)
+
+- Dry run 51214396332 finished 18 of 20 validation groups. Two Fabric
+  workers received HTTP 429 during Maven Central dependency reads
+  (jobs 158188821622 and 158188821778). The release job was skipped.
+- Recognize this specific GET/HEAD failure and allow two delayed build
+  attempts on GitHub before any launches. No retry on a test failure,
+  store request or upload. The fast CI jobs now also check every nested
+  jar using the same package verifier on 1.21.11.
+- Replayed both failure logs through mocks and verified the stop cases.
+  All 48 offline tests, all three local build-only workers, actionlint and
+  YAML checks passed. Run a fresh default both-store rehearsal including
+  the new verifier, then inspect the results before opening the draft.
+
+## Reproducible native adapter outputs (2026-12-23)
+
+- Comparing the old working tree with hosted jars identified the original
+  NeoForgeInventorySearchPlatform nested payload in seven local Search
+  jars. The clean hosted builds already used NeoProfileNetwork. A build
+  without incremental compilation still left the stale file. Refresh
+  only the active profile's generated InvSuite classes before compilation
+  and check each nested class against its outer class during inspection.
+- The check rejected all seven before the fix. All 45 tests, all ten
+  native builds and checks for 60 local jars now pass. All 30 NeoForge
+  files matched clean Linux releases across the downloaded artifacts
+  in build/rehearsal/partial and preview. Six compared Fabric 26.x jars
+  differed by manifest entry ordering only. Never substitute local files
+  in the store workflow. Push check 51215115388 passed on retry.
+- Next handle the observed Maven Central throttling and rehearse again
+  with the final package verifier enabled.
+
+## Operating guides and independent gameplay checks (2026-12-23)
+
+- Refreshed AGENTS, README, compatibility, version profiles, smoke,
+  architecture and release guides for the twenty stable groups. See
+  gradle/compatibility-release-playbook.md for the next update.
+- Both modded-client tests against a stock server passed on Linux
+  at 42c990a in 51215116233 (Fabric) and 51215121652 (NeoForge). Verified
+  the loopback markers. The Forge fast build had a transient plugin
+  lookup failure and was retried.
+- Comparing early rehearsal artifacts with this long-lived working tree
+  found a leftover nested class from a local NeoForge pilot. It is
+  absent in the clean hosted output. Next harden incremental packaging
+  and complete the dry run.
+
+## Focused hosted vanilla gameplay (2026-12-23)
+
+- Added vanillaGameplay to compatibility-validation.yml so the Linux
+  inventory action and reconnect can run independently of the slow
+  six-game workers. The fixed 1.21.1 fixture accepts Fabric or NeoForge
+  and archives the test evidence separately from publishable files.
+- Reused the local checks from cdf55cf. All 44 offline tests, YAML
+  validation and actionlint passed. Next check the short hosted jobs
+  while the complete stable rehearsal is still running.
+
+## Repeatable full rehearsal audit (2026-12-23)
+
+- Added scripts/audit_rehearsal.py to read a successful all-profile
+  two-store dry run with gh. It checks dispatch inputs, skipped live
+  upload, all validation results, archived bytes, logs and 120 plans.
+  See gradle/modrinth-publishing.md. No write APIs are used.
+- The real preflight in 51214396332 at cdf55cf resolved all 31 numeric
+  labels. Used those IDs, nine real local jars and their 15 launch logs
+  to verify 18 offline plans. All 44 tests, default build and all ten
+  native NeoForge groups passed. Two hosted Fabric workers encountered
+  Maven Central HTTP 429 during dependency resolution. Inspect remaining
+  jobs and rerun failed dry-run workers before accepting the evidence.
+
+## Bind stock-server gameplay to the release bytes (2026-12-23)
+
+- In run 51209069584 the Fabric client joined the correct stock server
+  but failed the test harness's display-address/property comparison.
+  Check the connected loopback IP and ephemeral port directly and pass
+  test phase and target through the test environment. Exercise gameplay
+  before the long launcher matrix. Verify the two client markers, two
+  stock server joins/leaves, shutdown and exact jar hashes at both gates.
+- Both local 1.21.1 gameplay and reconnect checks passed with the updated
+  packaged clients (build/fabric-serial.log and build/neo-socket-proof.log).
+  An earlier concurrent Fabric launch reused another Loom version. Run
+  one Fabric launcher at a time in a checkout. The Actions workers each
+  use an isolated checkout. The new NeoForge proof passed readback.
+- All three 1.21.11 local Modrinth dry runs completed five launches and
+  the nine plans matched the hosted planner. All 41 offline tests and
+  actionlint passed. Next rehearse the complete stable release again.
+
+## Keep the local Gradle commands across loaders (2026-12-23)
+
+- Restored local Modrinth planning and publishing task names on NeoForge
+  via gradle/local-modrinth.gradle shared with Fabric and Forge. Preserved
+  the confirmation property. Added validation tasks for pending ranges.
+  Fixed the mutually exclusive preparation arguments for exact game filters.
+- The focused 1.21.1 combined client and dedicated server passed. The native
+  1.21.11 publishModrinthDryRun passed five checks and all three plan rows
+  matched the hosted planner. The full Fabric build and matrix check passed
+  again in 6m07s. The native task graph and 40 offline tests passed.
+  Additional 1.21.11 local Fabric and Forge dry runs are in progress.
+- Run 51209069584 passed all 255 stable launch checks. The separate Fabric
+  gameplay probe failed its address check after joining the stock server.
+  Cancelled the superseded run 51211033143. Next verify the actual socket,
+  run the two gameplay probes and repeat the full stable-only rehearsal.
+
+## Independent listing tools and gallery safeguards (2026-12-23)
+
+- Both store CLIs read the shared three sections. Compared parsed copy
+  to f2de110, then ran both read-only commands. All six summaries and
+  descriptions matched, including six CDN image URLs. Public wording
+  still refers to Fabric. Keep a future copy edit separate.
+- Validated all 21 gallery entries through the existing PowerShell dry
+  run and public identity checks. The gallery workflow and the new
+  manual listing workflow share a lock and fresh-main write guards.
+- All 40 offline tests passed, including 22 listing tests. PyYAML and
+  actionlint 1.7.12 passed. All author writes were mocked. No uploads
+  or edits. After an approved merge follow gradle/modrinth-project-pages.md
+  for both check-only dispatches and record their SHA and conclusions.
+- Next review the stable-only dry run 51211033143 (cc8a25e), reconcile
+  the guides and attach the release evidence to the draft PR.
+
+## Stable Minecraft releases only (2026-12-23)
+
+- The user retired all snapshot support for this and future releases.
+  This supersedes the snapshot and catalogue checkpoints below.
+  Cancelled queued run 51210010547. Removed the snapshot build, smoke
+  record, server alias and store exception. Kept stable 26.3.
+- Checked Mojang's manifest on 2026-12-23. Exact contiguous coverage
+  through 26.4.1 is 26 Fabric games and 24 NeoForge games. Forge stays
+  on 1.21.11. Preflight now checks every game type before store reads.
+  Existing beta NeoForge pins serve stable game versions.
+- All 18 offline tests and Fabric buildAllVersions verifySmokeTestMatrix
+  passed (build/stable-fabric.log, 3m37s). All 60 staged jars across 20
+  groups passed recursive inspection. Earlier 26.4 and snapshot outputs
+  are separate in ignored build/prior-rehearsal-fabric. Next run the
+  stable both-store rehearsal and finish the listing tools.
+
+## Snapshot server identity (2026-12-23)
+
+- Forge now passed all five fresh local launches in build/forgepack2.log.
+- Hosted dry run 51209069584 reached the snapshot server and failed the
+  final identity check despite a clean stop. Its archived Fabric loader
+  line says 26.3-snapshot-1 while Mojang logs 26.3 Snapshot 1. Verify
+  those exact values separately. Regression tests reject longer patch
+  numbers and a snapshot standing in for a stable server. Rehearse again.
+
+## Forge dedicated pack handling (2026-12-23)
+
+- Forge's four clients passed with pack metadata but the dedicated server
+  rejected the combined range as an old data format. Aligned the marker
+  with Forge's 1.21.11 data format 94.1. Reject missing pack warnings
+  explicitly. Use Java network transport in the Forge test server as on
+  Fabric and NeoForge. The first corrected client passed. Finish fresh
+  validation in build/forgepack2.log alongside the hosted rehearsal.
+
+## Exact CurseForge catalogue handling (2026-12-23)
+
+- Both-store dry run 51208727146 stopped during preflight. The live upload
+  catalogue omitted 26.3-snapshot-1. Keep this supported snapshot on
+  Modrinth alone while there is no exact CurseForge ID. Never substitute
+  the 26.3 stable label. A missing stable label still fails preflight.
+- All 16 offline tests pass, including explicit CurseForge snapshot refusal
+  and a mixed plan. Next rerun the complete hosted dry run.
+
+## Guarded two-store publisher (2026-12-23)
+
+- Ported the release workflow to one validation worker per loader group,
+  plus a preflight and a release job. Added target-specific project pins,
+  SHA-256 and SHA-512 plans, feature filtering, duplicate checks and
+  hash-checked CurseForge recovery from a listed Modrinth source run.
+- 15 offline tests and workflow parsing passed. Local 1.21.11 and 26.4
+  Fabric reports generated 12 matching store plans with fixture catalog
+  IDs. Real uploads were exercised only with mocks.
+- Next dispatch dry_run=true on this branch, inspect live catalog
+  resolution, exact runtime reports and both-store plan artifacts.
+  Listing synchronization stays independent.
+
+## Forge 1.21.11 fresh installation (2026-12-23)
+
+- Forge's first client reached a load warning screen on a clean launch.
+  All three loaded packs (feature, Core and disposable launcher) lacked
+  pack.mcmeta. Used the game's resource and data format bounds and added
+  the file to every Forge module. Sort alone now reaches its pass marker
+  with warnings enabled. Rechecked recursive release metadata and the
+  offline tests. Finish the other installations in build/forgepack.log.
+- Kept a separate disposable Forge asset cache across retries. The
+  publisher changes being prepared remain separate from this fix.
+
+## Ten installed NeoForge groups promoted (2026-12-23)
+
+- Validated all 120 exact installed NeoForge launches from candidate runs
+  51204711523 (nine green groups) and 51205831910 (20.5 and 20.6 retry).
+  The first run was red overall. The affected group subsequently passed
+  both on hosted Linux and locally with isolated LWJGL directories.
+  See gradle/verification/neoforge-candidates.json for hashes and pins.
+- Fabric 1.21.11 release validation passed all five cases with fresh jars.
+  Local Forge's first attempt lost an HTTP/2 connection during sound asset
+  download. Reused checksum-verified public game assets for the retry.
+- NeoForge buildAllVersions and verifySmokeTestMatrix passed in 2m43s.
+  Recursive package checks passed for all 63 release jars across 21 groups. Next verify the full release
+  matrix, prepare store metadata for each feature and rehearse a dry run.
+  No release files or store pages were changed online.
+
+## Native release validation (2026-12-22)
+
+- Root NeoForge buildAllMods, printVersionProfile and manifest validation
+  passed through the ModDevGradle driver on 1.21.11. All ten Fabric groups
+  passed buildAllVersions and verifySmokeTestMatrix in 4m55s after output
+  isolation. Checked all 36 currently supported 3.5.0 files with the
+  recursive verifier, plus the ten NeoForge candidate groups.
+- Hosted fast CI 51205832471 passed all three loaders. Candidate job
+  158156267351 also passed all 30 launches and 1.21.1 vanilla gameplay
+  including reconnect. See gradle/smoke-tests.md for the one-group gate.
+- Next record all exact candidate results, promote verified groups, run
+  the native all-version build and rehearse dual-store publishing.
+
+## Fabric 26.4 through 26.4.1 (2026-12-22)
+
+- Promoted the single 26.4-26.4.1 group after all ten local launches on
+  the unchanged 3.5.0 trio passed. Each game loaded all three standalone
+  combinations, the combined client and the Search-only server. Checked
+  nested metadata and report hashes with scripts/artifacts.py --with-logs.
+  See gradle/version-profiles/README.md for exact local digests.
+- Ten Fabric groups remain, including 26.x and the separate snapshot.
+  A concurrent targeted build overwrote the first 1.20 descriptor and
+  verification rejected it. Isolated module outputs by loader and profile.
+  Retrying the full manifest in build/fabric350-isolated.log. The Linux retry
+  for the older NeoForge pair is run 51205831910 at 8a9f15c.
+- Next integrate the independent NeoForge driver with the root commands,
+  validate every release group and rehearse both stores.
+
+## Packaged suite and launch evidence checks (2026-12-22)
+
+- Added reusable jar and log checks for the validator and publisher.
+  Verified ten prior Fabric groups, the two-patch Fabric candidate, the
+  Forge 1.21.11 release build and a NeoForge candidate locally. Five offline
+  tests pass, including negative checks for missing logs, mixed install
+  sets, stale bytes and failed mixins.
+- Candidate job 158156267456 reported liblwjgl.so extraction failure on
+  Linux 1.20.5 Search alone. The same client and Search server already
+  passed together on Windows. Isolate temporary and native libraries per
+  launch, rerun the complete affected groups and retain the failed logs.
+- Next confirm the Fabric candidate and finish installed range validation
+  before selecting supported ranges for the release rehearsal.
+
+## Fabric 26.4.1 candidate and release profile checks (2026-12-22)
+
+- Preparing 3.5.0. Added a 26.4-26.4.1 Fabric candidate anchored on 26.4,
+  an exact 26.4.1 runtime pin and separate gameplay and launch outputs.
+  The 26.4.1 candidate passed buildAllMods, functionalChecks and
+  verifySmokeTestMatrix. Finish all eight client and two server launches
+  before replacing the supported 26.4 entry and running buildAllVersions.
+- Branch candidate run 51204711523 at 078fc3b is in progress. The first
+  push CI run 51204714300 stopped its Fabric job before compilation on
+  Python exit 5 for an empty test suite. Added three passing profile tests
+  for exact pins, smoke history, selections and candidate exclusion.
+- Next wire the installed runtime and metadata checks to the native builds
+  and the shared publisher. Keep all new ranges out of uploads until proven.
+
+## Candidate validation workflow (2026-12-22)
+
+- All ten NeoForge groups rebuilt after final staging and metadata changes.
+  Local paired client and server probes also passed on 1.20.4, 1.20.5 and
+  1.20.6 after the initialization fixes. The manual compatibility workflow
+  can now validate all installed candidates in parallel with isolated logs.
+- Next dispatch installedNeoForgeMatrix on the branch, monitor its ten
+  groups, and verify the Fabric patch extension while it runs.
+
+## Installed NeoForge candidates (2026-12-22)
+
+- Expanded the 1.21.1 prototype to 10 candidate groups across 24 exact stable
+  games from 1.20.2 through 26.4.1. See gradle/neoforge-porting.md. All ten
+  compiled locally. The previous smoke record covers only the old 1.21.11
+  pilot. Candidate status is deliberate pending fresh full installed tests.
+- Combined client and Search server passed on 1.21 through 1.21.5. The first
+  legacy runs exposed early Catalogue registration on 1.20.2 and 1.20.5 and
+  a 1.20.5 dedicated server attempting client setup. After repairs, client
+  and server probes passed on 1.20.2, 1.20.3 and 1.20.5. Java transport
+  eliminated the Windows Netty kqueue logging failure on 1.21.11.
+- Next run all five installed cases on all pins, confirm jar structure and
+  SHA-256, then promote only verified ranges. Retest 1.21.1 gameplay and
+  extend Fabric to 26.4.1. No new public download or release version yet.
+
+## Prove the installed NeoForge overlap (2026-12-22)
+
+ModDevGradle 2.0.150 built all three candidates for Minecraft 1.21.1
+and NeoForge 21.1.268. The stock installer required explicit javafml
+metadata. After fixing it and tracking descriptor inputs, all five launches
+passed in `build/neo-matrix/smoke-3xytub9p`. The same candidates passed the
+two-client vanilla server fixture in `build/gameplay-plx8jcfm` on Java 21.
+Catalogue, Search and Sort SHA-256 values follow.
+
+- `265852089396f121a09677c4c94906df25e2f123bf2aa522d40928930519644f`
+- `3d8a9a7d0f2f517a6a8b80ca224d9037883a0acaafa00dee68c1a9d64aad8e7c`
+- `fcbf6ed564823f955c7a2c9e73fe89dc9be57dec50cd9709304e9d2b3adb4754`
+
+Next extend the [installed matrix](gradle/neoforge-porting.md) by API group.
+Only the original 1.21.11 pilot is currently on the release list.
+
+## Packaged vanilla gameplay baseline (2026-12-22)
+
+Ran `python -B scripts/gameplay.py` on Fabric 0.18.4, API 0.116.12+1.21.1
+and Minecraft 1.21.1 with JDK 21. The three 3.4.1 group jars and an isolated
+test probe joined the stock Mojang server twice. Both clients asserted one
+protected diamond, four logs before five merged stone, an empty cursor,
+one Search result with five stone, and one Catalogue location with five
+stone after replacing twelve. The second JVM loaded the saved catalogue.
+Local evidence in `build/gameplay-mc_2jb8x`. SHA-256 in Catalogue, Search,
+Sort order follows.
+
+- `046abb49eb34277c8c08b192c9d33a1cb5c4bda4a4eae21f53c6f8a564b3fdfc`
+- `5b297524209232425cca87ed6bf8b47e1eedc0fd6ae43b1f1d975a91969184fc`
+- `d2bcec2463ffa4d55009199b98a10b2198f04491fce99c94ec89d965be55f15f`
+
+Next build and test the same fixture on NeoForge 1.21.1.
+
+## Integrate the unpublished loader pilots and Fabric 3.4.1 (2026-12-22)
+
+On `codex/invsuite-loader-store-migration`, integrated the 18 local commits
+ending at `828d584` with the 11 upstream commits through `f2de110` on
+`ThatMasonGuy/minecraft-inventory-sort`. Preserved the upstream listing fields
+and icons, snapshot, ten Fabric groups, Forge and NeoForge 1.21.11 pilots,
+shared button API, split packages and 26.4 overlay. See the
+[baseline and validation plan](docs/multiloader-roadmap.md). Mojang's manifest
+reported 26.4.1. All six public project identities and side requirements
+were checked. InvSearch uses Modrinth `itemsearch` and CurseForge
+`invsearch-tempest-studios`. No store writes or version changes.
+
+Passed default Fabric `buildAllMods verifySmokeTestMatrix`, targeted 26.4 build,
+Fabric `buildAllVersions` (10 groups in 7m14s), packaged 1.21.1 all-public
+client, isolated 26.4 `functionalChecks` (including fresh catalogue reload),
+and native Forge `-p forge buildAllMods --no-parallel`. Parallel cold Forge
+JarJar tasks failed downloading the same metadata tool, so the native driver
+now runs serially. Next prove gameplay on vanilla and the packaged NeoForge
+overlap before widening the ranges, then verify both stores and listings.
+
 Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
 
 Modrinth copy checkpoint (2026-12-16): Updated the canonical InvSort, InvSearch,
@@ -32,6 +381,223 @@ in-game acceptance steps. Run release packaging and targeted standalone/
 combined client and InvSearch server tests in a permitted environment before
 promoting either candidate.
 
+
+Multiloader Phase 5 pipeline checkpoint: Fabric, Forge, and NeoForge are now
+supported loader manifests. The root `minecraft_loader=forge` lane delegates
+builds and packaged smokes to the native ForgeGradle driver while retaining the
+same `build/release/<loader>/<profile>/`, smoke-matrix, and Modrinth task
+surface. Forge release collection verifies loader-native metadata, exact
+versions, icons, size ceilings, JarJar metadata, and the nested production
+Core. Push/PR builds use a three-loader matrix; compatibility validation accepts
+an explicit loader; and the single guarded Modrinth workflow dry-runs all three
+loaders before serialized live upload jobs can start. Modrinth identities are
+loader/profile-qualified and Fabric API is attached only to Fabric uploads.
+Verification: PASS loader manifests and smoke matrix for all three loaders;
+PASS root Forge all-public selected client smoke; PASS root Forge packaged
+InvSearch server smoke; PASS full Forge `publishModrinthDryRun` in 4m02s with
+three Forge upload entries and no API call; PASS NeoForge release build and
+three-entry plan generation; PASS workflow YAML parsing. Next release gate:
+run the three-loader GitHub workflow on this branch and keep real publishing
+disabled until its hosted validation matrix passes.
+
+Multiloader Phase 4 Forge runtime-suite checkpoint: InvSearch now has a native
+Forge entrypoint and platform adapter using Forge's optional SimpleChannel,
+clientbound play codec, player-login event, packet distributor, and
+server-start event. The isolated suite builds all three public feature jars,
+embeds the same production Core in each with Forge JarJar, and its disposable
+launcher covers packaged client and dedicated-server installs. Verification:
+PASS packaged InvSearch-only client smoke with Core and Search initialization;
+PASS packaged InvSearch dedicated-server smoke through world creation, server
+`Done`, `INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`, and clean shutdown; PASS
+packaged all-public client smoke with Forge selecting one of three identical
+nested Core jars and initializing Core, Sort, Search, and Catalogue; PASS Forge
+`buildAllMods`. Next checkpoint: integrate Forge release collection, native
+artifact verification, loader/profile smoke-matrix metadata, and the unified
+CI/publish pipeline without promoting unverified versions.
+
+Multiloader Phase 4 Forge client-feature checkpoint: the isolated ForgeGradle
+driver now builds Core, InvSort, and InvCatalogue as separate projects.
+InvSort and InvCatalogue have native Forge entrypoints and descriptors, compile
+against the shared Core project, and ship Core inside each public jar through
+Forge JarJar. A disposable launcher installs the produced `-all.jar` artifact
+instead of project source sets, proving FML discovers the outer feature and
+nested production Core exactly as users receive them. Verification: PASS Forge
+`buildAllMods`; PASS packaged InvSort-only client smoke with JarJar discovery,
+both initializers, and `INVENTORYSORT_SMOKE_TEST_PASS`; PASS packaged
+InvCatalogue-only client smoke with JarJar discovery, command registration,
+both initializers, and the smoke marker; PASS default Fabric `buildAllMods`;
+PASS NeoForge 1.21.11 `buildAllMods`. The regression sweep also caught and
+fixed Forge feature descriptors leaking into Fabric resource processing before
+this checkpoint was committed.
+
+Multiloader Phase 4 ForgeGradle runtime checkpoint: added an isolated
+`forge/` build driver based on the exact Forge `61.1.9` MDK shape, using
+ForgeGradle 7 while leaving the Fabric/NeoForge root build untouched. It
+compiles the shared Core sources plus Forge adapters, processes only Forge
+metadata/assets, and supplies native client/server run configurations. The
+first setup generated Forge's 1.21.11 workspace in 4m23s; subsequent Core
+client launch initialized Forge and Inventory Sort Core and logged
+`INVENTORYSORT_SMOKE_TEST_PASS`. This removes the Architectury Loom
+`ByteBufCodecs$11` runtime blocker. Verification after adding the isolated
+driver: PASS default Fabric `buildAllMods`; PASS NeoForge `buildAllMods`.
+
+Multiloader Phase 4 Forge Core checkpoint: Forge `61.1.9` on Minecraft
+`1.21.11` is now an explicit candidate profile. Loader-specific source and
+metadata filters keep Fabric, NeoForge, and Forge adapters isolated. Core has a
+native Forge entrypoint, `mods.toml`, and adapters for Forge's new per-event
+buses covering client ticks, client commands, key mappings, HUD layers, and
+mod-version lookup. Verification: PASS Forge `:inventorysort-core:build`.
+Runtime gate: FAIL before mod initialization in the Architectury Loom
+`runClient` harness with a Forge/Minecraft `ByteBufCodecs$11` constructor
+`NoSuchMethodError`; this is recorded as a failing candidate smoke result and
+must be resolved at the build-tool/runtime layer before feature modules or
+publishing can advance on Forge. Verification after the failed probe: PASS
+Forge and NeoForge loader/smoke-matrix validation; PASS default Fabric
+`buildAllMods`; PASS NeoForge `buildAllMods`. NeoForge and Fabric remain
+unaffected.
+
+Multiloader Phase 4 NeoForge feature-suite checkpoint: InvSearch now has a
+native NeoForge entrypoint, mod/game event adapters, optional client-bound
+payload registration, login-time world-profile delivery, and side-safe client
+handling. InvCatalogue now has a native client entrypoint and descriptor. All
+three public NeoForge jars carry loader-native metadata, icons, JarJar metadata,
+and the nested Core jar; `verifyReleaseJars` validates those invariants without
+weakening the existing Fabric checks. Nested build and smoke invocations now
+forward Architectury Loom's loader platform, and the smoke launcher installs
+packaged non-Fabric jars for client and server runs. Verification: PASS
+NeoForge `buildAllMods`; PASS packaged InvSearch-only client smoke; PASS
+packaged InvSearch dedicated-server smoke through world creation and
+`INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`; PASS packaged all-public NeoForge
+client smoke with Core, Sort, Search, and Catalogue initializers and
+`INVENTORYSORT_SMOKE_TEST_PASS`; PASS clean default Fabric `buildAllMods`.
+Next checkpoint: implement the first Forge candidate against the same platform
+contracts and release verifier.
+
+Multiloader Phase 4 NeoForge InvSort checkpoint: Java sources now use
+module-owned Core, Sort, Search, and Catalogue package roots so NeoForge's Java
+module layer never sees split packages between public jars and the nested Core.
+Fabric entrypoints, mixin packages, compatibility overlays, and Gradle source
+filters follow the new paths. InvSort has a native client entrypoint and
+`neoforge.mods.toml`, and its release jar carries the Core through NeoForge
+JarJar metadata. The smoke launcher now installs non-Fabric release jars into
+the native `mods` folder and supplies a disposable valid dev-mod descriptor.
+Verification: PASS clean Fabric `buildAllMods`; PASS NeoForge
+`:inventorysort:build`; PASS packaged InvSort-only NeoForge smoke with FML
+discovering the outer jar plus nested Core and logging
+`INVENTORYSORT_SMOKE_TEST_PASS`. Next checkpoint: implement native InvSearch
+networking/server lifecycle and validate client-only plus dedicated-server
+packaged jars.
+
+Multiloader Phase 4 NeoForge Core checkpoint: the `1.21.11` candidate now
+selects Architectury Loom `1.17.491` and NeoForge `21.11.42` without replacing
+Fabric's existing Loom plugin. Non-Fabric builds use a single main source set,
+exclude Fabric adapters and metadata, and package native
+`META-INF/neoforge.mods.toml`. Core has native NeoForge adapters for client
+ticks, commands, key mappings, HUD layers, and loaded-mod versions plus a
+client-only NeoForge entrypoint. Verification: PASS
+`:inventorysort-core:build` on NeoForge; PASS source-set client launch with
+NeoForge/FML discovering only native metadata and
+`INVENTORYSORT_SMOKE_TEST_PASS`. Next checkpoint: port InvSort on top of the
+native Core jar, verify Core embedding, and run an InvSort-only NeoForge smoke.
+
+Multiloader Phase 3 complete: loader-neutral contracts now cover the internal
+event bus, common entrypoints, client ticks, installed-mod metadata, client
+commands, HUD/keybindings, InvSearch networking, and server lifecycle. Direct
+Fabric imports are confined to Fabric adapter packages and Fabric-specific
+compatibility overlays. Each boundary passed `buildAllMods`; Fabric 1.21.11
+all-public client and InvSearch dedicated-server smokes passed; and
+`.\gradlew.bat buildAllVersions --no-daemon --console=plain` rebuilt all eight
+supported Fabric profiles in 3m 26s. Next checkpoint: implement the NeoForge
+1.21.11 pilot Core -> Sort -> Search -> Catalogue using the new contracts,
+native metadata, native packaging, and candidate-only smoke evidence.
+
+Multiloader Phase 3 networking/server checkpoint: InvSearch now has separate
+client and server platform contracts. Common initialization requests networking
+and server-start callbacks through those contracts; Fabric wrappers own
+environment checks, lifecycle events, and the existing per-Minecraft Fabric
+networking overlays. Fabric metadata now points its main entrypoint at the
+server adapter. The first server rerun
+initialized the new platform adapter but then found a stale generated
+`InventorySearchSmoke` world whose old level data no longer decoded; the smoke
+launcher now removes only that disposable world before each server launch.
+Verification: PASS `.\gradlew.bat buildAllMods --no-daemon --console=plain`;
+PASS focused Fabric 1.21.11 `all-public` client smoke; PASS focused Fabric
+1.21.11 InvSearch dedicated-server smoke with
+`INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`. Next gate: full Fabric
+`buildAllVersions` and coupling audit to close Phase 3.
+
+Multiloader Phase 3 HUD/keybinding checkpoint: shared Core initialization and
+world-profile management now request HUD and keybinding registration from
+`ClientPlatform`. Fabric's adapter owns the existing version-compatible
+`HudCompat` and `KeyBindingCompat` implementations, including the 26.x helper
+renames and HUD element registry differences. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+InvSearch client/server networking and server lifecycle registration.
+
+Multiloader Phase 3 command-boundary checkpoint: added loader-neutral
+`ClientCommandSpec` and `ClientCommandInvocation` contracts for literal/word
+command trees, feedback, and errors. Shared InvSearch, InvCatalogue, and world
+profile command code no longer imports Fabric command callbacks or
+`FabricClientCommandSource`; `FabricClientPlatform` converts the shared tree to
+the version-specific Fabric Brigadier builders. The shared adapter increased
+the embedded Core footprint, so the preserved size verifier now reads a
+loader-specific ceiling; Fabric is capped at 300,000 bytes after the default
+InvSort jar measured 260,898 bytes, while candidate loaders retain the stricter
+default until their own artifacts exist. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; PASS focused
+Fabric 1.21.11 `all-public` client smoke with both command-registration markers
+and `INVENTORYSORT_SMOKE_TEST_PASS`. Next boundary: HUD and keybinding
+registration.
+
+Multiloader Phase 3 loader-query checkpoint: legacy-data migration now asks the
+installed `ClientPlatform` for mod versions instead of calling Fabric Loader
+directly. The Fabric adapter preserves the existing friendly-version and
+`not_present` behavior, so migration-registry provenance stays compatible while
+Forge/NeoForge can supply native metadata later. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+client command registration/source types.
+
+Multiloader Phase 3 lifecycle/entrypoint checkpoint: common Core, Sort, Search,
+and Catalogue initializers are now plain loader-neutral methods. Fabric-native
+entrypoint wrappers install `FabricClientPlatform`, which supplies end-of-client
+tick registration to Core profile management, InvSearch sampling, and the smoke
+harness through the shared `ClientPlatform` contract. Fabric metadata points to
+the wrappers, leaving common initializers free of Fabric entrypoint and tick
+types. The first build caught explicit source-set filters excluding the new
+module-local platform packages; each module now includes its platform package.
+Verification: PASS `.\gradlew.bat buildAllMods --no-daemon --console=plain`.
+Next boundary: loader environment and installed-mod metadata queries.
+
+Multiloader Phase 3 event-boundary checkpoint: replaced Fabric API's generic
+`Event`/`EventFactory` dependency in the suite-internal namespace, container
+snapshot, and inventory snapshot bus with a small loader-neutral
+`InventorySortEvents.SuiteEvent`. Existing feature registrations and dispatch
+call sites keep the same `register`/`invoker` shape, so this removes loader
+coupling without changing feature behavior. Verification: PASS
+`.\gradlew.bat buildAllMods --no-daemon --console=plain`; next boundary is
+client lifecycle/tick registration.
+
+Multiloader Phases 1-2 checkpoint: Minecraft `1.21.11` is the pilot for Fabric
+Loader `0.18.4`, Forge `61.1.9`, and NeoForge `21.11.42`; disposable builds
+selected Architectury Loom `1.17.491` on the existing Gradle 9.4 / Java 21
+toolchain, with isolated ForgeGradle 6.0.54 on Gradle 8.14.3 retained as a
+fallback. Added repository-controlled loader manifests with Fabric supported
+and Forge/NeoForge candidate-only, empty tuple sets. Release output is now
+`build/release/<loader_id>/<profile_id>/`; native jar verification rejects
+mixed loader metadata; smoke schema v2, mod-list paths, and run paths use
+loader/profile identity; and Modrinth plans record loader id, loader-qualified
+version numbers, and loader-matched dependencies. A clean eight-profile rebuild
+produced exactly 24 jars under `build/release/fabric/` with no legacy flat
+output. Candidate guard verification rejects `-Pminecraft_loader=forge` before
+project evaluation. Verification: PASS disposable unified and isolated build
+spikes; PASS `.\gradlew.bat clean buildAllVersions verifySmokeTestMatrix
+--no-daemon --console=plain`; PASS 24-entry plan-only dry run; PASS unskipped
+`.\gradlew.bat publishModrinthDryRun --no-daemon --console=plain` in 1h 12m
+32s, covering the complete supported Fabric client/server gate and producing 24
+Fabric upload entries across eight unique `3.4.0+fabric-mc<profile>` version
+numbers. No API upload was performed. Next checkpoint: extract narrow
+loader-neutral platform contracts one surface at a time, retaining Fabric
+adapters and running `buildAllMods` after each boundary.
 
 Current local checkpoint: `3.4.0` development has started after the official
 `3.3.0` launch. First InvSort checkpoint: the player-inventory rules grid now

@@ -1,15 +1,26 @@
 # Minecraft Compatibility
 
-Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; release files are now available on Modrinth and CurseForge ([downloads](README.md#downloads)). Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+## 3.5.0 branch coverage
 
-Research date: 2026-06-24; candidate update: 2026-12-11
+The 20 supported groups produce 60 public jars for stable Minecraft releases. Every group builds
+InvSort, InvSearch and InvCatalogue with the same private nested Core.
+See the [3.5.0 rehearsal](gradle/verification/3.5.0-rehearsal.md)
+for every launcher check and the tested artifact hashes.
+Use [the store downloads](README.md#downloads) to check published files.
 
-Both stable versions are now smoke-tested supported profiles.
+| Loader | Stable versions | Groups | Public jars |
+| --- | --- | ---: | ---: |
+| Fabric | 1.20 through 26.4.1 | 9 | 27 |
+| NeoForge | 1.20.2 through 26.4.1 | 10 | 30 |
+| Forge | 1.21.11 | 1 | 3 |
 
-## Recommendation
+NeoForge starts at 1.20.2. The two older 1.20 releases remain Fabric
+only. See [the NeoForge build guide](gradle/neoforge-porting.md) for
+the specific API changes and [the runtime manifest](modules/neoforge/profiles.json)
+for the tested loader pins. Some stable games require beta loader pins.
+Forge remains at 61.1.9 for 1.21.11.
 
-The current supported/publishable profiles cover **Minecraft 1.20.x,
-1.21.x, and 26.x** through smoke-tested compatibility-group jars:
+### Fabric groups
 
 - `1.20` through `1.20.4` are covered by the grouped `1.20-1.20.4` jar.
 - `1.20.5` and `1.20.6` are covered by the grouped `1.20.5-1.20.6` jar.
@@ -19,74 +30,43 @@ The current supported/publishable profiles cover **Minecraft 1.20.x,
 - `1.21.11` is covered by the exact `1.21.11` jar.
 - `26.1`, `26.1.1`, `26.1.2`, and final `26.2` are covered by the grouped
   `26.1-26.2` jar.
-- `26.3-snapshot-1` is covered by a separate snapshot jar.
-- `26.3` and `26.4` have separate exact stable release jars.
+- Stable 26.3 uses SDL input and ships separately.
+- The 26.4 overlay adapts widget, HUD and slot APIs. One build covers 26.4 and 26.4.1.
 
 Do not mark `1.19.x` or older as compatible. Those versions remain out of scope
 because the current UI and rendering code depends on newer Minecraft APIs.
 
-For publishing, build a dedicated compatibility-group jar, launch-test that
-exact jar on every Minecraft version listed by the profile, then list those game
-versions on the Modrinth version entry for that file. Modrinth guidance also
-treats separate files for separate game versions as separate project versions
-rather than extra files on one upload.
+## Release identity and metadata
 
-## Compatibility-Group Build Strategy
+Each group compiles three public feature jars on one anchor. Run every
+advertised version against those exact files and use both loader and
+group in the store version identifiers. [Group definitions](gradle/version-profiles/README.md)
+explain Fabric's remapping boundary, shared compatibility sources and
+the fields in this example.
 
-Multi-version support uses **release compatibility groups** rather than one build
-profile for every Minecraft patch version.
-
-A compatibility-group profile means:
-
-- compile one jar against a selected anchor Minecraft version
-- use a single compat source group for that API shape
-- declare the Fabric `minecraft` dependency range that the jar is intended to
-  support
-- list the exact Modrinth game versions that the same jar has passed smoke
-  testing on
-- collect release jars under a profile/range output folder instead of assuming
-  the output folder is just the anchor Minecraft version
-
-Gradle now supports these profile fields:
-
-Example:
-
-```properties
-profile_id=1.21.6-1.21.11
-minecraft_version=1.21.11
-minecraft_dependency=>=1.21.6 <=1.21.11
-modrinth_game_versions=1.21.6,1.21.7,1.21.8,1.21.9,1.21.10,1.21.11
-compat_group=1.21_late
+~~~properties
+profile_id=1.21.6-1.21.8
+minecraft_version=1.21.6
+minecraft_dependency=>=1.21.6 <=1.21.8
+modrinth_game_versions=1.21.6,1.21.7,1.21.8
+compat_group=1.21.6-1.21.8
 loader_version=0.18.4
 loom_version=1.14-SNAPSHOT
-fabric_api_version=0.141.4+1.21.11
+fabric_api_version=0.128.2+1.21.6
 java_version=21
-```
+~~~
 
-The compile anchor only proves the jar builds against that version's APIs. Before
-listing a range on Modrinth, CI or manual validation must launch-test that exact
-jar on every Minecraft version listed in `modrinth_game_versions`. The current
-CI path launches each public jar standalone plus all public jars together.
-
-If an in-between version fails, split the range into smaller compatibility groups
-instead of publishing an untested or partially compatible range.
-
-Compatibility-specific source can live under:
-
-```text
-src/compat/<compat_group>/client/java/
-src/compat/<compat_group>/client/resources/
-```
-
-The current `1.21.11` profile uses `compat_group=1.21.11`. Compatibility source
-is already used for small API differences such as custom button render hooks and
-dimension id access; shared feature logic should stay in `src/client/java`.
+Only expand an existing group when the packaged suite passes every
+runtime. A source, dependency, metadata or runtime conflict can require
+a split. Never claim the intermediate versions without testing them.
 
 ## Default Development Profile Artifacts
 
 The default development profile remains `1.21.11` so local/push builds stay
-fast on Java 21. These artifacts can be built under `build/release/1.21.11/`
-and are one of the current publish lane groups:
+fast on Java 21. These artifacts can be built under
+`build/release/<fabric|forge|neoforge>/1.21.11/`
+with one build per loader. The Minecraft constraints in the table are
+for Fabric. The native Forge and NeoForge files declare the exact game.
 
 | Jar | Mod id | Minecraft dependency | Java dependency |
 | --- | --- | --- | --- |
@@ -100,14 +80,14 @@ install combinations.
 ## Current Supported Compatibility Artifacts
 
 The supported profiles build public release jars under
-`build/release/<profile_id>/`. Each profile contains the three public feature
-jars:
+`build/release/<loader_id>/<profile_id>/`. Each profile contains the three
+public feature jars:
 
 - `inventory-sort-<mod_version>.jar`
 - `inventory-search-<mod_version>.jar`
 - `inventory-catalogue-<mod_version>.jar`
 
-Current supported profile metadata:
+Current supported Fabric profile metadata:
 
 | Profile | Minecraft dependency | Java dependency | Smoke-tested game versions |
 | --- | --- | --- | --- |
@@ -118,10 +98,17 @@ Current supported profile metadata:
 | `1.21.9-1.21.10` | `>=1.21.9 <=1.21.10` | `>=21` | `1.21.9`, `1.21.10` |
 | `1.21.11` | `~1.21.11` | `>=21` | `1.21.11` |
 | `26.1-26.2` | `>=26.1 <=26.2` | `>=25` | `26.1`, `26.1.1`, `26.1.2`, `26.2` |
-| `26.3-snapshot-1` | `~26.3-` | `>=25` | `26.3-snapshot-1` |
+| 26.3 | =26.3 | >=25 | 26.3 |
+| 26.4-26.4.1 | >=26.4 <=26.4.1 | >=25 | 26.4, 26.4.1 |
 
 All current supported groups passed automated client smoke launches as
 Sort-only, Search-only, Catalogue-only, and all-three installs.
+
+The NeoForge candidate matrix covered all four client installs and
+the optional Search dedicated server on each of 24 games. See the
+[verified runtime evidence](gradle/verification/neoforge-candidates.json)
+and [reproduction steps](gradle/neoforge-porting.md). The same four
+installations and Search server are required on Forge 1.21.11.
 
 ## Previously Published 3.0.0 Compatibility Artifacts
 
@@ -142,19 +129,16 @@ All `3.0.0` compatibility groups passed automated client smoke launches as
 Sort-only, Search-only, Catalogue-only, and all-three installs before being
 published.
 
-Smoke-test records live in `gradle/smoke-tests.json`. CI runs
-`verifySmokeTestMatrix` and `smokeTestValidationClients`: supported profiles
-must have passing records and exact-runtime launches before publishing.
+## Compile probe method
 
-## Compile Probe Method
+[Smoke history](gradle/smoke-tests.json) records promotion eligibility.
+The manual workflow rebuilds and launches every selected group and
+checks every installation against the actual artifacts. See
+[launcher checks](gradle/smoke-tests.md) for the complete gate.
 
-The matrix below combines the original compile probes with the final
-compatibility-group validation. Each target used:
-
-- Fabric Loader `0.18.4`
-- Loom `1.14-SNAPSHOT`
-- the latest Fabric API artifact found for that Minecraft version
-- the Java major version reported by Mojang version metadata
+The original Fabric probes used Loader 0.18.4 and Loom 1.14 for 1.20
+and 1.21. The 26.x builds use a different non-remapping plugin. See
+the exact runtime profiles for the current pins.
 
 Probe command:
 
@@ -173,7 +157,9 @@ Final validation commands:
 
 | Minecraft | Java | Compile result | Notes |
 | --- | ---: | --- | --- |
-| 26.3-snapshot-1 | 25 | PASS | Covered by exact `26.3-snapshot-1` profile using the shared `26.x` overlay. Automated client smoke launch passed. |
+| 26.4.1 | 25 | PASS | Grouped with 26.4. |
+| 26.4 | 25 | PASS | Anchor for 26.4 through 26.4.1. |
+| 26.3 | 25 | PASS | Separate stable profile. |
 | 26.2 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
 | 26.1.2 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
 | 26.1.1 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
@@ -205,13 +191,12 @@ Final validation commands:
 
 ## Porting Implications
 
-- `1.20.x`, `1.21.x`, final `26.2`, and `26.3-snapshot-1` are now covered by
-  smoke-passed supported compatibility groups for the `3.4.0` publish lane.
-- Future candidate groups should stay in `candidate_minecraft_version_profiles`
-  until their exact runtime smoke tests pass, then move to
-  `supported_minecraft_version_profiles` before publishing.
+- Check exact stable releases against Mojang's manifest before expanding any group.
+- Future candidate groups should stay in their loader manifest's
+  `candidate_minecraft_version_profiles` until their exact runtime smoke tests
+  pass, then move to `supported_minecraft_version_profiles` before publishing.
 - `26.x` uses Java 25 and the non-remapping Fabric Loom lane.
-- `1.20.5` and newer use Java 21. `1.20` through `1.20.4` use Java 17.
+- `1.20.5` through 1.21.11 use Java 21. `1.20` through `1.20.4` use Java 17.
 - `1.19.x` remains a larger backport because the current UI code depends
   heavily on newer rendering and widget APIs.
 

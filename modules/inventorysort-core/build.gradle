@@ -6,52 +6,57 @@ loom {
 	mods {
 		"inventorysort_core" {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+			if (rootProject.minecraft_loader == 'fabric') {
+				sourceSet sourceSets.client
+			}
 		}
 	}
 }
 
 sourceSets {
-	client {
-		java {
+	def loaderClientSourceSet = rootProject.minecraft_loader == 'fabric' ? client : main
+	loaderClientSourceSet.java {
+			if (rootProject.minecraft_loader != 'fabric') {
+				srcDir 'src/client/java'
+			}
 			srcDir rootProject.file("src/client/java")
 			include "tempeststudios/inventorysort/api/**"
 			include "tempeststudios/inventorysort/core/**"
+			include "tempeststudios/inventorysort/core/platform/**"
 			include "tempeststudios/inventorysort/compat/core/**"
-			include "tempeststudios/inventorysort/ContainerIdentity.java"
-			include "tempeststudios/inventorysort/ContainerPositionCapture.java"
-			include "tempeststudios/inventorysort/InventorySortContainerContext.java"
-			include "tempeststudios/inventorysort/InventorySortDrawContext.java"
-			include "tempeststudios/inventorysort/InventorySortDrawContexts.java"
-			include "tempeststudios/inventorysort/InventorySortCategories.java"
-			include "tempeststudios/inventorysort/InvUi.java"
-			include "tempeststudios/inventorysort/InventorySortHitboxButton.java"
-			include "tempeststudios/inventorysort/InventorySortCoreClient.java"
-			include "tempeststudios/inventorysort/InventorySortSmokeTest.java"
-			include "tempeststudios/inventorysort/ItemStackIdentity.java"
-			include "tempeststudios/inventorysort/LegacyDataMigration.java"
-			include "tempeststudios/inventorysort/InventorySortIconButton.java"
-			include "tempeststudios/inventorysort/InventorySortIconButtonRenderer.java"
-			include "tempeststudios/inventorysort/InventorySortModalIconButton.java"
-			include "tempeststudios/inventorysort/InventorySortModalIconButtonRenderer.java"
-			include "tempeststudios/inventorysort/InventorySortTextButton.java"
-			include "tempeststudios/inventorysort/InventorySortTextButtonRenderer.java"
-			include "tempeststudios/inventorysort/InventorySortUIUtils.java"
-			include "tempeststudios/inventorysort/PlayerInventorySnapshot.java"
-			include "tempeststudios/inventorysort/RecipeBookAwareButtonScreen.java"
-			include "tempeststudios/inventorysort/ServerWorldProfileHud.java"
-			include "tempeststudios/inventorysort/ServerWorldProfileManager.java"
-			include "tempeststudios/inventorysort/ServerWorldProfileScreen.java"
-			include "tempeststudios/inventorysort/TempestStudiosData.java"
-			include "tempeststudios/inventorysort/TrackingNamespace.java"
-			include "tempeststudios/inventorysort/WorldProfileCommands.java"
-			include "tempeststudios/inventorysort/mixin/AbstractContainerMenuInvoker.java"
-			include "tempeststudios/inventorysort/mixin/AbstractContainerScreenAccessor.java"
-			include "tempeststudios/inventorysort/mixin/AbstractContainerScreenInvoker.java"
-			include "tempeststudios/inventorysort/mixin/AbstractRecipeBookScreenMixin.java"
-			include "tempeststudios/inventorysort/mixin/ContainerTrackingMixin.java"
-			include "tempeststudios/inventorysort/mixin/MultiPlayerGameModeMixin.java"
-			include "tempeststudios/inventorysort/mixin/ScreenAccessor.java"
-		}
+			include "tempeststudios/inventorysort/core/client/ContainerIdentity.java"
+			include "tempeststudios/inventorysort/core/client/ContainerPositionCapture.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortContainerContext.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortDrawContext.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortDrawContexts.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortCategories.java"
+			include "tempeststudios/inventorysort/core/client/InvUi.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortHitboxButton.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortCoreClient.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortSmokeTest.java"
+			include "tempeststudios/inventorysort/core/client/ItemStackIdentity.java"
+			include "tempeststudios/inventorysort/core/client/LegacyDataMigration.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortIconButton.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortIconButtonRenderer.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortModalIconButton.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortModalIconButtonRenderer.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortTextButton.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortTextButtonRenderer.java"
+			include "tempeststudios/inventorysort/core/client/InventorySortUIUtils.java"
+			include "tempeststudios/inventorysort/core/client/PlayerInventorySnapshot.java"
+			include "tempeststudios/inventorysort/core/client/RecipeBookAwareButtonScreen.java"
+			include "tempeststudios/inventorysort/core/client/ServerWorldProfileHud.java"
+			include "tempeststudios/inventorysort/core/client/ServerWorldProfileManager.java"
+			include "tempeststudios/inventorysort/core/client/ServerWorldProfileScreen.java"
+			include "tempeststudios/inventorysort/core/client/TempestStudiosData.java"
+			include "tempeststudios/inventorysort/core/client/TrackingNamespace.java"
+			include "tempeststudios/inventorysort/core/client/WorldProfileCommands.java"
+			include "tempeststudios/inventorysort/core/mixin/AbstractContainerMenuInvoker.java"
+			include "tempeststudios/inventorysort/core/mixin/AbstractContainerScreenAccessor.java"
+			include "tempeststudios/inventorysort/core/mixin/AbstractContainerScreenInvoker.java"
+			include "tempeststudios/inventorysort/core/mixin/AbstractRecipeBookScreenMixin.java"
+			include "tempeststudios/inventorysort/core/mixin/ContainerTrackingMixin.java"
+			include "tempeststudios/inventorysort/core/mixin/MultiPlayerGameModeMixin.java"
+			include "tempeststudios/inventorysort/core/mixin/ScreenAccessor.java"
 	}
 }

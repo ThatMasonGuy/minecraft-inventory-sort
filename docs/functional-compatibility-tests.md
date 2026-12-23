@@ -1,7 +1,12 @@
 # Stable 26.3 / 26.4 compatibility acceptance
 
-These are **candidate** profiles. Passing the headless tests does not promote
-them or permit publishing.
+Use the repository wrapper on JDK 25 for the headless assertions. Gradle supplies
+the selected Minecraft classpath and creates a fresh data directory for each run.
+
+```powershell
+.\gradlew.bat functionalChecks "-Pminecraft_version_profile=26.3" --no-daemon --console=plain
+.\gradlew.bat functionalChecks "-Pminecraft_version_profile=26.4" --no-daemon --console=plain
+```
 
 ## Headless feature checks
 
@@ -29,35 +34,54 @@ network synchronization or live sorting success.
 
 ## Gradle release packaging and existing smoke launch gate
 
-Use Java 25 and an installed Gradle 9.8.0 for the candidate lanes. The repo's
-historical wrapper remains 9.4.0 for older already-published profiles; the
-optional executable property is used for nested candidate builds/launches
-without changing old wrappers.
+Use the checked-in wrapper with JDK 25. See [smoke tests](../gradle/smoke-tests.md)
+for the four client installs and optional InvSearch server. A successful
+headless test alone never promotes a new profile.
 
-```bash
-G=/path/to/gradle-9.8.0/bin/gradle
-"$G" -Pminecraft_version_profile=26.3 buildAllMods --no-daemon --console=plain
-"$G" -Pminecraft_version_profile=26.4 buildAllMods --no-daemon --console=plain
-# Requires a permitted GUI or Xvfb environment, not the restricted Dot sandbox.
-"$G" -Pminecraft_version_profile=26.4 -Pinventorysort_gradle_executable="$G" smokeTestSelectedClients \
-  -Pinventorysort_smoke_profiles=26.3,26.4 -Pinventorysort_smoke_xvfb=true --no-daemon --console=plain
+## Packaged Fabric and NeoForge gameplay on a vanilla server
+
+Use Java 25 to run Gradle and set `JAVA_HOME_21_X64` to JDK 21.
+From the repository root, supply an already accepted disposable EULA file.
+
+```powershell
+.\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21-1.21.5" --no-daemon --console=plain
+python -B scripts/gameplay.py --eula modules/smokelaunch/run/eula.txt
 ```
 
-Run targeted InvSearch server checks for each exact candidate after packaged
-builds:
+For NeoForge see [the installed launcher](../gradle/neoforge-porting.md).
+Both release workers exercise gameplay first, then run the four client
+installs and one dedicated Search server for each game in the group.
+The Python runner passes the ephemeral address and test phase in the
+test process environment. The client verifies its actual connected
+socket against 127.0.0.1 and that exact port before changing inventory.
 
-```bash
-"$G" -Pminecraft_version_profile=26.3 -Pinventorysort_gradle_executable="$G" smokeTestInventorySearchServer --no-daemon --console=plain
-"$G" -Pminecraft_version_profile=26.4 -Pinventorysort_gradle_executable="$G" smokeTestInventorySearchServer --no-daemon --console=plain
-```
+The test downloads the official 1.21.1 server with Mojang manifest hashes,
+binds to loopback and allowlists only the offline test account. It stages
+the three packaged jars and a separate client probe. The server seeds a
+diamond in the hotbar and two stone stacks separated by gaps and four logs.
+The client opens a real survival inventory, calls the same sort operation
+as the button, checks the protected diamond, compacted order, merged stone,
+empty cursor, Search count and deduplicated Catalogue. A second client JVM
+must see the server's saved inventory and read the same catalogue back.
+Logs and the disposable world stay under `build/gameplay-*`. The probe
+is outside the public source sets. This test supplies the action directly.
+Manual mouse input and layout review remain separate.
 
-Regress the existing 26.2 and snapshot profile adapters and older
-publish lane before promoting any candidates, selecting compatible Gradle
-versions. The ordinary full local matrix is not a substitute for targeted
-functional gameplay tests and should not be run in artifact-heavy GitHub
-Actions simply to work around a cloud environment restriction.
+## Focused hosted check
 
-## In-game functional acceptance (not yet automated)
+For a quick Linux reproduction dispatch the same 1.21.1 test alone.
+The task uses the selected loader's 1.21.1 group and ignores the profile
+and smoke filters. It supports Fabric and NeoForge. The job uses the
+three release jars, two client processes, one stock server and no store
+credentials. Download gameplay-<loader>-<attempt> for the evidence.
+A passing diagnostic cannot substitute for a complete release worker.
+
+~~~powershell
+gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=fabric
+gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=neoforge
+~~~
+
+## Additional in-game acceptance
 
 Create a disposable, seeded creative/survival test world and use the exact
 packaged candidate JARs. Test each feature alone, then all three together:

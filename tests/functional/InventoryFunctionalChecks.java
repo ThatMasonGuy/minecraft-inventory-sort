@@ -14,7 +14,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import tempeststudios.inventorysort.compat.core.KeyboardInputCompat;
 import tempeststudios.inventorysort.compat.sort.ContainerClickCompat;
-import tempeststudios.inventorysort.mixin.AbstractContainerScreenInvoker;
+import tempeststudios.inventorysort.core.mixin.AbstractContainerScreenInvoker;
+import tempeststudios.inventorysort.core.client.InventorySortCategories;
+import tempeststudios.inventorysort.core.client.ItemStackIdentity;
+import tempeststudios.inventorysort.sort.client.InventorySorter;
+import tempeststudios.inventorysort.sort.client.SortRuleStore;
+import tempeststudios.inventorysort.search.client.ItemLocationTracker;
+import tempeststudios.inventorysort.catalogue.client.CatalogStore;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -30,11 +36,11 @@ import java.util.Map;
  */
 public final class InventoryFunctionalChecks {
     public static void main(String[] args) throws Exception {
-        if (!System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("linux")
-                || !Boolean.getBoolean("inventorysort.isolatedFunctionalTest")) {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        if (!(os.contains("linux") || os.startsWith("windows")) || !Boolean.getBoolean("inventorysort.isolatedFunctionalTest")) {
             throw new IllegalStateException("Use an isolated test working directory and XDG_DATA_HOME");
         }
-        String dataHome = System.getenv("XDG_DATA_HOME");
+        String dataHome = System.getenv(os.startsWith("windows") ? "APPDATA" : "XDG_DATA_HOME");
         if (dataHome == null || !Files.isDirectory(Path.of(dataHome))) {
             throw new IllegalStateException("Missing isolated XDG_DATA_HOME");
         }
@@ -150,7 +156,7 @@ public final class InventoryFunctionalChecks {
         System.out.println("PASS InvSearch snapshot replacement and identity");
     }
 
-    private static void catalogueSnapshot() {
+    private static void catalogueSnapshot() throws Exception {
         CatalogStore store = CatalogStore.getInstance();
         String plainKey = ItemStackIdentity.key(new ItemStack(Items.STONE));
         String variantKey = ItemStackIdentity.key(namedStone());
@@ -163,6 +169,11 @@ public final class InventoryFunctionalChecks {
         check(store.locationCount() == 2, "no duplicate location");
         Map<String, Integer> totals = store.aggregateTotals();
         check(totals.get(plainKey) == 9 && totals.get(variantKey) == 2, "correct totals after replacement");
+        store.save();
+        var constructor = CatalogStore.class.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        store = constructor.newInstance();
+        check(store.locationCount() == 2 && store.aggregateTotals().equals(totals), "catalogue survived reload");
         check(Files.isDirectory(store.catalogDirectory()), "catalogue data folder exists");
         System.out.println("PASS InvCatalogue deduplication and item totals");
     }

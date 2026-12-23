@@ -1,9 +1,49 @@
 # Smoke Test Matrix
 
-Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+## Release gate for 3.5.0
+
+Run from the repository root with Python 3.11+, Gradle on Java 25 and
+JAVA_HOME_17_X64, JAVA_HOME_21_X64 and JAVA_HOME_25_X64 defined. For
+Forge the validator selects Java 21. Provide the accepted disposable
+server EULA for the installed NeoForge or gameplay tests.
+
+~~~powershell
+python -B scripts/validate.py 26.4-26.4.1
+python -B scripts/validate.py forge-1.21.11
+python -B scripts/validate.py neoforge-1.21.11 --jobs 2 --eula modules/smokelaunch/run/eula.txt
+python -B scripts/artifacts.py neoforge-1.21.11 --with-logs
+~~~
+
+The release worker compiles one anchor and checks the nested Core,
+loader-specific classes, exact metadata, mixin classes, bytecode and
+three public files. Every game gets Sort, Search, Catalogue, the combined
+client and a dedicated Search server. The two groups covering 1.21.1
+also run the vanilla gameplay and reconnect test. The report in
+build/smoke-logs/<loader>/<group> binds the expected games, loader pins,
+installation sets and logs to the staged SHA-256. A build alone or a
+filtered diagnostic does not produce a complete report. Run with
+--build-only to check packaging. For candidate runtimes follow
+[the NeoForge guide](neoforge-porting.md). Run Fabric launchers serially in one
+checkout. Loom shares a launch configuration even across exact runtime
+profiles. For parallel runs use isolated checkouts like the workflow.
+
+For each group containing 1.21.1, the gameplay subdirectory includes the
+stock server log, both client logs and sha256.json. The validator and
+publisher recheck both joins, both pass results, the server shutdown
+and the three tested feature hashes. Missing evidence stops delivery.
+
+
+## History and eligibility
+
+The earlier [Fabric 26.3](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849)
+and [26.4](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491)
+client checks and server runs 48721531657 and 48721501635 were for
+3.4.1. Subsequent builds test the 26.4 jar on 26.4 and 26.4.1.
 
 `gradle/smoke-tests.json` records client launch smoke-test status for each
-release compatibility profile.
+loader/release compatibility profile. Schema version 2 keys every record as
+`<loader_id>/<profile_id>` and repeats `loader_id` inside the record so
+different loaders can never share evidence accidentally.
 
 Status meanings:
 
@@ -12,7 +52,9 @@ Status meanings:
   client launch smoke test.
 - `fail`: this Minecraft version has been tested and currently fails.
 
-Only profiles listed in `supported_minecraft_version_profiles` are publishable.
+Only profiles listed in the selected loader manifest's
+`supported_minecraft_version_profiles` are publishable, and only loaders listed
+in `supported_minecraft_loaders` may configure a production build.
 `verifySmokeTestMatrix` fails if any supported profile/version is missing a
 passing smoke record. Profiles listed in `candidate_minecraft_version_profiles`
 must be present in the matrix, but may stay `pending` or `fail` while they are
@@ -21,8 +63,8 @@ not publishable.
 `smokeTestValidationClients` launches exact Minecraft runtimes with the packaged
 release jars for every supported and candidate profile. `smokeTestSupportedClients`
 launches the same install combinations for supported/publishable profiles only,
-which is the gate used before publishing. Each profile/game version is launched
-as:
+while the store workflow uses scripts/validate.py. Each game has the
+following client installs.
 
 - Inventory Sort only
 - Inventory Search only
@@ -46,7 +88,7 @@ the optional server entrypoint to load, and fails unless the server log contains
 `INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`.
 
 `smokeTestInventorySearchSupportedServers` runs that server check for every
-supported profile and is part of `publishValidation`.
+supported group. Local publishValidation checks its selected groups.
 `smokeTestInventorySearchValidationServers` runs it for every supported and
 candidate profile and is part of `ciValidation`.
 
@@ -56,12 +98,20 @@ If the client stops producing ticks before the pass marker, it logs
 outer Gradle smoke task running indefinitely. The default watchdog window is
 180 seconds and can be overridden with
 `-Dinventorysort.smokeTimeoutSeconds=<seconds>` when debugging timing issues.
-The outer Gradle `Exec` smoke task also has a 300-second timeout, configurable
+The outer Gradle `Exec` smoke task has a 300-second timeout (600 seconds for
+Forge's first-run workspace cost), configurable
 with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
 process cannot hold a GitHub runner until the workflow-level timeout.
 
-Normal push/PR builds intentionally run only `buildAllMods` for the default
-profile. Use local full smoke testing only when you specifically need it; the
+Normal push/PR builds use scripts/validate.py with --build-only for
+1.21.11 on each loader. This includes the recursive jar inspection.
+When a GitHub worker sees a Maven Central GET or HEAD return HTTP 429
+during dependency resolution, it pauses for 60 seconds, then 120
+seconds before a final build attempt. This is limited to the pre-launch
+build. A launch, assertion failure or upload is never repeated by this
+handler. Forge root smoke tasks delegate to the native
+ForgeGradle harness under `forge/`. Fabric uses Loom and NeoForge uses the installed launcher.
+Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility
 validation` workflow can run `smokeTestSelectedClients` with specific
@@ -92,13 +142,16 @@ Accepted install set ids are `inventorysort-only`, `inventorysearch-only`,
 use `--no-daemon` by default; for local timing experiments, pass
 `-Pinventorysort_smoke_nested_no_daemon=false`.
 
-After a candidate profile passes client smoke testing on every version in
-`modrinth_game_versions`, update its records to `pass`. To make that profile
-publishable, move it from `candidate_minecraft_version_profiles` to
-`supported_minecraft_version_profiles`, then run the manual Modrinth publish
-workflow or `.\gradlew.bat ciValidation` if you explicitly want local proof.
+Before promotion, record passes on every runtime, including the Search
+server. Move the passing range from the loader's candidate list into the
+supported list. Rebuild with release metadata and repeat the complete
+validation. Never publish candidate jars or a standalone Core.
 
-For Linux/headless CI:
+Run a single [hosted gameplay check](../docs/functional-compatibility-tests.md#focused-hosted-check)
+for issues with inventory actions. Use the
+[release workflow](modrinth-publishing.md) for proof on the whole suite.
+
+For headless Fabric CI use the following command.
 
 ```bash
 ./gradlew ciValidation -Pinventorysort_smoke_xvfb=true --no-daemon --console=plain

@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="inventorysearch"
+version="${version}"
+displayName="Inventory Search"
+authors="Tempest Studios"
+logoFile="assets/inventory-sort/invsearch.jpg"
+description='''Find items across your inventory and known storage locations with a clean in-game search.'''
+
+[[mixins]]
+config="inventorysearch.mixins.json"
+
+[[dependencies.inventorysearch]]
+modId="inventorysort_core"
+mandatory=true
+versionRange="[${version},)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.inventorysearch]]
+modId="forge"
+mandatory=true
+versionRange="[${loader_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.inventorysearch]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

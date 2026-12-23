@@ -3,7 +3,7 @@ package tempeststudios.inventorysort.api;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.DispenserMenu;
-import tempeststudios.inventorysort.mixin.AbstractContainerScreenAccessor;
+import tempeststudios.inventorysort.core.mixin.AbstractContainerScreenAccessor;
 
 import java.util.ArrayList;
 import java.util.Collections;

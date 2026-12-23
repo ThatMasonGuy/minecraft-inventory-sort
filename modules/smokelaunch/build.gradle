@@ -2,41 +2,124 @@ base {
 	archivesName = 'inventory-smoke-launcher'
 }
 
+// Keep the optional gameplay probe out of ordinary smoke launcher outputs.
+layout.buildDirectory.set(layout.projectDirectory.dir("build/smoke/${rootProject.minecraft_version_profile}"))
+
 sourceSets {
 	main {
 		java.setSrcDirs([])
 		resources.setSrcDirs([])
 	}
-	client {
-		java.setSrcDirs([])
-		resources.setSrcDirs([])
+	if (rootProject.minecraft_loader == 'fabric') {
+		client {
+			java.setSrcDirs([])
+			resources.setSrcDirs([])
+		}
+	}
+}
+
+def serverSandbox = layout.projectDirectory.dir('run').asFile
+if (rootProject.minecraft_loader == 'fabric' && rootProject.findProperty('inventorysort_smoke_mods') &&
+        !rootProject.findProperty('invsuite_loopback')) {
+    def sandboxes = layout.buildDirectory.dir('runs').get().asFile
+    def clientSandbox = new File(sandboxes, 'client')
+    serverSandbox = new File(sandboxes, 'server')
+    [clientSandbox, serverSandbox].each { it.mkdirs() }
+    loom.runs.client.runDir = relativePath(clientSandbox)
+    loom.runs.server.runDir = relativePath(serverSandbox)
+    new File(clientSandbox, 'options.txt').text = 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\nrenderDistance:2\n'
+}
+
+def preparePackagedSmokeMods = { Task task, Object smokeMods ->
+	task.doFirst {
+		def smokeModValue = smokeMods.toString()
+		def smokeModFiles = smokeModValue.startsWith('@')
+				? rootProject.file(smokeModValue.substring(1)).readLines().findAll { !it.isBlank() }.collect { rootProject.file(it) }
+				: [rootProject.file(smokeModValue)]
+		def missingSmokeMods = smokeModFiles.findAll { !it.isFile() }
+		if (!missingSmokeMods.isEmpty()) {
+			throw new GradleException("Missing packaged smoke-test mods: ${missingSmokeMods}")
+		}
+		layout.buildDirectory.dir('classes/java/main').get().asFile.mkdirs()
+		def resourcesDirectory = layout.buildDirectory.dir('resources/main').get().asFile
+		def smokeMetadata = new File(resourcesDirectory, 'META-INF/neoforge.mods.toml')
+		smokeMetadata.parentFile.mkdirs()
+		smokeMetadata.text = '''license="LGPL-3.0-only"
+
+[[mods]]
+modId="inventorysort_smokelaunch"
+version="1"
+displayName="Inventory Sort Smoke Launcher"
+description=''' + "'''Disposable packaged-jar smoke-test harness.'''" + '''
+'''
+		def modsDirectory = layout.projectDirectory.dir('run/mods').asFile
+		project.delete(modsDirectory)
+		project.copy {
+			from smokeModFiles
+			into modsDirectory
+		}
 	}
 }
 
 tasks.matching { it.name == 'runClient' }.configureEach {
 	def smokeMods = rootProject.findProperty('inventorysort_smoke_mods')
 	if (smokeMods != null && !smokeMods.toString().isBlank()) {
-		jvmArgs("-Dfabric.addMods=${smokeMods}")
+		if (rootProject.minecraft_loader == 'fabric') {
+			jvmArgs("-Dfabric.addMods=${smokeMods}")
+		} else {
+			preparePackagedSmokeMods(delegate, smokeMods)
+		}
 	}
 }
 
 tasks.matching { it.name == 'runServer' }.configureEach {
 	def smokeMods = rootProject.findProperty('inventorysort_smoke_mods')
 	if (smokeMods != null && !smokeMods.toString().isBlank()) {
-		jvmArgs("-Dfabric.addMods=${smokeMods}")
+		if (rootProject.minecraft_loader == 'fabric') {
+			jvmArgs("-Dfabric.addMods=${smokeMods}")
+		} else {
+			preparePackagedSmokeMods(delegate, smokeMods)
+		}
 	}
 	if ((rootProject.findProperty('inventorysearch_server_smoke_test') ?: 'false').toString().toBoolean()) {
 		jvmArgs('-Dinventorysearch.serverSmokeTest=true')
 		args('nogui')
 	}
 	doFirst {
-		def runDir = project.layout.projectDirectory.dir('run').asFile
+		def runDir = serverSandbox
 		runDir.mkdirs()
+		project.delete(new File(runDir, 'InventorySearchSmoke'))
 		new File(runDir, 'eula.txt').text = 'eula=true' + System.lineSeparator()
 		new File(runDir, 'server.properties').text = [
+				'server-ip=127.0.0.1',
+				'use-native-transport=false',
 				'online-mode=false',
 				'server-port=0',
 				'level-name=InventorySearchSmoke'
 		].join(System.lineSeparator()) + System.lineSeparator()
 	}
+}
+
+// The probe can compile against the feature APIs. Only the packaged jars supply them at runtime.
+def loopback = providers.gradleProperty('invsuite_loopback').orNull
+if (loopback) {
+    if (rootProject.minecraft_loader != 'fabric' || rootProject.minecraft_version != '1.21.1'
+            || !(loopback ==~ /127[.]0[.]0[.]1:[0-9]{1,5}/)) {
+        throw new GradleException('Use the 1.21.1 loopback test launcher')
+    }
+    layout.buildDirectory.set(project.layout.projectDirectory.dir('build/gameplay'))
+    sourceSets.client.java.srcDirs(rootProject.file('tests/gameplay/shared'), rootProject.file('tests/gameplay/fabric'))
+    sourceSets.client.resources.srcDir(rootProject.file('tests/gameplay/resources'))
+    sourceSets.client.compileClasspath += files(['inventorysort-core', 'inventorysort', 'inventorysearch', 'inventorycatalogue'].collect {
+        project(":${it}").sourceSets.client.output
+    })
+    def sandbox = layout.buildDirectory.dir("loopback-${loopback.split(':').last()}").get().asFile
+    loom.runs.client.runDir = relativePath(sandbox)
+    tasks.named('runClient') {
+        sandbox.mkdirs()
+        new File(sandbox, 'options.txt').text = 'version:3955\nonboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nmaxFps:30\nrenderDistance:2\n'
+        timeout.set(java.time.Duration.ofSeconds(180))
+        args '--width', '520', '--height', '320'
+        args '--quickPlayMultiplayer', loopback, '--username', 'InvSuiteTest'
+    }
 }

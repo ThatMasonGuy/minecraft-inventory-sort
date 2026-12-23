@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="LGPL-3.0-only"
+clientSideOnly=true
+
+[[mods]]
+modId="inventorysort"
+version="${version}"
+displayName="Inventory Sort"
+authors="Tempest Studios"
+logoFile="assets/inventory-sort/invsort.jpg"
+description='''Quickly sort Minecraft inventories and containers into a clean, predictable order.'''
+
+[[mixins]]
+config="inventorysort.mixins.json"
+
+[[dependencies.inventorysort]]
+modId="inventorysort_core"
+mandatory=true
+versionRange="[${version},)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.inventorysort]]
+modId="forge"
+mandatory=true
+versionRange="[${loader_version},)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.inventorysort]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="CLIENT"

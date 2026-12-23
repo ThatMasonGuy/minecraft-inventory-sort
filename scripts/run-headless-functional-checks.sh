@@ -37,7 +37,10 @@ sources += [p for p in compat_client.rglob("*.java") if p.relative_to(compat_cli
 if overlay_client:
     sources += list(overlay_client.rglob("*.java"))
 sources += list((compat / "inventorysearch/main/java").rglob("*.java"))
-sources += list(Path("modules").rglob("src/main/java/**/*.java"))
+for module in Path("modules").glob("inventory*"):
+    for side in ("main", "client"):
+        sources += list((module / "src" / side / "java").rglob("*.java"))
+sources = [p for p in sources if not {"forge", "neoforge"}.intersection(p.parts)]
 sources += list(Path("tests/functional").rglob("*.java"))
 # Quote spaces so javac's @argfile parser can handle Windows-style folders
 # when invoked from a compatible shell.

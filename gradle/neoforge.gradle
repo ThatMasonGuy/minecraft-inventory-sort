@@ -1,0 +1,123 @@
+// Route the familiar root tasks to the isolated ModDevGradle project.
+plugins { id 'base' }
+
+interface NativeRunner {
+    @javax.inject.Inject
+    org.gradle.process.ExecOperations getCommands()
+}
+
+def runner = objects.newInstance(NativeRunner)
+def manifest = new Properties()
+file('gradle/loader-profiles/neoforge.properties').withInputStream { manifest.load(it) }
+def groups = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+def supported = manifest.supported_minecraft_version_profiles.tokenize(',')
+def pending = manifest.candidate_minecraft_version_profiles.tokenize(',')
+def requested = providers.gradleProperty('minecraft_version_profile').getOrElse('1.21.11')
+def python = providers.gradleProperty('python').getOrElse('python')
+def checkGroups = tasks.register('verifyLoaderProfiles', Exec) {
+    commandLine python, '-B', '-c', "import sys; sys.path.insert(0, 'scripts'); from profiles import supported_groups; print(list(supported_groups()))"
+    doFirst {
+        if ((supported + pending).toSet() != groups.keySet() || supported.intersect(pending)) {
+            throw new GradleException('NeoForge manifest and runtime groups disagree')
+        }
+    }
+}
+tasks.register('verifySmokeTestMatrix') { dependsOn checkGroups }
+tasks.register('printVersionProfile') {
+    doLast {
+        if (!groups[requested]) throw new GradleException("Unknown NeoForge group $requested")
+        println "NeoForge $requested on Java ${groups[requested].java}, anchor ${groups[requested].anchor}"
+        println groups[requested].runtimes
+    }
+}
+
+def selectedGames = providers.gradleProperty('inventorysort_smoke_game_versions').getOrElse('').tokenize(',')
+def registerCheck = { String taskName, List labels, boolean buildOnly, List cases ->
+    tasks.register(taskName) {
+        group = buildOnly ? 'build' : 'verification'
+        dependsOn checkGroups
+        doLast {
+            def games = taskName in ['smokeTestSelectedClients', 'smokeTestInventorySearchServer'] ? selectedGames : []
+            if (!supported.containsAll(labels)) throw new GradleException("Use a supported group from $supported")
+            def unknown = games - labels.collectMany { groups[it].runtimes.keySet() }
+            if (unknown) throw new GradleException("Games outside the selected NeoForge groups: $unknown")
+            def matched = false
+            labels.each { label ->
+                def exact = games.intersect(groups[label].runtimes.keySet())
+                if (cases && games && !exact) return
+                matched = true
+                def args = [python, '-B', 'scripts/validate.py', "neoforge-$label"]
+                if (buildOnly || cases) args.add('--build-only')
+                runner.commands.exec { commandLine args }
+                if (cases) {
+                    def prepare = [python, '-B', 'modules/neoforge/prepare.py']
+                    def test = [python, '-B', 'modules/neoforge/smoke.py', label, '--staged', '--cases'] + cases
+                    prepare += exact ? ['--games'] + exact : ['--profile', label]
+                    if (exact) test += ['--games'] + exact
+                    runner.commands.exec { commandLine prepare }
+                    runner.commands.exec { commandLine test }
+                }
+            }
+            if (!matched) throw new GradleException('No matching NeoForge tests')
+        }
+    }
+}
+def selected = providers.gradleProperty('inventorysort_smoke_profiles').getOrElse('').tokenize(',')
+if (!selected) selected = selectedGames ? supported : [requested]
+def clients = ['inventorysort-only', 'inventorysearch-only', 'inventorycatalogue-only', 'all-public']
+def installs = providers.gradleProperty('inventorysort_smoke_install_sets').getOrElse('').tokenize(',') ?: clients
+if (!clients.containsAll(installs)) throw new GradleException("Use client install sets from $clients")
+registerCheck('buildAllMods', [requested], true, [])
+registerCheck('buildAllVersions', supported, true, [])
+registerCheck('smokeTestSelectedClients', selected, false, installs)
+registerCheck('smokeTestInventorySearchServer', [requested], false, ['server'])
+registerCheck('smokeTestSupportedClients', supported, false, clients)
+registerCheck('smokeTestInventorySearchSupportedServers', supported, false, ['server'])
+registerCheck('verifySupportedNeoForge', supported, false, [])
+
+// Pending profiles always use the candidate output tree, even during a local matrix run.
+def wrapper = file(System.getProperty('os.name').startsWith('Windows') ? 'gradlew.bat' : 'gradlew')
+def validationTask = { String name, String supportedTask, List cases ->
+    tasks.register(name) {
+        group = cases ? 'verification' : 'build'
+        dependsOn supportedTask
+        doLast {
+            pending.each { label ->
+                if (cases || groups[label].adapter == 'legacy') {
+                    runner.commands.exec {
+                        commandLine python, '-B', 'modules/neoforge/prepare.py', '--profile', label
+                    }
+                }
+                runner.commands.exec {
+                    commandLine wrapper, '-p', 'modules/neoforge', 'build', "-Pneo_profile=$label", '-Pneo_release=false'
+                }
+                if (cases) {
+                    runner.commands.exec {
+                        commandLine([python, '-B', 'modules/neoforge/smoke.py', label, '--cases'] + cases)
+                    }
+                }
+            }
+        }
+    }
+}
+validationTask('ciValidation', 'verifySupportedNeoForge', clients + ['server'])
+validationTask('buildValidationVersions', 'buildAllVersions', [])
+validationTask('smokeTestValidationClients', 'smokeTestSupportedClients', clients)
+validationTask('smokeTestInventorySearchValidationServers', 'smokeTestInventorySearchSupportedServers', ['server'])
+// Keep the existing local Modrinth commands on the same complete validation path.
+def releaseGroups = providers.gradleProperty('modrinth_release_profiles').getOrElse('')
+        .tokenize(',').collect { it.trim() } ?: supported
+if (!supported.containsAll(releaseGroups) || releaseGroups.toSet().size() != releaseGroups.size()) {
+    throw new GradleException("Select distinct supported NeoForge release groups from $supported")
+}
+registerCheck('publishValidation', releaseGroups, false, [])
+ext.localModrinthGroups = {
+    releaseGroups.collect { label -> [id: label, games: groups[label].runtimes.keySet().toList()] }
+}
+ext.localModrinthArchive = { name -> "inventory-$name" }
+ext.localModrinthNeedsSuffix = true
+apply from: 'gradle/local-modrinth.gradle'
+
+tasks.register('verifyReleaseJars') { dependsOn 'buildAllMods' }
+tasks.named('build') { dependsOn 'buildAllMods' }
+tasks.named('check') { dependsOn checkGroups }
