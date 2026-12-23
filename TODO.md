@@ -1,5 +1,15 @@
 # Inventory Mods TODO
 
+## Installed Forge launcher baseline (2026-12-23)
+
+- Reused the isolated NeoForge runner with --forge. Validated 9,411
+  shared assets and libraries across six exact games. The staged
+  1.21.11 suite passed the combined client and dedicated Search server
+  on Forge 61.1.9. No replacement jars have shipped.
+- Next compile and validate candidates. 1.20 through 1.20.4 need SRG
+  remapping. ForgeGradle's default 1.20.4 decompiler ran out of memory
+  on the first probe. Limit heap and CPU on retries.
+
 ## Forge expansion baseline (2026-12-23)
 
 - Started from 2e44e61. The [Forge index](https://files.minecraftforge.net/net/minecraftforge/forge/)

@@ -11,6 +11,14 @@ ROOT = MODULE.parents[1]
 WORK = ROOT / "build/neo-matrix"
 PROFILES = json.loads((MODULE / "profiles.json").read_bytes())
 WINDOWS = sys.platform == "win32"
+FORGE = ROOT / "forge"
+FORGE_WORK = ROOT / "build/forge-matrix"
+FORGE_PROFILES = json.loads((FORGE / "profiles.json").read_bytes())
+
+
+def forge_id(mc, pin):
+    # Forge 49.0.2 predates the separator used by later 49.x launch profiles.
+    return f"{mc}-forge{'' if mc == '1.20.3' else '-'}{pin}"
 
 
 def sha(path):
@@ -18,7 +26,7 @@ def sha(path):
 
 
 def java_for(game):
-    version = 25 if game.startswith("26.") else 17 if game in {"1.20.2", "1.20.3", "1.20.4"} else 21
+    version = 25 if game.startswith("26.") else 17 if game in {"1.20", "1.20.1", "1.20.2", "1.20.3", "1.20.4"} else 21
     return Path(os.environ[f"JAVA_HOME_{version}_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
 
 
@@ -29,13 +37,13 @@ def wanted(lib):
     return not lib["name"].endswith(("windows-arm64", "windows-x86"))
 
 
-def classpath(install, mc, nf):
+def classpath(install, mc, nf, forge=False):
     version = install / "versions" / mc
     game = json.loads((version / f"{mc}.json").read_bytes())
-    loader = f"neoforge-{nf}"
+    loader = forge_id(mc, nf) if forge else f"neoforge-{nf}"
     neo = json.loads((install / f"versions/{loader}/{loader}.json").read_bytes())
     if neo["inheritsFrom"] != mc or neo["id"] != loader:
-        raise RuntimeError(f"Wrong installed NeoForge client for {mc}")
+        raise RuntimeError(f"Wrong installed client for {mc} and {loader}")
     libs = install / "libraries"
     paths = [libs / lib["downloads"]["artifact"]["path"] for lib in neo["libraries"]]
     replaced = {tuple(lib["name"].split(":")[:2]) for lib in neo["libraries"]}
@@ -50,8 +58,8 @@ def classpath(install, mc, nf):
     return game, neo, paths
 
 
-def client_args(folder, install, mc, nf):
-    game, neo, paths = classpath(install, mc, nf)
+def client_args(folder, install, mc, nf, forge=False):
+    game, neo, paths = classpath(install, mc, nf, forge)
     libs = install / "libraries"
     loader = neo["id"]
     jvm = [arg.replace("${library_directory}", str(libs)).replace("${classpath_separator}", os.pathsep)
@@ -73,7 +81,7 @@ mipmapLevels:0
             "--uuid", "fd8fa922f4cd4f56b49e6e50baaa297a", "--width", "520", "--height", "320"]
 
 
-def server_args(folder, install, nf, eula):
+def server_args(folder, install, nf, eula, forge_game=None):
     if "eula=true" not in eula.read_text().splitlines():
         raise RuntimeError("Provide an accepted EULA from the disposable test server")
     shutil.copyfile(eula, folder / "eula.txt")
@@ -93,6 +101,12 @@ generate-structures=false
 generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
 """)
     args = "win_args.txt" if WINDOWS else "unix_args.txt"
+    if forge_game:
+        coord = f"{forge_game}-{nf}"
+        shim = f"forge-{coord}-shim.jar"
+        if (install / shim).is_file():
+            shutil.copyfile(install / shim, folder / shim)
+        return [f"@libraries/net/minecraftforge/forge/{coord}/{args}", "nogui"]
     return [f"@libraries/net/neoforged/neoforge/{nf}/{args}", "nogui"]
 
 
@@ -105,7 +119,7 @@ def command(game, folder, args, *flags):
         launch = ["@client.args"]
     # Concurrent clients must not extract to the same LWJGL native or temporary file.
     temp = folder / "tmp"
-    temp.mkdir(exist_ok=True)
+    (temp / "lwjgl").mkdir(parents=True, exist_ok=True)
     return [java_for(game), "-Xmx2G", "-XX:ActiveProcessorCount=4", f"-Djava.io.tmpdir={temp}",
             f"-Dorg.lwjgl.system.SharedLibraryExtractPath={temp / 'lwjgl'}", *flags, *launch]
 

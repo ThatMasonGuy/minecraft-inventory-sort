@@ -1,5 +1,11 @@
 # Changelog
 
+## Installed Forge launcher baseline (2026-12-23)
+
+- Added Forge installer and shim support to the existing isolated
+  launcher, sharing verified game assets and keeping the two loaders'
+  installations and test evidence separate.
+
 ## Forge expansion baseline (2026-12-23)
 
 - Recorded Forge candidates and exact loader pins separately from Fabric.
