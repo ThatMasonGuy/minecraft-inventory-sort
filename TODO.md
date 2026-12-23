@@ -1,5 +1,15 @@
 # Inventory Mods TODO
 
+## Focused hosted vanilla gameplay (2026-12-23)
+
+- Added vanillaGameplay to compatibility-validation.yml so the Linux
+  inventory action and reconnect can run independently of the slow
+  six-game workers. The fixed 1.21.1 fixture accepts Fabric or NeoForge
+  and archives the test evidence separately from publishable files.
+- Reused the local checks from cdf55cf. All 44 offline tests, YAML
+  validation and actionlint passed. Next check the short hosted jobs
+  while the complete stable rehearsal is still running.
+
 ## Repeatable full rehearsal audit (2026-12-23)
 
 - Added scripts/audit_rehearsal.py to read a successful all-profile

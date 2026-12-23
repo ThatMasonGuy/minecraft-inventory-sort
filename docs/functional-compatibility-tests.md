@@ -67,6 +67,20 @@ Logs and the disposable world stay under `build/gameplay-*`. The probe
 is outside the public source sets. This test supplies the action directly.
 Manual mouse input and layout review remain separate.
 
+## Focused hosted check
+
+For a quick Linux reproduction dispatch the same 1.21.1 test alone.
+The task uses the selected loader's 1.21.1 group and ignores the profile
+and smoke filters. It supports Fabric and NeoForge. The job uses the
+three release jars, two client processes, one stock server and no store
+credentials. Download gameplay-<loader>-<attempt> for the evidence.
+A passing diagnostic cannot substitute for a complete release worker.
+
+~~~powershell
+gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=fabric
+gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=neoforge
+~~~
+
 ## Additional in-game acceptance
 
 Create a disposable, seeded creative/survival test world and use the exact

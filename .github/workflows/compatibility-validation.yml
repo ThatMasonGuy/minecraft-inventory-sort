@@ -18,11 +18,12 @@ on:
         type: string
         default: '1.21.11'
       validation_task:
-        description: 'Gradle task to run for the selected profile'
+        description: 'Profile task or the fixed 1.21.1 vanillaGameplay check on Fabric or NeoForge'
         required: true
         type: choice
         default: buildAllMods
         options:
+          - vanillaGameplay
           - installedNeoForgeMatrix
           - printVersionProfile
           - buildAllMods
@@ -57,6 +58,43 @@ permissions:
   contents: read
 
 jobs:
+  gameplay:
+    if: inputs.validation_task == 'vanillaGameplay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LOADER: ${{ inputs.minecraft_loader }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/installed-runtime
+      - name: Stage the 1.21.1 release group and isolated test mod
+        run: |
+          case "$LOADER" in
+            fabric)
+              python3 -B scripts/validate.py 1.21-1.21.5 --build-only ;;
+            neoforge)
+              python3 -B modules/neoforge/prepare.py --games 1.21.1
+              python3 -B scripts/validate.py neoforge-1.21-1.21.5 --build-only
+              ./gradlew -p modules/neoforge gameplayJar -Pneo_profile=1.21-1.21.5 -Pneo_release=true --console=plain ;;
+            *) echo "The vanilla gameplay fixture requires Fabric or NeoForge on 1.21.1."; exit 1 ;;
+          esac
+      - name: Sort, search, catalogue and reconnect
+        run: |
+          probe=()
+          if [[ "$LOADER" == neoforge ]]; then
+            probe=(--neo-profile 1.21-1.21.5 --release)
+          fi
+          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py "${probe[@]}" --eula "$RUNNER_TEMP/eula.txt" --evidence build/vanilla-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ inputs.minecraft_loader }}-${{ github.run_attempt }}
+          path: |
+            build/vanilla-proof/
+            build/gameplay-*/*.log
+
   candidates:
     if: inputs.validation_task == 'installedNeoForgeMatrix'
     runs-on: ubuntu-24.04
@@ -118,7 +156,7 @@ jobs:
             build/gameplay-*/*.log
 
   compatibility:
-    if: inputs.validation_task != 'installedNeoForgeMatrix'
+    if: inputs.validation_task != 'installedNeoForgeMatrix' && inputs.validation_task != 'vanillaGameplay'
     runs-on: ubuntu-24.04
     # SDL3 can use EGL instead of GLX on a virtual X server.
     env:

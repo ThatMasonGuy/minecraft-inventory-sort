@@ -1,5 +1,9 @@
 # Changelog
 
+## Focused hosted vanilla gameplay (2026-12-23)
+
+- Added a manual, secret-free stock-server gameplay check for the packaged 1.21.1 Fabric and NeoForge suites.
+
 ## Repeatable full rehearsal audit (2026-12-23)
 
 - Added a read-only CLI audit for the full release rehearsal. Check the
