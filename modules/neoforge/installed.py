@@ -64,6 +64,9 @@ def client_args(folder, install, mc, nf, forge=False):
     loader = neo["id"]
     jvm = [arg.replace("${library_directory}", str(libs)).replace("${classpath_separator}", os.pathsep)
            .replace("${version_name}", mc) for arg in neo["arguments"]["jvm"]]
+    if forge and mc == "1.20.3":
+        # Forge 49.0.2 looks up the patched client directly in this directory.
+        jvm.append(f"-DlibraryDirectory={libs}")
     if mc.startswith("26."):
         jvm.extend(["--enable-native-access=ALL-UNNAMED", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED"])
     (folder / "options.txt").write_text("""version:3955
@@ -106,13 +109,15 @@ generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":
         shim = f"forge-{coord}-shim.jar"
         if (install / shim).is_file():
             shutil.copyfile(install / shim, folder / shim)
+            if forge_game == "1.20.3":
+                return ["-jar", shim, "nogui"]
         return [f"@libraries/net/minecraftforge/forge/{coord}/{args}", "nogui"]
     return [f"@libraries/net/neoforged/neoforge/{nf}/{args}", "nogui"]
 
 
 def command(game, folder, args, *flags):
     # An argument file keeps the complete installed classpath under the Windows limit.
-    if args[0].startswith("@"):
+    if args[0].startswith("@") or args[0] == "-jar":
         launch = args
     else:
         (folder / "client.args").write_text("\n".join(json.dumps(arg) for arg in args))
@@ -147,6 +152,20 @@ def legacy_compile_paths(profile):
     return dict.fromkeys([patched, mapped, universal, *paths])
 
 
+def forge_compile_paths(profile):
+    # Forge has shipped official runtime names since 1.20.6. Older client
+    # installs use SRG and require ForgeGradle's mappings and renamer.
+    game = profile["anchor"]
+    if profile["java"] == 17:
+        raise ValueError(f"Use ForgeGradle for {game}")
+    install = FORGE_WORK / "installed" / game
+    if not (install / "versions").exists():
+        raise RuntimeError(f"Run python -B modules/neoforge/prepare.py --forge --games {game} first")
+    return dict.fromkeys(classpath(install, game, profile["runtimes"][game], True)[2])
+
+
 if __name__ == "__main__":
-    for path in legacy_compile_paths(PROFILES[sys.argv[1]]):
+    paths = (forge_compile_paths(FORGE_PROFILES[sys.argv[2]]) if sys.argv[1] == "--forge"
+             else legacy_compile_paths(PROFILES[sys.argv[1]]))
+    for path in paths:
         print(path.resolve(strict=True))

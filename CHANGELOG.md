@@ -1,5 +1,15 @@
 # Changelog
 
+## Forge candidate packaging (2026-12-23)
+
+- Generalized the ForgeGradle/JarJar driver, including exact TOML ranges,
+  pack metadata, staged candidate isolation and remapping of both feature
+  and embedded Core on SRG games. Used pinned installation classpaths on
+  official-name versions as a fast path for CI.
+- Isolated events, input, HUD, mod lookup and optional Search networking.
+  Kept native client initialization ordered even when FML constructs the
+  feature first. Accommodated Forge 49.0.2's installer and server shim.
+
 ## Installed Forge launcher baseline (2026-12-23)
 
 - Added Forge installer and shim support to the existing isolated

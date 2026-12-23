@@ -1,5 +1,17 @@
 # Inventory Mods TODO
 
+## Forge candidate packaging (2026-12-23)
+
+- Installed all 24 published Forge targets from 1.20 to 26.4.1 and
+  verified 9,805 shared client files. All ten initial candidate groups
+  passed buildAllMods. The 1.20.4 decompiler succeeded with bounded CPU
+  and its automatic 4 GiB heap retry. Use JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=4.
+- The packaged 1.20.1 and 1.21.1 candidates passed combined client
+  and Search server launches. The 1.20.3 server and 1.20.2 client passed.
+  49.0.2 needs an explicit libraryDirectory on the client.
+- Next test a combined 26.1 through 26.3 group, add Forge to the gameplay
+  harness and run every case before changing release eligibility.
+
 ## Installed Forge launcher baseline (2026-12-23)
 
 - Reused the isolated NeoForge runner with --forge. Validated 9,411

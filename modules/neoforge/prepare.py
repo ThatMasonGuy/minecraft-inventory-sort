@@ -68,6 +68,9 @@ def install(mc, nf, official=None):
         "Server": directory / f"libraries/{artifact}/{args}",
         "Client": directory / f"versions/{loader}/{loader}.json",
     }
+    # 49.0.2 ships a standalone shim instead of an argument file.
+    if forge and mc == "1.20.3":
+        outputs["Server"] = directory / f"forge-{coord}-shim.jar"
     for side, target in outputs.items():
         log = directory / (side + ".log")
         if target.exists() and log.exists() and "successfully" in log.read_bytes()[-500:].decode(errors="replace").lower():
