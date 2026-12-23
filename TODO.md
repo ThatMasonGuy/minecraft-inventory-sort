@@ -1,5 +1,15 @@
 # Inventory Mods TODO
 
+## Forge expansion baseline (2026-12-23)
+
+- Started from 2e44e61. The [Forge index](https://files.minecraftforge.net/net/minecraftforge/forge/)
+  and Maven metadata have production installers for 24 of the 26 stable
+  games from 1.20 to 26.4.1. Forge skips 1.20.5 and 1.21.2.
+- Added forge/profiles.json with nine proposed groups alongside the
+  1.21.11 pilot. Only the pilot may ship. Next validate the actual
+  installers, runtime mappings, mixins and loader APIs before promoting
+  any range. Keep 3.5.0 as the published baseline.
+
 ## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
 
 - Added Fabric, NeoForge and Forge to the two remaining short summaries.

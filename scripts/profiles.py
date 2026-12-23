@@ -46,16 +46,19 @@ def groups(loader, candidates=False):
     if set(supported) & set(pending) - {""}:
         raise ValueError("Supported and candidate profile lists overlap")
     size_limit = int(manifest["public_release_max_jar_size_bytes"])
-    neo = json.loads((ROOT / "modules/neoforge/profiles.json").read_bytes())
+    if loader != "fabric":
+        folder = "modules/neoforge" if loader == "neoforge" else "forge"
+        profiles = json.loads((ROOT / folder / "profiles.json").read_bytes())
+        if set(filter(None, supported + pending)) != profiles.keys():
+            raise ValueError(f"{loader} manifest and profiles disagree")
     for name in filter(None, pending if candidates else supported):
-        if loader == "neoforge":
-            p = neo[name]
+        if loader != "fabric":
+            p = profiles[name]
             yield Group(loader, name, name, p["anchor"], p["java"], p["runtimes"], size_limit)
         else:
             p = version(name)
             games = p["modrinth_game_versions"].split(",")
-            pins = {game: version(game)["loader_version"] if loader == "fabric"
-                    else manifest["loader_version"] for game in games}
+            pins = {game: version(game)["loader_version"] for game in games}
             if len(pins) != len(games):
                 raise ValueError(f"Repeated game in {name}")
             yield Group(loader, name, p["profile_id"], p["minecraft_version"],

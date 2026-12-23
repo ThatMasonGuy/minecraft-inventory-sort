@@ -426,6 +426,152 @@
           "notes": "NeoForge 26.4.1.0-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
         }
       }
+    },
+    "forge/1.20-1.20.1": {
+      "loader_id": "forge",
+      "profile_id": "1.20-1.20.1",
+      "game_versions": {
+        "1.20": {
+          "status": "pending",
+          "notes": "Forge 46.0.14 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.20.1": {
+          "status": "pending",
+          "notes": "Forge 47.4.32 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/1.20.2-1.20.4": {
+      "loader_id": "forge",
+      "profile_id": "1.20.2-1.20.4",
+      "game_versions": {
+        "1.20.2": {
+          "status": "pending",
+          "notes": "Forge 48.1.0 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.20.3": {
+          "status": "pending",
+          "notes": "Forge 49.0.2 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.20.4": {
+          "status": "pending",
+          "notes": "Forge 49.2.13 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/1.20.6": {
+      "loader_id": "forge",
+      "profile_id": "1.20.6",
+      "game_versions": {
+        "1.20.6": {
+          "status": "pending",
+          "notes": "Forge 50.2.17 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/1.21-1.21.5": {
+      "loader_id": "forge",
+      "profile_id": "1.21-1.21.5",
+      "game_versions": {
+        "1.21": {
+          "status": "pending",
+          "notes": "Forge 51.0.33 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.1": {
+          "status": "pending",
+          "notes": "Forge 52.1.22 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.3": {
+          "status": "pending",
+          "notes": "Forge 53.1.16 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.4": {
+          "status": "pending",
+          "notes": "Forge 54.1.22 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.5": {
+          "status": "pending",
+          "notes": "Forge 55.1.18 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/1.21.6-1.21.8": {
+      "loader_id": "forge",
+      "profile_id": "1.21.6-1.21.8",
+      "game_versions": {
+        "1.21.6": {
+          "status": "pending",
+          "notes": "Forge 56.0.9 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.7": {
+          "status": "pending",
+          "notes": "Forge 57.0.3 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.8": {
+          "status": "pending",
+          "notes": "Forge 58.1.26 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/1.21.9-1.21.10": {
+      "loader_id": "forge",
+      "profile_id": "1.21.9-1.21.10",
+      "game_versions": {
+        "1.21.9": {
+          "status": "pending",
+          "notes": "Forge 59.0.5 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "1.21.10": {
+          "status": "pending",
+          "notes": "Forge 60.1.18 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/26.1-26.2": {
+      "loader_id": "forge",
+      "profile_id": "26.1-26.2",
+      "game_versions": {
+        "26.1": {
+          "status": "pending",
+          "notes": "Forge 62.0.9 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "26.1.1": {
+          "status": "pending",
+          "notes": "Forge 63.0.2 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "26.1.2": {
+          "status": "pending",
+          "notes": "Forge 64.1.8 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "26.2": {
+          "status": "pending",
+          "notes": "Forge 65.1.10 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/26.3": {
+      "loader_id": "forge",
+      "profile_id": "26.3",
+      "game_versions": {
+        "26.3": {
+          "status": "pending",
+          "notes": "Forge 66.1.13 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
+    },
+    "forge/26.4-26.4.1": {
+      "loader_id": "forge",
+      "profile_id": "26.4-26.4.1",
+      "game_versions": {
+        "26.4": {
+          "status": "pending",
+          "notes": "Forge 67.0.8 candidate. Requires four client installations and a dedicated Search server."
+        },
+        "26.4.1": {
+          "status": "pending",
+          "notes": "Forge 68.0.1 candidate. Requires four client installations and a dedicated Search server."
+        }
+      }
     }
   }
 }

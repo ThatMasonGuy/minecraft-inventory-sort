@@ -1,5 +1,10 @@
 # Changelog
 
+## Forge expansion baseline (2026-12-23)
+
+- Recorded Forge candidates and exact loader pins separately from Fabric.
+  Added an offline check for gaps, duplicate games and Java levels.
+
 ## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
 
 - Named Fabric, NeoForge and Forge in the InvSearch and InvCatalogue
