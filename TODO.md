@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## 3.5.0 descriptions for all three projects (2026-12-23)
+
+- Added the three exact stable loader ranges and standalone install
+  guidance to each description. Clarified optional InvSearch world
+  profiles and the Fabric API dependency. Kept summaries, links and
+  gallery selectors intact. CurseForge summary edits use General.
+- Before applying, expect only the six long descriptions to differ.
+  Check public readback before any further writes. The first short
+  summary still mentions Fabric. Preserve the shared value until
+  both stores can be updated together.
+
 ## PR 9 merged and both listing checks passed (2026-12-23)
 
 - Merged the tested branch into main at 693fa01. The merged tree

@@ -3,8 +3,8 @@
 The three project sections below are the shared source. The listing
 commands read each Summary and fenced Description Markdown only, stop
 at Live Update Record and verify all project identities before editing.
-The preserved text describes the currently published Fabric versions.
-Keep future wording changes separate from release tooling.
+Keep the loader and installation guidance in each project current when
+adding support. Check exact game ranges against COMPATIBILITY.md.
 
 ## Read-only checks
 
@@ -96,15 +96,27 @@ One-click inventory sorting for Fabric. Sort chests, merge stacks, and set custo
 ### Description Markdown
 
 ```markdown
-InvSort adds one-click inventory sorting to Minecraft on Fabric. Sort chests,
+InvSort adds one-click inventory sorting to Minecraft. Sort chests,
 barrels, shulker boxes, and your own inventory without dragging every stack by
 hand. Use the Sort button on supported screens, or right-click it to set rules
 for what moves and what stays put.
 
-It focuses on predictable survival-friendly sorting: restacking partial piles,
-compacting empty gaps, and ordering items in a way that keeps common storage
-readable. Use it on its own, or alongside InvSearch and InvCatalogue as part of
-the wider inventory management suite.
+## Choose your download
+
+For InvSort 3.5.0, pick the file that matches your loader and stable Minecraft
+version.
+
+- **Fabric** supports 1.20 through 26.4.1.
+- **NeoForge** supports 1.20.2 through 26.4.1.
+- **Forge** supports 1.21.11.
+
+Install **Fabric API** if you play on Fabric. Core comes bundled with
+each mod, so NeoForge and Forge need no extra downloads.
+
+## Sorting and slot rules
+
+InvSort combines partial stacks, closes gaps and puts items in a predictable
+order. Use it on its own or alongside InvSearch and InvCatalogue.
 
 Open supported inventories and containers to use the Sort button. Right-click
 that button to open the rules screen, where you can lock or unlock slots,
@@ -149,10 +161,9 @@ food, or exact items to appear in your preferred sequence.
 - Players who want predictable sorting without server-side changes
 - Using alongside InvSearch and InvCatalogue for broader inventory management
 
-## Install note
+## Playing on a server
 
-InvSort does not require a server install. Install Fabric Loader, Fabric API,
-and the InvSort jar for your Minecraft version.
+Install InvSort on your client. You can use it on a vanilla server.
 
 It does not add blocks, items, or server mechanics. Server rules still apply,
 so only use it where client-side utility mods are allowed.
@@ -180,10 +191,23 @@ Minecraft. Search by name or item ID to see where the item was last seen and how
 many were there. Chest search uses what you’ve already seen, so you do not
 need to open every chest again to find a missing stack.
 
-It works as a practical storage memory aid: open containers as you play, then
-search later to see known-current item locations and counts. Use it on its own,
-or alongside InvSort and InvCatalogue as part of the wider inventory management
-suite.
+## Choose your download
+
+For InvSearch 3.5.0, pick the file that matches your loader and stable Minecraft
+version.
+
+- **Fabric** supports 1.20 through 26.4.1.
+- **NeoForge** supports 1.20.2 through 26.4.1.
+- **Forge** supports 1.21.11.
+
+Install **Fabric API** if you play on Fabric. Core comes bundled with
+each mod, so NeoForge and Forge need no extra downloads.
+
+## Finding your items
+
+Open containers as you play, then search for items later to see their last
+known locations and counts. Use it on its own or alongside InvSort and
+InvCatalogue.
 
 Open the search modal from the in-game Search button on supported screens. Type
 an item name or id to filter the known item list, then select an item to see
@@ -218,8 +242,8 @@ enchanted, potion, or component-backed variants, such as `<sil` for Silk Touch.
 - Keeps tracking data separated by singleplayer world or multiplayer server
 - Works client-side in singleplayer, LAN, Realms, and multiplayer where
   client-side utility mods are allowed
-- Optional Fabric server install can send an automatic world/profile name to
-  clients, while still allowing manual profile overrides
+- Optional server support for automatic world profiles on Fabric, NeoForge
+  and Forge, with manual overrides
 
 ## Good for
 
@@ -229,14 +253,13 @@ enchanted, potion, or component-backed variants, such as `<sil` for Silk Touch.
 - Players who want item search without requiring server-side changes
 - Using alongside InvSort and InvCatalogue for broader inventory management
 
-## Install note
+## Playing on a server
 
-InvSearch does not require a server install. Install Fabric Loader, Fabric API,
-and the InvSearch jar for your Minecraft version.
+Install InvSearch on your client. You can use it on a vanilla server.
 
-Server owners may also install the InvSearch jar on a Fabric server. When
-present, the server sends its world name to clients as an optional `auto`
-tracking profile so players do not need to create/select that profile by hand.
+For automatic world profiles, server owners can also install InvSearch
+for the same loader and Minecraft version. Fabric servers need Fabric API
+too. The server sends its world name as an optional `auto` tracking profile.
 Players can still switch back to `default` or choose a manual profile.
 
 It remembers what your client has seen. If another player moves items while you
@@ -264,10 +287,23 @@ InvCatalogue helps you count items in chests and other storage around your
 Minecraft base. Start a session, open the containers you want to count, then
 save an itemised storage report you can search in-game.
 
-It is built for end-of-world audits, hardcore resets, big storage rooms, and
-those moments where you genuinely need to know how much stuff you have. Use it
-on its own, or alongside InvSort and InvSearch as part of the wider inventory
-management suite.
+## Choose your download
+
+For InvCatalogue 3.5.0, pick the file that matches your loader and stable Minecraft
+version.
+
+- **Fabric** supports 1.20 through 26.4.1.
+- **NeoForge** supports 1.20.2 through 26.4.1.
+- **Forge** supports 1.21.11.
+
+Install **Fabric API** if you play on Fabric. Core comes bundled with
+each mod, so NeoForge and Forge need no extra downloads.
+
+## Counting your storage
+
+Use InvCatalogue to take stock before a world reset, audit a storage room
+or check your supplies for a big build. Use it on its own or alongside
+InvSort and InvSearch.
 
 Use `/inventorycatalogue start` before walking through your storage. Open each
 container you want counted, then use `/inventorycatalogue stop` to save and
@@ -315,10 +351,9 @@ from their base item instead of being merged into one total.
 - Checking resource totals before large builds
 - Players who want local reports without server-side changes
 
-## Install note
+## Playing on a server
 
-InvCatalogue does not require a server install. Install Fabric Loader, Fabric
-API, and the InvCatalogue jar for your Minecraft version.
+Install InvCatalogue on your client. You can use it on a vanilla server.
 
 It counts storage your client opens during catalogue sessions. For accurate
 reports, walk through the storage you care about and open each container once.

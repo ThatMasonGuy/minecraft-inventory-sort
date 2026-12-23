@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.0 descriptions for all three projects (2026-12-23)
+
+- Documented loader-specific downloads, bundled Core and optional
+  InvSearch server support in all three store descriptions.
+
 ## PR 9 merged and both listing checks passed (2026-12-23)
 
 - Merged the InvSuite loader and store migration in PR #9. Verified
