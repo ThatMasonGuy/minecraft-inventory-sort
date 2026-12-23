@@ -1,5 +1,17 @@
 # Inventory Mods TODO
 
+## PR 9 merged and both listing checks passed (2026-12-23)
+
+- Merged the tested branch into main at 693fa01. The merged tree
+  matches 5be090c. Both read-only workflows passed at the merge SHA.
+  See [Live Update Record](gradle/modrinth-project-pages.md#live-update-record)
+  for the results, including the skipped Modrinth step in 51237230628.
+- The owner approved all three descriptions and the 3.5.0 release on
+  both stores. Next review the loader copy, check both stores, apply
+  the approved descriptions and run the guarded release. Before any
+  recovery inspect the receipts and public files to avoid duplicates.
+  Tag the released source and record the GitHub release.
+
 ## 3.5.0 stable release rehearsal verified (2026-12-23)
 
 - Full two-store rehearsal 51217139146 passed at 62314cd on attempt 2.

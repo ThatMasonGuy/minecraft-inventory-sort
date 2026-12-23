@@ -337,3 +337,12 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   matched, including the six description images. The gallery dry run
   found 21 gallery entries. No public writes. Both read-only workflow
   runs on main remain pending a separately approved merge.
+
+- 2026-12-23. PR [#9](https://github.com/ThatMasonGuy/minecraft-inventory-sort/pull/9)
+  merged at 693fa0160aacedc91dc9017253c48df7130ae8ae. The
+  [both-store check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51237166292)
+  passed all 22 offline tests and all three public projects on each
+  store. The [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51237230628)
+  passed the same tests, skipped the Modrinth step and matched all three
+  CurseForge projects. Both ran on that exact main commit with apply=false
+  and the write guard skipped. No drift before the loader copy update.

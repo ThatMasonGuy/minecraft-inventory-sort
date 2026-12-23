@@ -1,5 +1,11 @@
 # Changelog
 
+## PR 9 merged and both listing checks passed (2026-12-23)
+
+- Merged the InvSuite loader and store migration in PR #9. Verified
+  the both-store and CurseForge-only checks on the merge commit,
+  including the actual public reads and skipped Modrinth step.
+
 ## 3.5.0 stable release rehearsal verified (2026-12-23)
 
 - Audited all 60 packaged jars and 255 launches across the stable Fabric,
