@@ -1,5 +1,12 @@
 # Changelog
 
+## Keep the local Gradle commands across loaders (2026-12-23)
+
+- Shared the local Gradle Modrinth commands across the isolated builds,
+  keeping per-loader validation and selection. Corrected exact NeoForge
+  launch filters, restored validation task names and kept candidate
+  artifacts out of the release tree.
+
 ## Independent listing tools and gallery safeguards (2026-12-23)
 
 - Added Python 3.11 read-only listing checks and guarded change-only

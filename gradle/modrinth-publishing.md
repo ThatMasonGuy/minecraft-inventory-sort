@@ -52,9 +52,24 @@ default release type is release. Alpha and beta are also supported.
 Use listed visibility for both stores. Draft and unlisted are restricted
 to Modrinth. Only the release step gets MODRINTH_TOKEN and/or
 CURSEFORGE_TOKEN for writes. Never put credentials in a command, repo,
-artifact or PR. The legacy Fabric and Forge Gradle Modrinth commands
-remain available for explicitly requested local use. Use the guarded
-workflow for the unified suite.
+artifact or PR. The legacy Gradle Modrinth tasks remain
+available for explicitly requested local use on all three loaders. Use
+the guarded workflow for the unified suite.
+
+## Local Modrinth compatibility checks
+
+The loader-specific publishValidation task runs before local plan
+generation. Select unprefixed manifest group names with the Gradle
+property below. Local plans go to build/modrinth/upload-plan.json.
+Use the workflow for CurseForge or a mixed-loader selection.
+
+~~~powershell
+.\gradlew.bat publishModrinthDryRun "-Pminecraft_loader=neoforge" "-Pmodrinth_release_profiles=1.21.11" --no-daemon --console=plain
+~~~
+
+The legacy publishModrinth task still requires explicit local authorization,
+the confirmation property and an external token. Never provide that
+token for a dry run.
 
 ## Recovery after an interruption
 

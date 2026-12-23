@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## Keep the local Gradle commands across loaders (2026-12-23)
+
+- Restored local Modrinth planning and publishing task names on NeoForge
+  via gradle/local-modrinth.gradle shared with Fabric and Forge. Preserved
+  the confirmation property. Added validation tasks for pending ranges.
+  Fixed the mutually exclusive preparation arguments for exact game filters.
+- The focused 1.21.1 combined client and dedicated server passed. The native
+  1.21.11 publishModrinthDryRun passed five checks and all three plan rows
+  matched the hosted planner. The full Fabric build and matrix check passed
+  again in 6m07s. The native task graph and 40 offline tests passed.
+  Additional 1.21.11 local Fabric and Forge dry runs are in progress.
+- Run 51209069584 passed all 255 stable launch checks. The separate Fabric
+  gameplay probe failed its address check after joining the stock server.
+  Cancelled the superseded run 51211033143. Next verify the actual socket,
+  run the two gameplay probes and repeat the full stable-only rehearsal.
+
 ## Independent listing tools and gallery safeguards (2026-12-23)
 
 - Both store CLIs read the shared three sections. Compared parsed copy

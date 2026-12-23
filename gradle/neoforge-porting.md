@@ -78,6 +78,22 @@ Game dependency ranges enumerate exact versions. Loader ranges admit
 updates on each tested line starting at its pin. Smoke servers use Java
 network transport to avoid native kqueue initialization on Windows.
 
+## Root task shortcuts
+
+The usual loader selector works without any Loom flags. For a focused
+check, choose a group, an exact game and one or more install sets.
+
+~~~powershell
+.\gradlew.bat smokeTestSelectedClients "-Pminecraft_loader=neoforge" "-Pinventorysort_smoke_profiles=1.21-1.21.5" "-Pinventorysort_smoke_game_versions=1.21.1" "-Pinventorysort_smoke_install_sets=all-public"
+.\gradlew.bat smokeTestInventorySearchServer "-Pminecraft_loader=neoforge" "-Pminecraft_version_profile=1.21-1.21.5" "-Pinventorysort_smoke_game_versions=1.21.1"
+~~~
+
+The game filter is checked against the chosen ranges and never narrows
+publishValidation. For a release report use scripts/validate.py with a
+neoforge-prefixed key. Supported builds go under build/release/neoforge.
+The validation tasks also exercise pending groups with candidate suffixes.
+Keep pending groups out of modrinth_release_profiles.
+
 ## Hosted candidate checks
 
 Dispatch the manual compatibility workflow on the branch under test.
