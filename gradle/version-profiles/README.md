@@ -2,11 +2,10 @@
 
 Loader status and its supported/candidate Minecraft profile sets live in
 `gradle/loader-profiles/<loader>.properties`. Select a loader with
-`-Pminecraft_loader=<fabric|forge|neoforge>`. All three loaders are supported:
-Fabric has nine groups, Forge has the 1.21.11 build and NeoForge has ten
-groups. Use [the NeoForge manifest](../../modules/neoforge/profiles.json)
-for that loader's exact pins and adapter order. Its driver uses
-ModDevGradle and the installed legacy classpath. Always use the loader manifest for release
+`-Pminecraft_loader=<fabric|forge|neoforge>`. Fabric and Forge have
+nine groups each. NeoForge has ten. Read [Forge pins](../../forge/profiles.json)
+and [NeoForge pins](../../modules/neoforge/profiles.json) for native
+anchors and adapter order. Always use the loader manifest for release
 status, including when an older file has a candidate comment. The properties files in
 this directory describe the Loom builds and exact Fabric runtimes.
 
@@ -26,8 +25,8 @@ candidate_minecraft_loaders=
 minecraft_version_profile=1.21.11
 ```
 
-For Fabric and Forge the profile lists contain file names without the
-`.properties` extension. Release output folders and Modrinth version suffixes
+For Fabric the profile lists contain file names without the
+`.properties` extension. The native loader lists use JSON group keys. Release output folders and Modrinth version suffixes
 use the profile's `profile_id`, so a file such as `26.x.properties` can build
 and publish under `build/release/fabric/26.1-26.2/`.
 
@@ -65,9 +64,9 @@ Minecraft-profile status, so a candidate loader can never publish a profile
 merely because the same profile is supported on Fabric.
 Each loader manifest also owns `public_release_max_jar_size_bytes`, allowing
 native metadata and jar-in-jar overhead to be bounded independently.
-The Forge root lane delegates its compile, JarJar, and runtime work to the
-isolated native ForgeGradle driver under `forge/`; callers continue to use the
-same root tasks and loader-qualified release paths.
+The root dispatches [Forge](../forge-porting.md) and [NeoForge](../neoforge-porting.md)
+through `gradle/native.gradle`. Both native builds use the same installed
+launcher with separate group keys, drivers and release paths.
 
 This is the Fabric 1.21.6 through 1.21.8 profile.
 

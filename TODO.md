@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## Forge promotion for the proposed 3.6.0 release (2026-12-23)
+
+- All nine Forge groups passed on 24 stable games. The evidence is in
+  [forge-candidates.json](gradle/verification/forge-candidates.json).
+  Audited successful workers from 51341085451 (45 launches) and
+  51342673325 (40). Both runs also had failures. The last two groups
+  passed in 51344701200 (35 launches and the vanilla join and reconnect).
+  All nine groups now use the supported path. No candidates remain.
+- Forge covers 1.20 through 26.4.1 apart from 1.20.5 and 1.21.2.
+  The earlier 3.5.0 files remain live. Both read-only listing scripts
+  matched all three projects. Keep the live descriptions until release.
+- Local buildAllVersions and verifySmokeTestMatrix passed for Forge
+  and NeoForge. Rechecked all 57 native jars. Finish the Fabric check
+  and audit the full branch rehearsal on both stores before a draft PR.
+  The next release needs separate approval.
+
 ## Packaged 26.x input proof (2026-12-23)
 
 - Ran the same nested Core against each exact stock Minecraft client.

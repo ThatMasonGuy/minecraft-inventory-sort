@@ -1,11 +1,13 @@
 # Smoke Test Matrix
 
-## Release gate for 3.5.0
+## Release gate for 3.6.0
 
 Run from the repository root with Python 3.11+, Gradle on Java 25 and
-JAVA_HOME_17_X64, JAVA_HOME_21_X64 and JAVA_HOME_25_X64 defined. For
-Forge the validator selects Java 21. Provide the accepted disposable
-server EULA for the installed NeoForge or gameplay tests.
+JAVA_HOME_17_X64, JAVA_HOME_21_X64 and JAVA_HOME_25_X64 defined. Provide an
+accepted disposable server EULA for installed and gameplay tests.
+The full set covers 74 loader/game pairs with 370 launches, plus three
+stock-server gameplay pairs. The Forge 26.x groups also run the
+[packaged input check](../docs/functional-compatibility-tests.md#packaged-forge-26x-input).
 
 ~~~powershell
 python -B scripts/validate.py 26.4-26.4.1
@@ -17,13 +19,13 @@ python -B scripts/artifacts.py neoforge-1.21.11 --with-logs
 The release worker compiles one anchor and checks the nested Core,
 loader-specific classes, exact metadata, mixin classes, bytecode and
 three public files. Every game gets Sort, Search, Catalogue, the combined
-client and a dedicated Search server. The two groups covering 1.21.1
+client and a dedicated Search server. The three groups covering 1.21.1
 also run the vanilla gameplay and reconnect test. The report in
 build/smoke-logs/<loader>/<group> binds the expected games, loader pins,
 installation sets and logs to the staged SHA-256. A build alone or a
 filtered diagnostic does not produce a complete report. Run with
 --build-only to check packaging. For candidate runtimes follow
-[the NeoForge guide](neoforge-porting.md). Run Fabric launchers serially in one
+[the Forge guide](forge-porting.md) or [the NeoForge guide](neoforge-porting.md). Run Fabric launchers serially in one
 checkout. Loom shares a launch configuration even across exact runtime
 profiles. For parallel runs use isolated checkouts like the workflow.
 
@@ -131,8 +133,8 @@ When a GitHub worker sees a Maven Central GET or HEAD return HTTP 429
 during dependency resolution, it pauses for 60 seconds, then 120
 seconds before a final build attempt. This is limited to the pre-launch
 build. A launch, assertion failure or upload is never repeated by this
-handler. Forge root smoke tasks delegate to the native
-ForgeGradle harness under `forge/`. Fabric uses Loom and NeoForge uses the installed launcher.
+handler. The native root smoke tasks delegate to the shared installed
+launcher. Fabric uses Loom.
 Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility

@@ -1,5 +1,14 @@
 # Changelog
 
+## Forge promotion for the proposed 3.6.0 release (2026-12-23)
+
+- Enabled 24 stable Forge runtimes in nine groups per mod. Recorded the
+  exact tested pins, candidate hashes and per-game results. Added a
+  regression test for omitting 1.21.2 in both stores' upload plans.
+- Staged 3.6.0 with its own player notes and compatibility tables.
+  Existing Fabric and NeoForge support remains intact. The full suite
+  has 28 groups and 84 feature jars, each with its own copy of Core.
+
 ## Packaged 26.x input proof (2026-12-23)
 
 - Added an exact-game input check against the actual nested Forge Core.

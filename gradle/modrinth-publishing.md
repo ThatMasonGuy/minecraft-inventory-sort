@@ -4,6 +4,14 @@ Use the manual **modrinth publish** workflow for either store. It defaults
 to a read-only rehearsal of all supported groups. Project descriptions
 use [a separate workflow](modrinth-project-pages.md).
 
+## 3.6.0 scope
+
+The full selection has 9 Fabric, 9 Forge and 10 NeoForge groups. Expect
+84 files per store and 168 upload plans. The Forge game list excludes
+1.20.5 and 1.21.2 even where the display name spans a gap. Check both
+stores against the exact keys in [the manifest](../forge/profiles.json).
+Keep the live 3.5.0 project copy until the wider Forge files ship.
+
 ## Rehearse
 
 ~~~powershell

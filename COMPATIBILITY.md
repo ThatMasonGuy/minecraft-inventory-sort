@@ -1,24 +1,36 @@
 # Minecraft Compatibility
 
-## 3.5.0 release coverage
+## 3.6.0 coverage (in development)
 
-The 20 supported groups produce 60 public jars for stable Minecraft releases. Every group builds
+The 28 supported groups produce 84 public jars for stable Minecraft releases. Every group builds
 InvSort, InvSearch and InvCatalogue with the same private nested Core.
 See the [3.5.0 release record](gradle/verification/3.5.0-release.md)
-for the launcher results, file IDs and published hashes.
+for existing public files. The published Forge 3.5.0 build covers 1.21.11.
 Use [the store downloads](README.md#downloads) to check published files.
 
 | Loader | Stable versions | Groups | Public jars |
 | --- | --- | ---: | ---: |
 | Fabric | 1.20 through 26.4.1 | 9 | 27 |
 | NeoForge | 1.20.2 through 26.4.1 | 10 | 30 |
-| Forge | 1.21.11 | 1 | 3 |
+| Forge | 1.20 through 26.4.1 except 1.20.5 and 1.21.2 | 9 | 27 |
 
-NeoForge starts at 1.20.2. The two older 1.20 releases remain Fabric
-only. See [the NeoForge build guide](gradle/neoforge-porting.md) for
+Fabric covers all 26 stable games. NeoForge starts at 1.20.2.
+Forge covers 24 stable games, including 1.20 and 1.20.1. See [the NeoForge build guide](gradle/neoforge-porting.md) for
 the specific API changes and [the runtime manifest](modules/neoforge/profiles.json)
 for the tested loader pins. Some stable games require beta loader pins.
-Forge remains at 61.1.9 for 1.21.11.
+
+### Forge groups
+
+The [Forge catalog](https://files.minecraftforge.net/net/minecraftforge/forge/)
+skips 1.20.5 and 1.21.2. In particular, `1.21-1.21.5` covers only
+1.21, 1.21.1, 1.21.3, 1.21.4 and 1.21.5. The jar descriptor and both
+stores use this exact list. One build spans the input changes between
+26.2 and 26.3. A second covers 26.4 and 26.4.1.
+
+See [the group table and split reasons](gradle/forge-porting.md#why-these-groups-exist),
+[exact pins](forge/profiles.json) and [tested hashes](gradle/verification/forge-candidates.json).
+The Java column in the group table specifies the game runtime. Forge's
+Mixin bytecode target can be lower than the runtime JDK.
 
 ### Fabric groups
 
@@ -107,8 +119,10 @@ Sort-only, Search-only, Catalogue-only, and all-three installs.
 The NeoForge candidate matrix covered all four client installs and
 the optional Search dedicated server on each of 24 games. See the
 [verified runtime evidence](gradle/verification/neoforge-candidates.json)
-and [reproduction steps](gradle/neoforge-porting.md). The same four
-installations and Search server are required on Forge 1.21.11.
+and [reproduction steps](gradle/neoforge-porting.md). The Forge candidate
+matrix covered its own 24 games with the same five cases on each.
+All three loaders require inventory gameplay and a reconnect against
+the stock 1.21.1 server.
 
 ## Previously Published 3.0.0 Compatibility Artifacts
 
