@@ -1,5 +1,23 @@
 # Inventory Mods TODO
 
+## 3.6.0 dependency resolution before release (2026-12-24)
+
+- [Run 51458229341](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51458229341)
+  on bbfe12d passed 27 groups. The [NeoForge 26.1 through 26.2 build](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51458229341/job/159016701603)
+  hit HTTP 429 looking for NeoForm on Maven Central before reaching
+  NeoForged Releases. The release job was skipped. No release report
+  was created. Both public feeds still showed zero 3.6.0 files.
+- Resolve net.neoforged from its publisher's existing repository. The
+  existing Loom mirror also covers Guava 28.0-jre and its parent after
+  a throttled rehearsal. Compared SHA-256 of all six dependency files
+  and checked the selected repositories with --refresh-dependencies.
+- Local buildAllVersions and verifySmokeTestMatrix passed again on
+  both affected loaders. 81 of 84 local hashes stayed identical.
+  The three Fabric 26.x jars differed from the rehearsal only in the
+  order of Loom client entries in manifests. Rechecked all 168
+  rehearsal plans. Confirm the main build before a fresh dispatch on
+  the corrected source. Never rerun a live job to recover uploads.
+
 ## 3.6.0 merge and release checks (2026-12-24)
 
 - [PR #10](https://github.com/ThatMasonGuy/minecraft-inventory-sort/pull/10) merged at

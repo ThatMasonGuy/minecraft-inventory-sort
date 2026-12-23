@@ -16,6 +16,8 @@ buildscript {
 			url = 'https://maven.neoforged.net/releases/'
 			content {
 				includeGroup 'com.google.code.gson'
+				includeVersion 'com.google.guava', 'guava', '28.0-jre'
+				includeVersion 'com.google.guava', 'guava-parent', '28.0-jre'
 				includeModule 'org.jetbrains.kotlin', 'kotlin-metadata-jvm'
 				includeModule 'org.jetbrains.kotlin', 'kotlin-stdlib'
 				includeModule 'org.jetbrains', 'annotations'

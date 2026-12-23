@@ -36,7 +36,13 @@ compileJava.doFirst {
     }
     project.delete(project.fileTree(classes) { include 'tempeststudios/inventorysort/**/*.class' })
 }
-repositories { mavenCentral() }
+// ModDev supplies NeoForged Releases. A throttled Central lookup for
+// NeoForm stops Gradle before it can reach the publisher's repository.
+repositories {
+    mavenCentral {
+        content { excludeGroup 'net.neoforged' }
+    }
+}
 if (profile.adapter == 'legacy') {
     // The 20.2 and 20.3 releases predate ModDevGradle module metadata.
     // Compile against the official installer output used for exact client tests.

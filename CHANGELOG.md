@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.0 dependency resolution before release (2026-12-24)
+
+- Routed NeoForge's own artifacts past the rate-limited Central
+  lookup and used the existing NeoForge mirror for exactly Guava
+  28.0-jre and its parent in the Loom classpath. Kept the plugin and
+  library pins, gameplay, loader metadata and publishing guards intact.
+  Rebuilt both affected loaders and replayed the rehearsal.
+
 ## 3.6.0 merge and release checks (2026-12-24)
 
 - Merged the nine-group Forge expansion in #10. Verified all three
