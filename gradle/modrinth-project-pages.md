@@ -17,8 +17,9 @@ python -B scripts/sync_curseforge_page.py
 python -B scripts/sync_curseforge_page.py --project search
 ~~~
 
-Omit --project to check all three. Otherwise select sort, search or
-catalogue. Exit zero means all selected fields match. Any error or drift
+The CLI and workflow default to all three projects. To select one,
+use --project with the CLI or -f project=search with gh workflow run.
+Available choices are all, sort, search and catalogue. Exit zero means all selected fields match. Any error or drift
 exits nonzero. Modrinth compares exact summary and Markdown. CurseForge
 checks the summary separately against General and compares the rendered
 description, including images, headings, lists, emphasis, code and links.
@@ -73,7 +74,10 @@ author endpoint accepts a POST to
 https://minecraft.curseforge.com/api/projects/<id>/update-project with
 X-Api-Token and a single multipart metadata field containing description
 and descriptionType=markdown. The short summary stays check-only.
-These write paths have only been verified against mocks.
+An apply run uses distinct public GET URLs before and after each
+update to avoid reusing an old CDN response. Writes always use the
+original project endpoint. Origin caches and moderation can still delay
+public verification.
 
 ## Recovery
 
@@ -83,6 +87,12 @@ Allow up to an hour for CFWidget caching and time for moderation.
 Resolve a summary discrepancy separately in General if authorized.
 Confirm which projects changed before requesting approval for just the
 remaining edits. Never repeat an uncertain POST automatically.
+Use the project selector to isolate a remaining mod. For example,
+check InvSearch on CurseForge with the read-only command below.
+
+~~~powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f project=search -f apply=false
+~~~
 
 ## Inventory Sort
 
@@ -381,3 +391,10 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   passed the same tests, skipped the Modrinth step and matched all three
   CurseForge projects. Both ran on that exact main commit with apply=false
   and the write guard skipped. No drift before the loader copy update.
+
+- 2026-12-23. [Initial description update](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51237585539)
+  at b980ce5 received a successful Modrinth PATCH for InvSort but
+  the immediate public GET returned a cached body. The workflow stopped
+  before InvSearch, InvCatalogue and CurseForge. Both a slug GET and
+  a fresh ID GET matched the new text, then the ordinary public check
+  matched too. No repeat PATCH. No summaries or gallery entries changed.

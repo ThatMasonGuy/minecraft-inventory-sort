@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import re
+import secrets
 import sys
 from typing import NamedTuple
 
@@ -97,7 +98,11 @@ def read_pages():
             for key, page in fields.items()}
 
 
-def get_json(host, path, headers):
+def get_json(host, path, headers, *, fresh=False):
+    # A public GET immediately before a write may populate the CDN for an
+    # hour. Keep the two comparisons independent without repeating a write.
+    if fresh:
+        path += "?invsuite_check=" + secrets.token_hex(12)
     conn = http.client.HTTPSConnection(host, timeout=30)
     try:
         conn.request("GET", path, headers={"User-Agent": AGENT, "Accept": "application/json", **headers})
@@ -114,13 +119,13 @@ def get_json(host, path, headers):
 
 def run_cli(sync, description):
     cli = argparse.ArgumentParser(description=description, allow_abbrev=False)
-    cli.add_argument("--project", choices=PROJECTS, help="Check one feature instead of all three")
+    cli.add_argument("--project", choices=["all", *PROJECTS], default="all", help="Check one feature instead of all three")
     cli.add_argument("--apply", action="store_true", help="Write changed supported fields and check the result")
     args = cli.parse_args()
     try:
         pages = read_pages()
         result = 0
-        for name in [args.project] if args.project else PROJECTS:
+        for name in PROJECTS if args.project == "all" else [args.project]:
             result |= sync(PROJECTS[name], pages[name], args.apply)
             if result and args.apply:
                 break

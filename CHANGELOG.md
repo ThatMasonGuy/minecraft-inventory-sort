@@ -1,5 +1,12 @@
 # Changelog
 
+## Isolate store page recovery and read back fresh public data (2026-12-23)
+
+- Avoid using cached pre-update responses to verify public listing
+  changes. Expose the existing single-project selector in the manual
+  workflow for isolated recovery. Keep fail-fast writes and check-only
+  defaults.
+
 ## 3.5.0 descriptions for all three projects (2026-12-23)
 
 - Documented loader-specific downloads, bundled Core and optional

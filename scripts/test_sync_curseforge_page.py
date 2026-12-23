@@ -41,7 +41,7 @@ class CurseForgeTests(unittest.TestCase):
         with patch.object(cf, "project_token", side_effect=AssertionError):
             for apply in (True, False):
                 self.assertEqual(cf.sync(self.project, self.desired, apply), 0)
-        self.read.assert_called_with("api.cfwidget.com", "/1866995", {})
+        self.read.assert_called_with("api.cfwidget.com", "/1866995", {}, fresh=apply)
         self.connection.assert_not_called()
 
     def test_formatting_links_images_and_structure(self):
@@ -91,7 +91,7 @@ class CurseForgeTests(unittest.TestCase):
     def test_post_once_then_verify_public_render(self):
         self.read.side_effect = [dict(self.widget, description="<p>Old</p>"), self.widget]
         self.assertEqual(cf.sync(self.project, self.desired, True), 0)
-        self.assertEqual(self.read.call_args_list, [call("api.cfwidget.com", "/1866995", {})] * 2)
+        self.assertEqual(self.read.call_args_list, [call("api.cfwidget.com", "/1866995", {}, fresh=True)] * 2)
         self.check_post()
 
     def test_stale_rejected_or_redirected_update_never_repeated(self):

@@ -9,6 +9,12 @@ on:
         type: choice
         default: both
         options: [both, modrinth, curseforge]
+      project:
+        description: Limit the check or approved update to one mod
+        required: true
+        type: choice
+        default: all
+        options: [all, sort, search, catalogue]
       apply:
         description: Apply requested description changes from main (CurseForge summary is check-only)
         required: true
@@ -26,6 +32,8 @@ jobs:
   listings:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      PROJECT: ${{ inputs.project }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,7 +54,7 @@ jobs:
         if: inputs.destination == 'both' || inputs.destination == 'modrinth'
         env:
           MODRINTH_TOKEN: ${{ inputs.apply && secrets.MODRINTH_TOKEN || '' }}
-        run: python3 -B scripts/sync_modrinth_page.py ${{ inputs.apply && '--apply' || '' }}
+        run: python3 -B scripts/sync_modrinth_page.py --project "$PROJECT" ${{ inputs.apply && '--apply' || '' }}
       # During a check, report differences on both sites even if Modrinth differs.
       - name: CurseForge summary check and description
         if: >-
@@ -56,4 +64,4 @@ jobs:
         env:
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           CURSEFORGE_TOKEN: ${{ inputs.apply && secrets.CURSEFORGE_TOKEN || '' }}
-        run: python3 -B scripts/sync_curseforge_page.py ${{ inputs.apply && '--apply' || '' }}
+        run: python3 -B scripts/sync_curseforge_page.py --project "$PROJECT" ${{ inputs.apply && '--apply' || '' }}

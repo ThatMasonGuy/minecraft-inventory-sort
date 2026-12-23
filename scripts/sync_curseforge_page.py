@@ -66,7 +66,7 @@ def lines(text):
     return [" ".join(block.split()) for block in re.split(r"\n\s*\n|\n(?=- )", text.strip()) if block.strip()]
 
 
-def public_page(target):
+def public_page(target, *, fresh=False):
     project, slug = target.curseforge, target.cf_slug
     if os.environ.get("CURSEFORGE_CORE_API_KEY"):
         # The official read API and the author API use separate credentials.
@@ -79,7 +79,7 @@ def public_page(target):
         body = get_json("api.curseforge.com", path + "/description", headers)["data"]
     else:
         # CFWidget caches public data. Never send it any credentials.
-        info = get_json("api.cfwidget.com", f"/{project}", {})
+        info = get_json("api.cfwidget.com", f"/{project}", {}, fresh=fresh)
         url = target.cf_url
         if (info["id"] != int(project) or info["game"] != "minecraft" or info["title"] != target.cf_title
                 or not isinstance(info["urls"], dict) or info["urls"]["curseforge"] != url):
@@ -118,7 +118,7 @@ def sync(target, desired, apply=False):
     project = target.curseforge
     if not os.environ.get("CURSEFORGE_CORE_API_KEY"):
         print("Using public CFWidget data, which can be cached for an hour.")
-    live = public_page(target)
+    live = public_page(target, fresh=apply)
     body_differs = lines(live.body) != lines(desired.body)
     if body_differs:
         print(f"CurseForge {target.title} ({project}) description differs")
@@ -127,7 +127,7 @@ def sync(target, desired, apply=False):
     if body_differs and apply:
         print("Submitting the description once. Recheck without --apply before any retry.")
         update_description(project, desired.body)
-        live = public_page(target)
+        live = public_page(target, fresh=apply)
         if lines(live.body) != lines(desired.body):
             raise RuntimeError("Description still unverified. Allow for caching and moderation, then recheck.")
         if live.summary != desired.summary:

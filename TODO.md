@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Isolate store page recovery and read back fresh public data (2026-12-23)
+
+- Dispatch 51237585539 stopped after InvSort on Modrinth. Verified
+  the new text independently and confirmed five bodies remained old.
+  Add a project selector for the hosted workflow and distinct public
+  read URLs around each authorized change. Never replay a stale write.
+- All 50 tests and actionlint passed. Complete the remaining descriptions,
+  then verify both stores and the 3.5.0 release using the same main SHA.
+
 ## 3.5.0 descriptions for all three projects (2026-12-23)
 
 - Added the three exact stable loader ranges and standalone install

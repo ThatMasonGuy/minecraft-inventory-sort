@@ -25,7 +25,7 @@ def sync(target, page, apply=False):
     desired = {"description": page.summary, "body": page.body}
 
     def differences():
-        live = get_json("api.modrinth.com", path, {})
+        live = get_json("api.modrinth.com", path, {}, fresh=apply)
         if (not isinstance(live, dict) or live.get("id") != project or live.get("slug") != slug
                 or live.get("title") != target.title or live.get("project_type") != "mod"):
             raise ValueError("Modrinth project ID or slug does not match this repository")

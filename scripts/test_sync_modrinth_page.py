@@ -66,7 +66,7 @@ class ListingTests(unittest.TestCase):
                 self.assertEqual(mr.sync(self.project, self.page, apply), 0)
             self.read.return_value = dict(self.live, body=self.page.body + " ")
             self.assertEqual(mr.sync(self.project, self.page), 1)
-        self.read.assert_called_with("api.modrinth.com", "/v2/project/wIOLlhbN", {})
+        self.read.assert_called_with("api.modrinth.com", "/v2/project/wIOLlhbN", {}, fresh=False)
         self.connection.assert_not_called()
 
     def test_wrong_or_incomplete_project_never_writes(self):
@@ -83,6 +83,7 @@ class ListingTests(unittest.TestCase):
             self.read.side_effect = [dict(self.live, **dict.fromkeys(fields, "old")), self.live]
             self.assertEqual(mr.sync(self.project, self.page, True), 0)
             self.assertEqual(self.read.call_count, 2)
+            self.assertTrue(all(c.kwargs == {"fresh": True} for c in self.read.call_args_list))
             self.connection.assert_called_once_with("api.modrinth.com", timeout=30)
             self.client.request.assert_called_once()
             method, path, payload, headers = self.client.request.call_args.args
@@ -111,6 +112,29 @@ class ListingTests(unittest.TestCase):
         with patch("sys.argv", ["tool", "--app"]), self.assertRaises(SystemExit) as failure:
             pages.run_cli(sync, "Check")
         self.assertEqual(failure.exception.code, 2)
+
+    def test_only_selected_project_is_updated(self):
+        for name in pages.PROJECTS:
+            sync = Mock(return_value=0)
+            with patch("sys.argv", ["tool", "--project", name, "--apply"]), self.assertRaises(SystemExit) as result:
+                pages.run_cli(sync, "Check")
+            self.assertEqual(result.exception.code, 0)
+            sync.assert_called_once_with(pages.PROJECTS[name], pages.read_pages()[name], True)
+        with patch("sys.argv", ["tool", "--project", "wrong"]), self.assertRaises(SystemExit) as invalid:
+            pages.run_cli(sync, "Check")
+        self.assertEqual(invalid.exception.code, 2)
+        self.assertEqual(sync.call_count, 1)
+
+    def test_fresh_compares_have_distinct_get_urls(self):
+        response = self.client.getresponse.return_value
+        response.status = 200
+        response.read.return_value = b"{}"
+        with patch("store_page.secrets.token_hex", side_effect=["first", "second"]):
+            for fresh in (False, True, True):
+                pages.get_json("api.cfwidget.com", "/1866995", {}, fresh=fresh)
+        self.assertEqual([c.args for c in self.client.request.call_args_list], [
+            ("GET", "/1866995"), ("GET", "/1866995?invsuite_check=first"),
+            ("GET", "/1866995?invsuite_check=second")])
 
     def test_read_redirect_and_incomplete_json_rejected(self):
         for status, content in ((302, b"{}"), (200, b"[]"), (200, b"{")):
@@ -158,6 +182,9 @@ class ListingTests(unittest.TestCase):
                      'test "$GITHUB_REF" = refs/heads/main', 'test "$GITHUB_RUN_ATTEMPT" = 1',
                      'test "$GITHUB_SHA" = "$(gh api', "git/ref/heads/main", "persist-credentials: false"):
             self.assertIn(line, workflow)
+        self.assertIn("default: all\n        options: [all, sort, search, catalogue]", workflow)
+        self.assertIn("PROJECT: ${{ inputs.project }}", workflow)
+        self.assertEqual(workflow.count('--project "$PROJECT"'), 2)
         before, writes = workflow.split("- name: Modrinth summary")
         self.assertIn("test_sync_*_page.py", before)
         self.assertNotIn("secrets.", before)
