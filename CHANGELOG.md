@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0 merge and release checks (2026-12-24)
+
+- Merged the nine-group Forge expansion in #10. Verified all three
+  builds, both read-only listing checks and the complete rehearsal
+  against bbfe12d. Recorded the step results in the listing guide.
+
 ## 3.6.0 Forge expansion verified for review (2026-12-24)
 
 - Recorded the [two-store rehearsal](gradle/verification/3.6.0-rehearsal.md)

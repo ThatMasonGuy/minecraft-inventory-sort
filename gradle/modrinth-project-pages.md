@@ -475,3 +475,13 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51286242020)
   matched all three projects and skipped Modrinth. Each run used
   `apply=false`, skipped the write guard and passed 24 offline tests.
+
+- 2026-12-24 (local). After [PR #10](https://github.com/ThatMasonGuy/minecraft-inventory-sort/pull/10)
+  merged at [bbfe12d](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/bbfe12dc0ee111a21cea24cd697a9167afd0d120),
+  [both stores](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51457899020)
+  matched all three summaries and descriptions. The
+  [CurseForge-only run](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51457904679)
+  matched the same three CurseForge listings and skipped Modrinth.
+  Both ran on that main commit with `apply=false`, passed 24 offline
+  tests and skipped the write guard. CurseForge used public CFWidget
+  data. The descriptions still reflected Forge 1.21.11 for 3.5.0.

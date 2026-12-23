@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## 3.6.0 merge and release checks (2026-12-24)
+
+- [PR #10](https://github.com/ThatMasonGuy/minecraft-inventory-sort/pull/10) merged at
+  [bbfe12d](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/bbfe12dc0ee111a21cea24cd697a9167afd0d120).
+  Its tree matches e35e69c. The [three main builds](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51457867208)
+  and both [read-only checks](gradle/modrinth-project-pages.md#live-update-record)
+  passed. The CurseForge-only run skipped Modrinth.
+- Replayed the downloaded rehearsal against the merged source. All 168
+  store plans and 370 launches passed. Public checks found no existing
+  3.6.0 files. Release from this exact main SHA and verify the receipts
+  before tagging. Once published, update just the three Forge lines in
+  the descriptions on both stores. Keep all six summaries intact.
+
 ## 3.6.0 Forge expansion verified for review (2026-12-24)
 
 - [3.6.0 rehearsal](gradle/verification/3.6.0-rehearsal.md) on
