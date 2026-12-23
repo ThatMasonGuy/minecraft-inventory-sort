@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## 3.5.0 release verification complete (2026-12-23)
+
+- [v3.5.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
+  shipped from 12c0cb9 via [run 51241180296](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51241180296).
+  All 60 Modrinth versions, 60 CurseForge files, 120 downloads and six
+  descriptions verified. InvSort's final eight CurseForge entries were
+  present at 06:24 UTC. No deferred uploads or store edits remain.
+- See the [release record](gradle/verification/3.5.0-release.md) and
+  [IDs and hashes](gradle/verification/3.5.0-release.json) before
+  investigating a download. For the next stable game use the
+  [update playbook](gradle/compatibility-release-playbook.md).
+  Keep historical notes below as a record of the completed checks.
+
 ## All six store descriptions verified (2026-12-23)
 
 - Read-only workflows 51246514598 and 51246572898 passed at a75bd03.

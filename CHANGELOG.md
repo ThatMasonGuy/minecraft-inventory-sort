@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.5.0 release verification complete (2026-12-23)
+
+- Confirmed the last eight InvSort entries after the public feed
+  refreshed. All 120 live file records and downloads now match the
+  verified release. Both listing checks passed again.
+
 ## All six store descriptions verified (2026-12-23)
 
 - Verified the loader-aware descriptions on both stores after the

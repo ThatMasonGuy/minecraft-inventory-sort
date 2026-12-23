@@ -429,3 +429,8 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   passed all 24 tests and the three CurseForge checks, skipping the
   live Modrinth step. Both used apply=false, with the write guard
   skipped. No second submission was necessary for any project.
+
+- 2026-12-23 at 06:24 UTC. Both local read-only listing commands
+  passed again. The public feeds now show all 20 versions per project
+  on each store. See [the release record](verification/3.5.0-release.md)
+  for the final file and download checks. No pending store actions.
