@@ -2,12 +2,21 @@
 
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
-- **Mod ID:** `inventorysort`
-- **Minecraft:** current patch lane targets `1.20.x`, `1.21.x`, stable
-  `26.1` through `26.4`, and `26.3-snapshot-1` through compatibility-group releases
-- **Loaders:** Fabric, Forge, and NeoForge on Minecraft `1.21.11`; Fabric also
-  carries the wider compatibility lanes listed below
-- **Java:** 17+ for `1.20-1.20.4`, 21+ for `1.20.5+`, 25+ for `26.x`
+## 3.5.0 compatibility
+
+| Loader | Minecraft | Extra download |
+| --- | --- | --- |
+| Fabric | Stable 1.20 through 26.4.1 and 26.3-snapshot-1 | Fabric API |
+| NeoForge | Stable 1.20.2 through 26.4.1 | None |
+| Forge | 1.21.11 | None |
+
+Install any one of InvSort, InvSearch or InvCatalogue, or combine them.
+Each file includes Core. All three work on vanilla servers. A matching
+InvSearch server install can supply the optional world profile hint.
+Use Java 17 through 1.20.4, Java 21 for 1.20.5 through 1.21.11 and
+Java 25 for 26.x. See [compatibility](COMPATIBILITY.md) for exact groups.
+The table describes this branch. Published files are listed below.
+
 - **License:** LGPL-3.0-only
 
 ## Downloads
@@ -16,7 +25,7 @@ A lightweight Minecraft inventory mod suite that adds robust sorting capabilitie
 - **InvSearch:** [Modrinth](https://modrinth.com/mod/wIOLlhbN/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios/files)
 - **InvCatalogue:** [Modrinth](https://modrinth.com/mod/invcatalogue/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/invcatalogue/files)
 
-Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
+Choose the file matching both the loader and exact game version.
 
 ## Features
 
@@ -93,16 +102,6 @@ profile the player selects.
   client-side utility mods where such mods are allowed. InvSearch may also be
   installed on a matching-loader server to send the optional auto world/profile hint to
   clients, but it adds no blocks, items, or gameplay mechanics.
-- **Framework:** Install the jar for Fabric, Forge, or NeoForge. Fabric builds
-  also require the matching Fabric API; Forge and NeoForge builds package Core
-  and have no Fabric API dependency.
-- **Current Release Target:** The split release jars are supported/publishable
-  for Minecraft `1.20` through `1.21.11`, plus `26.1`, `26.1.1`, `26.1.2`,
-  `26.2`, `26.3`, `26.4`, and `26.3-snapshot-1` through smoke-tested compatibility-group
-  Fabric builds. Forge and NeoForge currently publish the exact `1.21.11`
-  lane. The final Fabric 26.2 lane is built as one `26.1-26.2` compatibility jar,
-  while `26.3-snapshot-1` uses a separate snapshot jar with the same 26.x
-  compatibility overlay. See `COMPATIBILITY.md` for the exact profile ranges.
 - **"Known Current Locations":** The tracking features rely on what your client has *seen*. It provides "known current locations," not guaranteed live server truth. If another player empties a chest while you are away, your client will still remember the old contents until you reopen and rescan that container.
 
 ## Future Plans

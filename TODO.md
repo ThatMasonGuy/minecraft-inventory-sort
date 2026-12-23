@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+## Ten installed NeoForge groups promoted (2026-12-23)
+
+- Validated all 120 exact installed NeoForge launches from candidate runs
+  51204711523 (nine green groups) and 51205831910 (20.5 and 20.6 retry).
+  The first run was red overall. The affected group subsequently passed
+  both on hosted Linux and locally with isolated LWJGL directories.
+  See gradle/verification/neoforge-candidates.json for hashes and pins.
+- Fabric 1.21.11 release validation passed all five cases with fresh jars.
+  Local Forge's first attempt lost an HTTP/2 connection during sound asset
+  download. Reused checksum-verified public game assets for the retry.
+- NeoForge buildAllVersions and verifySmokeTestMatrix passed in 2m43s.
+  Recursive package checks passed for all 63 release jars across 21 groups. Next verify the full release
+  matrix, prepare store metadata for each feature and rehearse a dry run.
+  No release files or store pages were changed online.
+
 ## Native release validation (2026-12-22)
 
 - Root NeoForge buildAllMods, printVersionProfile and manifest validation

@@ -199,9 +199,9 @@
       "game_versions": {
         "1.21.11": {
           "status": "pass",
-          "tested_at": "2026-07-13",
-          "method": "packaged smokeTestSelectedClients and smokeTestInventorySearchServer launches",
-          "notes": "NeoForge release jars launched successfully as all three public mods with nested Core; InvSearch also passed its dedicated-server startup and shutdown marker."
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.11",
+          "notes": "NeoForge 21.11.48. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
         }
       }
     },
@@ -244,6 +244,198 @@
           "tested_at": "2026-12-23",
           "method": "Local 3.5.0 packaged Fabric clients and dedicated server",
           "notes": "Four client installs and standalone Search server. Same 26.4 build for both runtimes. SHA-256 recorded in gradle/version-profiles/README.md."
+        }
+      }
+    },
+    "neoforge/1.20.2-1.20.3": {
+      "loader_id": "neoforge",
+      "profile_id": "1.20.2-1.20.3",
+      "game_versions": {
+        "1.20.2": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.20.2-1.20.3",
+          "notes": "NeoForge 20.2.93. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.20.3": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.20.2-1.20.3",
+          "notes": "NeoForge 20.3.8-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/1.20.4": {
+      "loader_id": "neoforge",
+      "profile_id": "1.20.4",
+      "game_versions": {
+        "1.20.4": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.20.4",
+          "notes": "NeoForge 20.4.253. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/1.20.5-1.20.6": {
+      "loader_id": "neoforge",
+      "profile_id": "1.20.5-1.20.6",
+      "game_versions": {
+        "1.20.5": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51205831910 / 1.20.5-1.20.6",
+          "notes": "NeoForge 20.5.21-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.20.6": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51205831910 / 1.20.5-1.20.6",
+          "notes": "NeoForge 20.6.144. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/1.21-1.21.5": {
+      "loader_id": "neoforge",
+      "profile_id": "1.21-1.21.5",
+      "game_versions": {
+        "1.21": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.0.167. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.1": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.1.268. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.2": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.2.1-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.3": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.3.100. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.4": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.4.161. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.5": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21-1.21.5",
+          "notes": "NeoForge 21.5.101. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/1.21.6-1.21.8": {
+      "loader_id": "neoforge",
+      "profile_id": "1.21.6-1.21.8",
+      "game_versions": {
+        "1.21.6": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.6-1.21.8",
+          "notes": "NeoForge 21.6.20-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.7": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.6-1.21.8",
+          "notes": "NeoForge 21.7.25-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.8": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.6-1.21.8",
+          "notes": "NeoForge 21.8.57. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/1.21.9-1.21.10": {
+      "loader_id": "neoforge",
+      "profile_id": "1.21.9-1.21.10",
+      "game_versions": {
+        "1.21.9": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.9-1.21.10",
+          "notes": "NeoForge 21.9.16-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "1.21.10": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 1.21.9-1.21.10",
+          "notes": "NeoForge 21.10.64. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/26.1-26.2": {
+      "loader_id": "neoforge",
+      "profile_id": "26.1-26.2",
+      "game_versions": {
+        "26.1": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.1-26.2",
+          "notes": "NeoForge 26.1.0.19-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "26.1.1": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.1-26.2",
+          "notes": "NeoForge 26.1.1.15-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "26.1.2": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.1-26.2",
+          "notes": "NeoForge 26.1.2.130. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "26.2": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.1-26.2",
+          "notes": "NeoForge 26.2.0.95. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/26.3": {
+      "loader_id": "neoforge",
+      "profile_id": "26.3",
+      "game_versions": {
+        "26.3": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.3",
+          "notes": "NeoForge 26.3.0.119. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        }
+      }
+    },
+    "neoforge/26.4-26.4.1": {
+      "loader_id": "neoforge",
+      "profile_id": "26.4-26.4.1",
+      "game_versions": {
+        "26.4": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.4-26.4.1",
+          "notes": "NeoForge 26.4.0.34-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
+        },
+        "26.4.1": {
+          "status": "pass",
+          "tested_at": "2026-12-23",
+          "method": "Installed candidate matrix 51204711523 / 26.4-26.4.1",
+          "notes": "NeoForge 26.4.1.0-beta. Three individual clients, combined client and dedicated Search server. See gradle/verification/neoforge-candidates.json."
         }
       }
     }

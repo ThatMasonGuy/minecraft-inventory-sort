@@ -1,19 +1,24 @@
 # Minecraft Compatibility
 
-Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; release files are now available on Modrinth and CurseForge ([downloads](README.md#downloads)). Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+## 3.5.0 branch coverage
 
-Research date: 2026-06-24; candidate update: 2026-12-11
+The 21 supported groups produce 63 public jars. Every group builds
+InvSort, InvSearch and InvCatalogue with the same private nested Core.
+Use [the Store downloads](README.md#downloads) to check published files.
 
-Both stable versions are now smoke-tested supported profiles.
+| Loader | Stable versions | Other versions | Groups | Public jars |
+| --- | --- | --- | ---: | ---: |
+| Fabric | 1.20 through 26.4.1 | 26.3-snapshot-1 | 10 | 30 |
+| NeoForge | 1.20.2 through 26.4.1 | None | 10 | 30 |
+| Forge | 1.21.11 | None | 1 | 3 |
 
-## Recommendation
+NeoForge starts at 1.20.2. The two older 1.20 releases remain Fabric
+only. See [the NeoForge build guide](gradle/neoforge-porting.md) for
+the specific API changes and [the runtime manifest](modules/neoforge/profiles.json)
+for the tested loader pins. Some stable games require beta loader pins.
+Forge remains at 61.1.9 for 1.21.11.
 
-The current supported/publishable profiles cover **Minecraft 1.20.x,
-1.21.x, and 26.x** through smoke-tested compatibility-group jars:
-
-- Fabric supports every compatibility group listed below.
-- Forge `61.1.9` supports the exact Minecraft `1.21.11` profile.
-- NeoForge `21.11.42` supports the exact Minecraft `1.21.11` profile.
+### Fabric groups
 
 - `1.20` through `1.20.4` are covered by the grouped `1.20-1.20.4` jar.
 - `1.20.5` and `1.20.6` are covered by the grouped `1.20.5-1.20.6` jar.
@@ -125,14 +130,17 @@ Current supported Fabric profile metadata:
 | `1.21.11` | `~1.21.11` | `>=21` | `1.21.11` |
 | `26.1-26.2` | `>=26.1 <=26.2` | `>=25` | `26.1`, `26.1.1`, `26.1.2`, `26.2` |
 | `26.3-snapshot-1` | `~26.3-` | `>=25` | `26.3-snapshot-1` |
+| 26.3 | =26.3 | >=25 | 26.3 |
+| 26.4-26.4.1 | >=26.4 <=26.4.1 | >=25 | 26.4, 26.4.1 |
 
 All current supported groups passed automated client smoke launches as
 Sort-only, Search-only, Catalogue-only, and all-three installs.
 
-Forge and NeoForge each support `1.21.11` with Java 21. Their three public
-jars passed the same packaged standalone/all-public client matrix, and their
-packaged InvSearch jars passed dedicated-server startup and shutdown smokes.
-Each public jar embeds the loader-native production Core.
+The NeoForge candidate matrix covered all four client installs and
+the optional Search dedicated server on each of 24 games. See the
+[verified runtime evidence](gradle/verification/neoforge-candidates.json)
+and [reproduction steps](gradle/neoforge-porting.md). The same four
+installations and Search server are required on Forge 1.21.11.
 
 ## Previously Published 3.0.0 Compatibility Artifacts
 

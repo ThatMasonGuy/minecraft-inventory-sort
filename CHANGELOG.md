@@ -1,5 +1,11 @@
 # Changelog
 
+## Ten installed NeoForge groups promoted (2026-12-23)
+
+- Promoted 24 NeoForge game versions across ten independently validated
+  groups. Documented the first failed group, successful rerun and hashes.
+  Preserved Forge 1.21.11 and the full Fabric release set.
+
 ## Native release validation (2026-12-22)
 
 - Installed the root NeoForge build and smoke bridge. Shared release

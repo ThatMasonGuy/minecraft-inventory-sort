@@ -91,3 +91,16 @@ pinned runtimes and builds once, then runs the five installs on every game.
 The group containing 1.21.1 also exercises the stock server. Inspect the
 report and console logs in Candidate artifacts before recording results.
 No store tokens are supplied to this workflow.
+
+## Promotion evidence
+
+The [initial matrix](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51204711523)
+at 078fc3b passed nine groups and the vanilla reconnect test. The 1.20.5
+Search-only client could not load liblwjgl.so with another client running.
+Per-launch temporary and native extraction directories were introduced.
+The [two-game rerun](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51205831910)
+at 8a9f15c passed all ten cases for that group. Both the initial failure
+and the later success are intentional parts of the record. All 120 successful
+launch logs, pins and reports were checked before enabling the ten groups.
+The [candidate hashes](verification/neoforge-candidates.json) document this
+experiment. Release jars receive a fresh complete validation.

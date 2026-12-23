@@ -3,8 +3,11 @@
 Loader status and its supported/candidate Minecraft profile sets live in
 `gradle/loader-profiles/<loader>.properties`. Select a loader with
 `-Pminecraft_loader=<fabric|forge|neoforge>`. All three loaders are supported:
-Fabric owns the full compatibility matrix, while Forge and NeoForge currently
-own the exact smoke-passed `1.21.11` tuple.
+Fabric has ten groups, Forge has the 1.21.11 build and NeoForge has ten
+groups. Use [the NeoForge manifest](../../modules/neoforge/profiles.json)
+for that loader's exact pins and adapter order. Its driver uses
+ModDevGradle and the installed legacy classpath. The properties files in
+this directory describe the Loom builds and exact Fabric runtimes.
 
 Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
 
