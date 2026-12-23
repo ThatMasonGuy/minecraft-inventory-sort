@@ -18,13 +18,14 @@ on:
         type: string
         default: '1.21.11'
       validation_task:
-        description: 'Profile task or the fixed 1.21.1 vanillaGameplay check on Fabric or NeoForge'
+        description: 'Profile task or the fixed 1.21.1 vanillaGameplay check on any loader'
         required: true
         type: choice
         default: buildAllMods
         options:
           - vanillaGameplay
           - installedNeoForgeMatrix
+          - installedForgeMatrix
           - printVersionProfile
           - buildAllMods
           - smokeTestSelectedClients
@@ -78,13 +79,18 @@ jobs:
               python3 -B modules/neoforge/prepare.py --games 1.21.1
               python3 -B scripts/validate.py neoforge-1.21-1.21.5 --build-only
               ./gradlew -p modules/neoforge gameplayJar -Pneo_profile=1.21-1.21.5 -Pneo_release=true --console=plain ;;
-            *) echo "The vanilla gameplay fixture requires Fabric or NeoForge on 1.21.1."; exit 1 ;;
+            forge)
+              python3 -B scripts/validate.py forge-1.21-1.21.5 --build-only
+              ./gradlew -p forge gameplayJar -Pforge_profile=1.21-1.21.5 -Pforge_installed=true --console=plain ;;
+            *) exit 1 ;;
           esac
       - name: Sort, search, catalogue and reconnect
         run: |
           probe=()
           if [[ "$LOADER" == neoforge ]]; then
             probe=(--neo-profile 1.21-1.21.5 --release)
+          elif [[ "$LOADER" == forge ]]; then
+            probe=(--forge-profile 1.21-1.21.5 --release)
           fi
           xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py "${probe[@]}" --eula "$RUNNER_TEMP/eula.txt" --evidence build/vanilla-proof
       - uses: actions/upload-artifact@v4
@@ -96,7 +102,7 @@ jobs:
             build/gameplay-*/*.log
 
   candidates:
-    if: inputs.validation_task == 'installedNeoForgeMatrix'
+    if: inputs.validation_task == 'installedNeoForgeMatrix' || inputs.validation_task == 'installedForgeMatrix'
     runs-on: ubuntu-24.04
     outputs:
       ranges: ${{ steps.plan.outputs.ranges }}
@@ -106,16 +112,17 @@ jobs:
           persist-credentials: false
       - id: plan
         env:
+          MANIFEST: ${{ inputs.validation_task == 'installedForgeMatrix' && 'forge/profiles.json' || 'modules/neoforge/profiles.json' }}
           SELECTED: ${{ inputs.minecraft_version_profile }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          with open("modules/neoforge/profiles.json") as source:
+          with open(os.environ["MANIFEST"]) as source:
               profiles = json.load(source)
           selection = os.environ["SELECTED"]
           ranges = list(profiles) if selection == "all" else selection.split(",")
           if set(ranges) - profiles.keys() or len(set(ranges)) != len(ranges):
-              raise ValueError("Choose all or distinct NeoForge ranges")
+              raise ValueError("Choose all or distinct installed loader ranges")
           print("ranges=" + json.dumps(ranges))
           PY
 
@@ -129,34 +136,33 @@ jobs:
     timeout-minutes: 120
     env:
       PROFILE: ${{ matrix.profile }}
+      LOADER: ${{ inputs.validation_task == 'installedForgeMatrix' && 'forge' || 'neoforge' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: ./.github/actions/installed-runtime
-      - name: Prepare installed clients and servers
-        run: python3 -B modules/neoforge/prepare.py --profile "$PROFILE" --jobs 2
-      - name: Build three candidate jars once
-        run: ./gradlew -p modules/neoforge build "-Pneo_profile=$PROFILE" --no-daemon --console=plain
-      - name: Run every install set on every declared game
-        run: xvfb-run -a -s '-screen 0 1280x720x24' python3 -B modules/neoforge/smoke.py "$PROFILE" --jobs 2 --eula "$RUNNER_TEMP/eula.txt"
-      - name: Check inventory actions and reconnect against vanilla
-        if: matrix.profile == '1.21-1.21.5'
+      - name: Verify three candidates, gameplay and every installed case
         run: |
-          ./gradlew -p modules/neoforge gameplayJar "-Pneo_profile=$PROFILE" --no-daemon --console=plain
-          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/gameplay.py --neo-profile "$PROFILE" --eula "$RUNNER_TEMP/eula.txt"
+          xvfb-run -a -s '-screen 0 1280x720x24' python3 -B scripts/validate.py "$LOADER-$PROFILE" --candidate --jobs 2 --eula "$RUNNER_TEMP/eula.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Candidate-${{ matrix.profile }}-${{ github.run_attempt }}
           path: |
+            forge/build/*/candidates/*.jar
+            modules/neoforge/build/*/candidates/*.jar
+            build/candidate-logs/
+            build/forge-matrix/installed/*/*.log
+            build/forge-matrix/smoke-*/**/console.log
+            build/forge-matrix/smoke-*/report.json
             build/neo-matrix/installed/*/*.log
             build/neo-matrix/smoke-*/**/console.log
             build/neo-matrix/smoke-*/report.json
             build/gameplay-*/*.log
 
   compatibility:
-    if: inputs.validation_task != 'installedNeoForgeMatrix' && inputs.validation_task != 'vanillaGameplay'
+    if: inputs.validation_task != 'installedNeoForgeMatrix' && inputs.validation_task != 'installedForgeMatrix' && inputs.validation_task != 'vanillaGameplay'
     runs-on: ubuntu-24.04
     # SDL3 can use EGL instead of GLX on a virtual X server.
     env:
@@ -190,13 +196,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
       - name: select gradle jdk 21
-        if: ${{ inputs.minecraft_loader == 'forge' || inputs.gradle_java_version == '21' }}
+        if: ${{ inputs.gradle_java_version == '21' }}
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'microsoft'
       - name: select gradle jdk 25
-        if: ${{ inputs.minecraft_loader != 'forge' && inputs.gradle_java_version == '25' }}
+        if: ${{ inputs.gradle_java_version == '25' }}
         uses: actions/setup-java@v4
         with:
           java-version: '25'
@@ -244,6 +250,7 @@ jobs:
             modules/*/build/reports/
             modules/smokelaunch/build/smoke/**/logs/latest.log
             build/neo-matrix/smoke-*/**/console.log
+            build/forge-matrix/smoke-*/**/console.log
             modules/smokelaunch/run/logs/latest.log
             modules/smokelaunch/run/hs_err_pid*.log
             build/smoke-run/**/logs/latest.log

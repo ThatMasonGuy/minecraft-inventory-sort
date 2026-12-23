@@ -151,7 +151,10 @@ def inspect_jar(group, name, blob, release):
 
 
 def suite(group, root, release):
-    folder = root / "release" / group.folder
+    return inspect_suite(group, root / "release" / group.folder, release)
+
+
+def inspect_suite(group, folder, release):
     files = {name: folder / f"inventory-{name}-{release}.jar" for name in FEATURES}
     if set(folder.glob("*.jar")) != set(files.values()):
         raise ValueError(f"Expected exactly three feature jars under {folder}")

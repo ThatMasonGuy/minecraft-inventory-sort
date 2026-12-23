@@ -1,5 +1,12 @@
 # Changelog
 
+## Installed Forge CI and gameplay (2026-12-23)
+
+- Shared the native candidate and release runners across Forge and NeoForge.
+  Added the isolated Forge 1.21.1 gameplay probe, installedForgeMatrix
+  dispatch and failure diagnostics. Locally verified the new candidate
+  build path and supported 1.21.11 path separately.
+
 ## One Forge group across GLFW and SDL (2026-12-23)
 
 - Reduced the proposed Forge matrix to nine build groups using runtime

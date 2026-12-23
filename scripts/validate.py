@@ -8,9 +8,9 @@ import sys
 import tempfile
 import time
 
-from artifacts import SETS, check_log, report_row, sha256, suite, verified
+from artifacts import SETS, check_log, inspect_suite, report_row, sha256, suite, verified
 from installed import isolated_env
-from profiles import ROOT, properties, supported_groups, version
+from profiles import ROOT, groups, properties, supported_groups, version
 
 BUILD = ROOT / "build"
 WRAPPER = str(ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew"))
@@ -52,31 +52,42 @@ def compile_group(args, env):
     result.check_returncode()
 
 
-def gradle(group, tasks, game=None):
+def gradle(group, tasks, game=None, candidate=False):
     project = {"fabric": [], "forge": ["-p", "forge"], "neoforge": ["-p", "modules/neoforge"]}[group.loader]
     args = [WRAPPER, *project, *tasks, "--console=plain"]
     if group.loader == "fabric":
         args.append("-Pminecraft_version_profile=" + (game or group.name))
-    if group.loader == "neoforge":
-        args.extend(["-Pneo_release=true", "-Pneo_profile=" + group.name])
+    if group.loader != "fabric":
+        prefix = "forge" if group.loader == "forge" else "neo"
+        args.extend([f"-P{prefix}_release={str(not candidate).lower()}", f"-P{prefix}_profile={group.name}"])
+        if group.loader == "forge":
+            args.extend(["-Pforge_installed=true", "--max-workers=3"])
     return args
 
 
-def build(group, env, smoke):
-    if group.loader == "neoforge":
-        if smoke or group.anchor == "1.20.2":
+def installed_args(group):
+    return ["--forge"] if group.loader == "forge" else []
+
+
+def build(group, env, smoke, candidate=False):
+    forge = group.loader == "forge"
+    tasks = ["build" if group.loader == "neoforge" else "buildAllMods"]
+    if group.loader != "fabric":
+        if smoke or group.anchor == "1.20.2" or (forge and group.java >= 21):
             selectors = ["--profile", group.name] if smoke else ["--games", group.anchor]
-            execute([*PYTHON, "modules/neoforge/prepare.py", *selectors, "--jobs", "2"], env)
-        tasks = ["build"]
+            execute([*PYTHON, "modules/neoforge/prepare.py", *installed_args(group), *selectors, "--jobs", "2"], env)
         if smoke and "1.21.1" in group.runtimes:
             tasks.append("gameplayJar")
     else:
-        tasks = ["buildAllMods"]
-        if group.loader == "fabric":
-            tasks.append("verifySmokeTestMatrix")
-            if version(group.name).get("compat_overlay_group") == "26.4" or group.name == "26.3":
-                tasks.append("functionalChecks")
-    compile_group(gradle(group, tasks), env)
+        tasks.append("verifySmokeTestMatrix")
+        if version(group.name).get("compat_overlay_group") == "26.4" or group.name == "26.3":
+            tasks.append("functionalChecks")
+    compile_env = dict(env, JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=4") if forge else env
+    compile_group(gradle(group, tasks, candidate=candidate), compile_env)
+    if candidate:
+        project = "forge" if forge else "modules/neoforge"
+        folder = ROOT / project / "build" / group.name / "candidates"
+        return sha256(inspect_suite(group, folder, RELEASE + "-candidate"))
     return sha256(suite(group, BUILD, RELEASE))
 
 
@@ -111,36 +122,45 @@ def launch(group, hashes, env):
 
 def validate(group, args):
     BUILD.mkdir(exist_ok=True)
-    # Slime Launcher installs the sound and language files in APPDATA on Windows.
-    # Keep the disposable Forge cache outside the user launcher across retries.
-    sandbox = BUILD / "forge-validation" if group.loader == "forge" else Path(tempfile.mkdtemp(dir=BUILD, prefix="validate-"))
-    env = isolated_env(sandbox)
-    if group.loader == "forge":
-        env["JAVA_HOME"] = env["JAVA_HOME_21_X64"]
-    hashes = build(group, env, not args.build_only)
+    env = isolated_env(Path(tempfile.mkdtemp(dir=BUILD, prefix="validate-")))
+    if "JAVA_HOME" in env:
+        env.setdefault("JAVA_HOME_21_X64", env["JAVA_HOME"])
+    hashes = build(group, env, not args.build_only, args.candidate)
     print(group.key, hashes, flush=True)
     if args.build_only:
         return
     eula = ["--eula", str(args.eula)]
+    mode = [] if args.candidate else ["--release"]
     if "1.21.1" in group.runtimes:
-        probe = ["--neo-profile", group.name, "--release"] if group.loader == "neoforge" else []
-        evidence = BUILD / "smoke-logs" / group.folder / "gameplay"
+        probe = []
+        if group.loader != "fabric":
+            probe = ["--forge-profile" if group.loader == "forge" else "--neo-profile", group.name, *mode]
+        evidence = BUILD / ("candidate-logs" if args.candidate else "smoke-logs") / group.folder / "gameplay"
         execute([*PYTHON, "scripts/gameplay.py", *probe, *eula, "--evidence", str(evidence)], env)
-    if group.loader == "neoforge":
-        execute([*PYTHON, "modules/neoforge/smoke.py", group.name, "--release", "--jobs", str(args.jobs), *eula], env)
+    if group.loader != "fabric":
+        execute([*PYTHON, "modules/neoforge/smoke.py", group.name, *installed_args(group),
+                 *mode, "--jobs", str(args.jobs), *eula], env)
     else:
         launch(group, hashes, env)
+    if args.candidate:
+        return
     if sha256(verified(group, BUILD, RELEASE)) != hashes:
         raise ValueError("Final bytes differ from validated jars")
     print("Verified", group.key, len(group.runtimes) * len(SETS), "launches", flush=True)
 
 
 if __name__ == "__main__":
-    groups = supported_groups()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profile", choices=groups)
+    parser.add_argument("profile")
+    parser.add_argument("--candidate", action="store_true", help="Use isolated native jars, even for a supported group")
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
     options = parser.parse_args()
-    validate(groups[options.profile], options)
+    catalog = supported_groups()
+    if options.candidate:
+        catalog = {g.key: g for loader in ("forge", "neoforge") for pending in (False, True)
+                   for g in groups(loader, candidates=pending)}
+    if options.profile not in catalog:
+        parser.error(f"Choose one of {list(catalog)}")
+    validate(catalog[options.profile], options)

@@ -362,6 +362,25 @@ subprojects {
     }
 }
 
+// Test mod is never part of a feature source set or release directory.
+if (profile.runtimes.containsKey('1.21.1')) {
+    project(':core') {
+        sourceSets {
+            gameplay {
+                java.srcDirs rootProject.file('src/gameplay/java'), repoRoot.dir('tests/gameplay/shared')
+                resources.srcDir rootProject.file('src/gameplay/resources')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                publicFeatureNames.each { compileClasspath += project(":$it").sourceSets.main.output }
+            }
+        }
+        tasks.register('gameplayJar', Jar) {
+            from sourceSets.gameplay.output
+            archiveFileName = 'invsuite-test.jar'
+            destinationDirectory = rootProject.layout.buildDirectory.dir("$label/probes")
+        }
+    }
+}
+
 project(':smokelaunch') {
     tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
         def smokeMods = providers.gradleProperty('inventorysort_smoke_mods')

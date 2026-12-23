@@ -1,5 +1,15 @@
 # Inventory Mods TODO
 
+## Installed Forge CI and gameplay (2026-12-23)
+
+- Forge 68.0.1 passed the 26.4.1 combined client and Search server.
+  The 1.21.1 candidate passed vanilla inventory actions on first join
+  and reconnect, including catalogue data. The test mod is separate.
+- Run compatibility validation with installedForgeMatrix and profile all.
+  Expect 120 launch cases across 24 games and two gameplay phases.
+  The runner builds the candidate exactly once, checks archives and
+  records hashes. Keep unverified profiles out of publishing.
+
 ## One Forge group across GLFW and SDL (2026-12-23)
 
 - Compared the 26.1.2 and 26.3 Java outputs. Only the embedded

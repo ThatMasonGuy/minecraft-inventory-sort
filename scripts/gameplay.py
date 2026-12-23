@@ -53,7 +53,7 @@ def wait_for(process, log, marker, start=0, seconds=180):
     raise RuntimeError(f"Missing {marker} in {log}")
 
 
-def run(eula, jars, neo=None):
+def run(eula, jars, profile=None, forge=False):
     if "eula=true" not in eula.read_text().splitlines():
         raise ValueError("Provide an accepted test EULA")
     run_dir = Path(tempfile.mkdtemp(dir=ROOT / "build", prefix="gameplay-"))
@@ -92,16 +92,18 @@ def run(eula, jars, neo=None):
                     f"-Pinvsuite_loopback={address}",
                     f"-Pinventorysort_smoke_mods=@{mods}", "--console=plain"]
             cwd = ROOT
-            if neo:
+            if profile:
                 sys.path.insert(0, str(ROOT / "modules/neoforge"))
                 import installed
-                cwd = run_dir / ("neo-" + reconnect)
+                cwd = run_dir / (("forge-" if forge else "neo-") + reconnect)
                 (cwd / "mods").mkdir(parents=True)
                 for jar in jars:
                     if installed.sha(Path(shutil.copy(jar, cwd / "mods"))) != installed.sha(jar):
                         raise RuntimeError(f"Staging failed for {jar}")
-                pin = installed.PROFILES[neo]["runtimes"][GAME]
-                launch = installed.client_args(cwd, installed.WORK / "installed" / GAME, GAME, pin)
+                profiles = installed.FORGE_PROFILES if forge else installed.PROFILES
+                work = installed.FORGE_WORK if forge else installed.WORK
+                pin = profiles[profile]["runtimes"][GAME]
+                launch = installed.client_args(cwd, work / "installed" / GAME, GAME, pin, forge)
                 launch.extend(["--quickPlayMultiplayer", address])
                 args = installed.command(GAME, cwd, launch)
             with client_log.open("wb") as out:
@@ -135,25 +137,29 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
     parser.add_argument("--evidence", type=Path, help="Save completed probe logs and tested feature hashes")
-    parser.add_argument("--neo-profile", help="Use an installed NeoForge profile containing 1.21.1")
-    parser.add_argument("--release", action="store_true", help="Use the staged NeoForge release jars")
+    loaders = parser.add_mutually_exclusive_group()
+    loaders.add_argument("--forge-profile", help="Use an installed Forge profile containing 1.21.1")
+    loaders.add_argument("--neo-profile", help="Use an installed NeoForge profile containing 1.21.1")
+    parser.add_argument("--release", action="store_true", help="Use the staged release jars")
     args = parser.parse_args()
     version = next(line.split("=")[1] for line in (ROOT / "gradle.properties").read_text().splitlines()
                    if line.startswith("mod_version="))
     jars = sorted((ROOT / "build/release/fabric/1.21-1.21.5").glob(f"*-{version}.jar"))
-    if not args.neo_profile and len(jars) != 3:
+    profile = args.forge_profile or args.neo_profile
+    if not profile and len(jars) != 3:
         parser.error("Build the 1.21-1.21.5 profile first")
-    if args.neo_profile:
-        root = ROOT / "modules/neoforge/build" / args.neo_profile
+    if profile:
+        loader = "forge" if args.forge_profile else "neoforge"
+        root = ROOT / ("forge/build" if args.forge_profile else "modules/neoforge/build") / profile
         if args.release:
-            jars = sorted((ROOT / "build/release/neoforge" / args.neo_profile).glob(f"*-{version}.jar"))
+            jars = sorted((ROOT / "build/release" / loader / profile).glob(f"*-{version}.jar"))
         else:
             jars = sorted((root / "candidates").glob(f"*-{version}-candidate.jar"))
         if len(jars) != 3:
-            parser.error("Build the selected NeoForge suite first")
+            parser.error("Build the selected suite first")
         jars.append(root / "probes/invsuite-test.jar")
     digests = [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]
-    run_dir = run(args.eula, jars, args.neo_profile)
+    run_dir = run(args.eula, jars, profile, bool(args.forge_profile))
     if digests != [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]:
         raise RuntimeError("Tested jars changed")
     if args.evidence:
