@@ -29,7 +29,7 @@ def wanted(lib):
     return not lib["name"].endswith(("windows-arm64", "windows-x86"))
 
 
-def client_args(folder, install, mc, nf):
+def classpath(install, mc, nf):
     version = install / "versions" / mc
     game = json.loads((version / f"{mc}.json").read_bytes())
     loader = f"neoforge-{nf}"
@@ -47,6 +47,13 @@ def client_args(folder, install, mc, nf):
     for path in paths:
         if not path.is_file():
             raise FileNotFoundError(path)
+    return game, neo, paths
+
+
+def client_args(folder, install, mc, nf):
+    game, neo, paths = classpath(install, mc, nf)
+    libs = install / "libraries"
+    loader = neo["id"]
     jvm = [arg.replace("${library_directory}", str(libs)).replace("${classpath_separator}", os.pathsep)
            .replace("${version_name}", mc) for arg in neo["arguments"]["jvm"]]
     if mc.startswith("26."):
@@ -73,6 +80,7 @@ def server_args(folder, install, nf, eula):
     shutil.copytree(install / "libraries", folder / "libraries", copy_function=os.link)
     (folder / "server.properties").write_text("""server-ip=127.0.0.1
 server-port=0
+use-native-transport=false
 online-mode=false
 enforce-secure-profile=false
 difficulty=peaceful
@@ -104,3 +112,23 @@ def isolated_env(folder):
             "MODRINTH_TOKEN", "CURSEFORGE_TOKEN", "CURSEFORGE_CORE_API_KEY")}
     env["APPDATA"] = env["XDG_DATA_HOME"] = str(folder / "data")
     return env
+
+
+def legacy_compile_paths(profile):
+    game = profile["anchor"]
+    pin = profile["runtimes"][game]
+    install = WORK / "installed" / game
+    if not (install / "versions").exists():
+        raise RuntimeError(f"Run python -B modules/neoforge/prepare.py --games {game} from the repository first")
+    _, _, paths = classpath(install, game, pin)
+    libs = install / "libraries"
+    loader = libs / "net/neoforged/neoforge" / pin
+    patched = loader / f"neoforge-{pin}-client.jar"
+    mapped, = (libs / "net/minecraft/client").glob("*/*-srg.jar")
+    universal = loader / f"neoforge-{pin}-universal.jar"
+    return dict.fromkeys([patched, mapped, universal, *paths])
+
+
+if __name__ == "__main__":
+    for path in legacy_compile_paths(PROFILES[sys.argv[1]]):
+        print(path.resolve(strict=True))

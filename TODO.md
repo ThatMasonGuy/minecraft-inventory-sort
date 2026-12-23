@@ -1,5 +1,20 @@
 # Inventory Mods TODO
 
+## Installed NeoForge candidates (2026-12-22)
+
+- Expanded the 1.21.1 prototype to 10 candidate groups across 24 exact stable
+  games from 1.20.2 through 26.4.1. See gradle/neoforge-porting.md. All ten
+  compiled locally. The previous smoke record covers only the old 1.21.11
+  pilot. Candidate status is deliberate pending fresh full installed tests.
+- Combined client and Search server passed on 1.21 through 1.21.5. The first
+  legacy runs exposed early Catalogue registration on 1.20.2 and 1.20.5 and
+  a 1.20.5 dedicated server attempting client setup. After repairs, client
+  and server probes passed on 1.20.2, 1.20.3 and 1.20.5. Java transport
+  eliminated the Windows Netty kqueue logging failure on 1.21.11.
+- Next run all five installed cases on all pins, confirm jar structure and
+  SHA-256, then promote only verified ranges. Retest 1.21.1 gameplay and
+  extend Fabric to 26.4.1. No new public download or release version yet.
+
 ## Prove the installed NeoForge overlap (2026-12-22)
 
 ModDevGradle 2.0.150 built all three candidates for Minecraft 1.21.1

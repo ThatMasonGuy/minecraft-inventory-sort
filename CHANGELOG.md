@@ -1,5 +1,14 @@
 # Changelog
 
+## Installed NeoForge candidates (2026-12-22)
+
+- Expanded NeoForge adapters for legacy channels, optional typed Search
+  payloads, HUD, input and lifecycle events. Isolated differences in FML
+  discovery and initialization order. Kept the original gameplay and Core.
+- Added the installed 20.2 compile path, exact Minecraft metadata with
+  bounded loader lines, deterministic per-range outputs, legacy pack metadata
+  and early detection of failed client construction.
+
 ## Prove the installed NeoForge overlap (2026-12-22)
 
 Added an independent NeoForge candidate build using the shared suite

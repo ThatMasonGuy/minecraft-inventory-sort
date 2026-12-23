@@ -1,10 +1,138 @@
 {
-  "1.21.1": {
-    "anchor": "1.21.1",
-    "compat": "1.21-1.21.5",
+  "1.20.2-1.20.3": {
+    "anchor": "1.20.2",
+    "compat": "1.20-1.20.4",
+    "adapter": "legacy",
+    "java": 17,
+    "runtimes": {
+      "1.20.2": "20.2.93",
+      "1.20.3": "20.3.8-beta"
+    },
+    "sources": [
+      "early",
+      "preComponents",
+      "legacy"
+    ]
+  },
+  "1.20.4": {
+    "anchor": "1.20.4",
+    "compat": "1.20-1.20.4",
+    "adapter": "payload",
+    "java": 17,
+    "runtimes": {
+      "1.20.4": "20.4.253"
+    },
+    "sources": [
+      "early",
+      "preComponents",
+      "payload"
+    ]
+  },
+  "1.20.5-1.20.6": {
+    "anchor": "1.20.6",
+    "compat": "1.20.5-1.20.6",
+    "adapter": "components",
     "java": 21,
     "runtimes": {
-      "1.21.1": "21.1.268"
-    }
+      "1.20.5": "20.5.21-beta",
+      "1.20.6": "20.6.144"
+    },
+    "sources": [
+      "early",
+      "components"
+    ]
+  },
+  "1.21-1.21.5": {
+    "anchor": "1.21.1",
+    "compat": "1.21-1.21.5",
+    "adapter": "early",
+    "java": 21,
+    "runtimes": {
+      "1.21": "21.0.167",
+      "1.21.1": "21.1.268",
+      "1.21.2": "21.2.1-beta",
+      "1.21.3": "21.3.100",
+      "1.21.4": "21.4.161",
+      "1.21.5": "21.5.101"
+    },
+    "sources": [
+      "early",
+      "layers"
+    ]
+  },
+  "1.21.6-1.21.8": {
+    "anchor": "1.21.8",
+    "compat": "1.21.6-1.21.8",
+    "adapter": "layers",
+    "java": 21,
+    "runtimes": {
+      "1.21.6": "21.6.20-beta",
+      "1.21.7": "21.7.25-beta",
+      "1.21.8": "21.8.57"
+    },
+    "sources": [
+      "early",
+      "layers"
+    ]
+  },
+  "1.21.9-1.21.10": {
+    "anchor": "1.21.10",
+    "compat": "1.21.9-1.21.10",
+    "adapter": "categories",
+    "java": 21,
+    "runtimes": {
+      "1.21.9": "21.9.16-beta",
+      "1.21.10": "21.10.64"
+    },
+    "sources": [
+      "layers",
+      "categories"
+    ]
+  },
+  "1.21.11": {
+    "anchor": "1.21.11",
+    "compat": "1.21.11",
+    "adapter": "modern",
+    "java": 21,
+    "runtimes": {
+      "1.21.11": "21.11.48"
+    },
+    "sources": []
+  },
+  "26.1-26.2": {
+    "anchor": "26.1.2",
+    "compat": "26.x",
+    "adapter": "extract",
+    "java": 25,
+    "runtimes": {
+      "26.1": "26.1.0.19-beta",
+      "26.1.1": "26.1.1.15-beta",
+      "26.1.2": "26.1.2.130",
+      "26.2": "26.2.0.95"
+    },
+    "sources": []
+  },
+  "26.3": {
+    "anchor": "26.3",
+    "compat": "26.x",
+    "adapter": "sdl",
+    "java": 25,
+    "runtimes": {
+      "26.3": "26.3.0.119"
+    },
+    "sources": []
+  },
+  "26.4-26.4.1": {
+    "anchor": "26.4",
+    "compat": "26.x",
+    "adapter": "hud",
+    "java": 25,
+    "runtimes": {
+      "26.4": "26.4.0.34-beta",
+      "26.4.1": "26.4.1.0-beta"
+    },
+    "sources": [
+      "hud"
+    ]
   }
 }

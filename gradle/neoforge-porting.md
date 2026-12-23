@@ -16,9 +16,9 @@ file from a previous InvSearch server smoke.
 
 ```powershell
 python -B modules/neoforge/prepare.py --games 1.21.1
-.\gradlew.bat -p modules/neoforge build gameplayJar "-Pneo_profile=1.21.1" --no-daemon --console=plain
-python -B modules/neoforge/smoke.py 1.21.1 --jobs 2
-python -B scripts/gameplay.py --neo-profile 1.21.1 --eula modules/smokelaunch/run/eula.txt
+.\gradlew.bat -p modules/neoforge build gameplayJar "-Pneo_profile=1.21-1.21.5" --no-daemon --console=plain
+python -B modules/neoforge/smoke.py 1.21-1.21.5 --games 1.21.1 --jobs 2
+python -B scripts/gameplay.py --neo-profile 1.21-1.21.5 --eula modules/smokelaunch/run/eula.txt
 ```
 
 See [gameplay checks](../docs/functional-compatibility-tests.md) for the
@@ -49,3 +49,31 @@ The optional recipe-book mixin uses `@Pseudo` on games before the
 The known NeoForge `vanilla_filter` configuration issue is a separate
 login diagnostic. Retain failed logs and use an empty installation control
 on the same pin. Do not turn a failed login into a successful gameplay check.
+
+## Why these groups exist
+
+Use [profiles.json](../modules/neoforge/profiles.json) for anchors, exact
+runtime pins, Java levels and ordered source overrides. The same named
+adapter later in the list takes precedence. Keep shared gameplay in its
+existing module. The feature dependency orders Core first, but legacy FML
+can still construct a feature first, so registration also waits for Core.
+
+| Games | Boundary |
+| --- | --- |
+| 1.20.2 to 1.20.3 | Java 17, SimpleChannel, old TickEvent and mods.toml |
+| 1.20.4 | RegisterPayloadHandlerEvent and the first optional play payload API |
+| 1.20.5 to 1.20.6 | Java 21, components, typed codecs, explicit side guard on 20.5 |
+| 1.21 to 1.21.5 | ResourceLocation factory and changed server and item APIs |
+| 1.21.6 to 1.21.8 | GUI matrix and render changes |
+| 1.21.9 to 1.21.10 | Input events and registered key categories |
+| 1.21.11 | Identifier and screen rendering changes |
+| 26.1 to 26.2 | Java 25 and GUI extraction |
+| 26.3 | SDL keyboard and mouse codes |
+| 26.4 to 26.4.1 | HUD layer registration, widgets and rendering signatures |
+
+Prepare before building. ModDevGradle handles 1.20.4 onward. The official
+1.20.2 installer provides the patched client, mapped Minecraft classes and
+loader libraries for the oldest group which lacks Gradle module metadata.
+Game dependency ranges enumerate exact versions. Loader ranges admit
+updates on each tested line starting at its pin. Smoke servers use Java
+network transport to avoid native kqueue initialization on Windows.

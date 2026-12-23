@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 
 from installed import MODULE, PROFILES, ROOT, WORK, client_args, command, isolated_env, server_args, sha
 
@@ -45,9 +46,20 @@ def launch(run, game, pin, profile, case, jars, hashes, eula):
         flags = ["-Dinventorysort.smokeTest=true", "-Dinventorysort.smokeMinecraftProfile=" + game,
                  "-Dinventorysort.smokeReleaseProfile=" + profile, "-Dinventorysort.smokeInstallSet=" + case]
     with log.open("wb") as out:
-        result = subprocess.run(command(game, folder, args, *flags), cwd=folder,
-                                env=isolated_env(folder), stdin=subprocess.DEVNULL,
-                                stdout=out, stderr=subprocess.STDOUT, timeout=240)
+        with subprocess.Popen(command(game, folder, args, *flags), cwd=folder,
+                              env=isolated_env(folder), stdin=subprocess.DEVNULL,
+                              stdout=out, stderr=subprocess.STDOUT) as result:
+            deadline = time.monotonic() + 240
+            try:
+                while result.poll() is None:
+                    text = log.read_text(errors="replace")
+                    if time.monotonic() > deadline or any(failure in text for failure in (
+                            "broken mod state", "Failed to create mod instance", "Mod loading has failed")):
+                        raise RuntimeError(f"Launch failed or timed out. See {log}")
+                    time.sleep(1)
+            finally:
+                if result.poll() is None:
+                    result.kill()
     if (result.returncode or not check_log(log.read_text(errors="replace"), case)
             or any(sha(mods / jars[name].name) != hashes[name] for name in SETS[case])):
         raise RuntimeError(f"Failed {game} {case}, see {log}")

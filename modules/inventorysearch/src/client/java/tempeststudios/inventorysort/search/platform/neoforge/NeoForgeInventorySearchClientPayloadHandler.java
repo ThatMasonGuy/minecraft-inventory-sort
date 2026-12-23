@@ -7,8 +7,8 @@ final class NeoForgeInventorySearchClientPayloadHandler {
     private NeoForgeInventorySearchClientPayloadHandler() {
     }
 
-    static void handle(NeoForgeInventorySearchPlatform.AutoWorldPayload payload) {
+    static void handle(String profile) {
         Minecraft client = Minecraft.getInstance();
-        ServerWorldProfileManager.getInstance().applyAutoProfile(client, payload.profile());
+        ServerWorldProfileManager.getInstance().applyAutoProfile(client, profile);
     }
 }

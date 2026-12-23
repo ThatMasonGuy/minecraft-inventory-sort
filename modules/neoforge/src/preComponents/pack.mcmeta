@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "InvSuite",
+    "pack_format": 18,
+    "supported_formats": [18, 48]
+  }
+}
