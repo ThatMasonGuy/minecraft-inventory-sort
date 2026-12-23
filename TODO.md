@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Exact CurseForge catalogue handling (2026-12-23)
+
+- Both-store dry run 51208727146 stopped during preflight. The live upload
+  catalogue omitted 26.3-snapshot-1. Keep this supported snapshot on
+  Modrinth alone while there is no exact CurseForge ID. Never substitute
+  the 26.3 stable label. A missing stable label still fails preflight.
+- All 16 offline tests pass, including explicit CurseForge snapshot refusal
+  and a mixed plan. Next rerun the complete hosted dry run.
+
 ## Guarded two-store publisher (2026-12-23)
 
 - Ported the release workflow to one validation worker per loader group,

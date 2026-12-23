@@ -132,6 +132,20 @@ class PublishTests(unittest.TestCase):
                 with contextlib.nullcontext() if ok else self.assertRaises(ValueError):
                     pub.check_source("123", {key: None})
 
+    def test_exact_snapshot_exception_only(self):
+        mixed = "1.21.11,26.3-snapshot-1"
+        rows = [dict(name=k, id=v, gameVersionTypeID=23) for k, v in GAMES.items()]
+        groups = pub.select(mixed)
+        ids = pub.resolve_catalog(groups, ["modrinth", "curseforge"], rows, True)
+        self.assertNotIn(pub.SNAPSHOT, ids)
+        self.assertEqual([e["store"] for e, _, _ in fake_plan(mixed) if e["profile"] == pub.SNAPSHOT], ["modrinth"])
+        with self.assertRaises(ValueError):
+            pub.resolve_catalog(groups, ["curseforge"], rows, True)
+        pub.resolve_catalog(groups, ["curseforge"], rows, False)
+        self.assertEqual(list(groups), ["1.21.11"])
+        with self.assertRaises(ValueError):
+            pub.resolve_catalog(groups, ["modrinth", "curseforge"], rows[1:], True)
+
     def test_guarded_workflow(self):
         text = (pub.ROOT / ".github/workflows/modrinth-publish.yml").read_text()
         self.assertIn("dry_run:", text)

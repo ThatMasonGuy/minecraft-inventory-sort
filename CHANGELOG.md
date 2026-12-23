@@ -1,5 +1,10 @@
 # Changelog
 
+## Exact CurseForge catalogue handling (2026-12-23)
+
+- Special-cased the observed absence of 26.3-snapshot-1 in the CurseForge
+  author catalogue without changing Modrinth coverage.
+
 ## Guarded two-store publisher (2026-12-23)
 
 - Integrated guarded, dry-by-default Modrinth and CurseForge planning
