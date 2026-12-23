@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+## 3.5.0 stable release rehearsal verified (2026-12-23)
+
+- Full two-store rehearsal 51217139146 passed at 62314cd on attempt 2.
+  Two external dependency downloads required a retry of the affected
+  dry-run groups. All 20 groups, 255 launches, both stock-server gameplay
+  checks and 120 plans passed. The upload step was skipped. See
+  [the evidence and audit command](gradle/verification/3.5.0-rehearsal.md)
+  and the adjacent JSON for all 60 SHA-256 values and 51 runtime pins.
+- The three fast builds, 48 offline tests, both read-only listing checks,
+  actionlint and whitespace checks passed. All six listings still match
+  the preserved Fabric copy. No author writes, tags or releases.
+- Keep the migration PR in draft for review. After a separately approved
+  merge, run both read-only dispatches in gradle/modrinth-project-pages.md
+  and append their URLs, main SHA and step conclusions to Live Update
+  Record. The CurseForge-only run must skip the live Modrinth check.
+  Updating listing copy and releasing 3.5.0 require separate approval.
+
 ## Bounded Maven read recovery and fast package checks (2026-12-23)
 
 - Dry run 51214396332 finished 18 of 20 validation groups. Two Fabric

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 stable release rehearsal verified (2026-12-23)
+
+- Audited all 60 packaged jars and 255 launches across the stable Fabric,
+  NeoForge and Forge matrix. Recorded the two vanilla reconnect tests,
+  exact pins and hashes, and the matched 120 Modrinth and CurseForge
+  plans from read-only rehearsal 51217139146.
+
 ## Bounded Maven read recovery and fast package checks (2026-12-23)
 
 - Run recursive package checks on every fast loader build. Limit

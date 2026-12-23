@@ -4,6 +4,8 @@
 
 The 20 supported groups produce 60 public jars for stable Minecraft releases. Every group builds
 InvSort, InvSearch and InvCatalogue with the same private nested Core.
+See the [3.5.0 rehearsal](gradle/verification/3.5.0-rehearsal.md)
+for every launcher check and the tested artifact hashes.
 Use [the store downloads](README.md#downloads) to check published files.
 
 | Loader | Stable versions | Groups | Public jars |
