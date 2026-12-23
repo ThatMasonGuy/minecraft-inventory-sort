@@ -1,5 +1,10 @@
 # Fabric, Forge, and NeoForge Roadmap
 
+## Stable releases only
+
+As of 3.5.0, exclude Minecraft snapshots and prereleases. The planning
+notes below describe the starting point. See [active coverage](../COMPATIBILITY.md).
+
 ## Integration baseline
 
 The local 1.21.11 pilots at `828d584` and Fabric release 3.4.1 at
@@ -465,7 +470,7 @@ all eight supported Fabric profiles rebuilt successfully.
 - Prefer compatibility groups only after the exact same packaged jar passes all
   claimed runtimes.
 - Split groups immediately when metadata, API, or runtime evidence diverges.
-- Treat 26.x and snapshots as independent candidates until their loader tools
+- Treat new stable releases as independent candidates until their loader tools
   and exact-runtime launches pass.
 
 ### Phase 8: First guarded multiloader release

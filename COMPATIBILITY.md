@@ -2,15 +2,15 @@
 
 ## 3.5.0 branch coverage
 
-The 21 supported groups produce 63 public jars. Every group builds
+The 20 supported groups produce 60 public jars for stable Minecraft releases. Every group builds
 InvSort, InvSearch and InvCatalogue with the same private nested Core.
 Use [the Store downloads](README.md#downloads) to check published files.
 
-| Loader | Stable versions | Other versions | Groups | Public jars |
-| --- | --- | --- | ---: | ---: |
-| Fabric | 1.20 through 26.4.1 | 26.3-snapshot-1 | 10 | 30 |
-| NeoForge | 1.20.2 through 26.4.1 | None | 10 | 30 |
-| Forge | 1.21.11 | None | 1 | 3 |
+| Loader | Stable versions | Groups | Public jars |
+| --- | --- | ---: | ---: |
+| Fabric | 1.20 through 26.4.1 | 9 | 27 |
+| NeoForge | 1.20.2 through 26.4.1 | 10 | 30 |
+| Forge | 1.21.11 | 1 | 3 |
 
 NeoForge starts at 1.20.2. The two older 1.20 releases remain Fabric
 only. See [the NeoForge build guide](gradle/neoforge-porting.md) for
@@ -28,9 +28,8 @@ Forge remains at 61.1.9 for 1.21.11.
 - `1.21.11` is covered by the exact `1.21.11` jar.
 - `26.1`, `26.1.1`, `26.1.2`, and final `26.2` are covered by the grouped
   `26.1-26.2` jar.
-- Stable `26.3` uses SDL input. The `26.4` overlay adapts the new widget, HUD and slot APIs.
-- `26.3-snapshot-1` is covered by a separate snapshot jar.
-- Stable 26.3 is separate. The 26.4 build also covers 26.4.1.
+- Stable 26.3 uses SDL input and ships separately.
+- The 26.4 overlay adapts widget, HUD and slot APIs. One build covers 26.4 and 26.4.1.
 
 Do not mark `1.19.x` or older as compatible. Those versions remain out of scope
 because the current UI and rendering code depends on newer Minecraft APIs.
@@ -129,7 +128,6 @@ Current supported Fabric profile metadata:
 | `1.21.9-1.21.10` | `>=1.21.9 <=1.21.10` | `>=21` | `1.21.9`, `1.21.10` |
 | `1.21.11` | `~1.21.11` | `>=21` | `1.21.11` |
 | `26.1-26.2` | `>=26.1 <=26.2` | `>=25` | `26.1`, `26.1.1`, `26.1.2`, `26.2` |
-| `26.3-snapshot-1` | `~26.3-` | `>=25` | `26.3-snapshot-1` |
 | 26.3 | =26.3 | >=25 | 26.3 |
 | 26.4-26.4.1 | >=26.4 <=26.4.1 | >=25 | 26.4, 26.4.1 |
 
@@ -192,7 +190,9 @@ Final validation commands:
 
 | Minecraft | Java | Compile result | Notes |
 | --- | ---: | --- | --- |
-| 26.3-snapshot-1 | 25 | PASS | Covered by exact `26.3-snapshot-1` profile using the shared `26.x` overlay. Automated client smoke launch passed. |
+| 26.4.1 | 25 | PASS | Grouped with 26.4. |
+| 26.4 | 25 | PASS | Anchor for 26.4 through 26.4.1. |
+| 26.3 | 25 | PASS | Separate stable profile. |
 | 26.2 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
 | 26.1.2 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
 | 26.1.1 | 25 | PASS | Covered by grouped `26.1-26.2` profile. Automated client smoke launch passed. |
@@ -224,13 +224,12 @@ Final validation commands:
 
 ## Porting Implications
 
-- `1.20.x`, `1.21.x`, final `26.2`, and `26.3-snapshot-1` are now covered by
-  smoke-passed supported compatibility groups for the `3.4.0` publish lane.
+- Check exact stable releases against Mojang's manifest before expanding any group.
 - Future candidate groups should stay in their loader manifest's
   `candidate_minecraft_version_profiles` until their exact runtime smoke tests
   pass, then move to `supported_minecraft_version_profiles` before publishing.
 - `26.x` uses Java 25 and the non-remapping Fabric Loom lane.
-- `1.20.5` and newer use Java 21. `1.20` through `1.20.4` use Java 17.
+- `1.20.5` through 1.21.11 use Java 21. `1.20` through `1.20.4` use Java 17.
 - `1.19.x` remains a larger backport because the current UI code depends
   heavily on newer rendering and widget APIs.
 

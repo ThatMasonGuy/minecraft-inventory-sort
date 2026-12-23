@@ -122,15 +122,11 @@ Current 26.x release range plan:
   `candidate_minecraft_version_profiles`.
 - The release profile lists Modrinth game versions `26.1`, `26.1.1`,
   `26.1.2`, and `26.2`.
-- `26.3-snapshot-1.properties` is a separate supported snapshot release
-  profile. It uses the same `26.x` compatibility overlay, Fabric API
-  `0.153.1+26.3`, Fabric API's `~26.3-` Minecraft dependency string, and the
-  Modrinth game-version label `26.3-snapshot-1`.
+- Only support stable Minecraft games. Check the release type in
+  [Mojang's manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json).
+  Loom build identifiers and NeoForge loader channels are independent.
 
-Only add a profile to `supported_minecraft_version_profiles` after it compiles
-and launches cleanly. The current supported publish lane includes the
-smoke-passed `1.20.x`, `1.21.x`, final `26.2`, and `26.3-snapshot-1`
-compatibility groups.
+Promote a group only after the same packaged jars pass every listed runtime.
 `ciValidation` builds supported and candidate profiles, runs automated client
 smoke launches, and only allows supported profiles to publish when their smoke
 records are `pass`.

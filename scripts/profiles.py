@@ -1,6 +1,7 @@
 """Read InvSuite compatibility groups from the same manifests as the builds."""
 from dataclasses import dataclass
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,8 @@ def supported_groups():
     for loader in properties("gradle.properties")["supported_minecraft_loaders"].split(","):
         covered = set()
         for group in groups(loader):
+            if any(not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,2}", game) for game in group.runtimes):
+                raise ValueError(f"Only stable Minecraft versions can ship in {group.key}")
             if group.key in results or covered.intersection(group.runtimes) or group.anchor not in group.runtimes:
                 raise ValueError(f"Duplicate coverage or missing anchor in {group.key}")
             record = records[group.folder.as_posix()]

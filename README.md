@@ -6,7 +6,7 @@ A lightweight Minecraft inventory mod suite that adds robust sorting capabilitie
 
 | Loader | Minecraft | Extra download |
 | --- | --- | --- |
-| Fabric | Stable 1.20 through 26.4.1 and 26.3-snapshot-1 | Fabric API |
+| Fabric | Stable 1.20 through 26.4.1 | Fabric API |
 | NeoForge | Stable 1.20.2 through 26.4.1 | None |
 | Forge | 1.21.11 | None |
 

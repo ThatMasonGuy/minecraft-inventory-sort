@@ -12,8 +12,7 @@ class ArtifactsTest(unittest.TestCase):
     def test_exact_server_display_name(self):
         def log(display):
             return f"[main/INFO] Starting minecraft server version {display}\nStopping server"
-        self.assertTrue(matches_server(log("26.3 Snapshot 1"), "26.3-snapshot-1"))
-        self.assertFalse(matches_server(log("26.3 Snapshot 10"), "26.3-snapshot-1"))
+        self.assertTrue(matches_server(log("26.4"), "26.4"))
         self.assertFalse(matches_server(log("26.4.1"), "26.4"))
         self.assertFalse(matches_server(log("26.3 Snapshot 1"), "26.3"))
 

@@ -19,12 +19,13 @@ class ProfilesTest(unittest.TestCase):
         catalog = supported_groups()
         self.assertEqual({g.loader for g in catalog.values()}, set(LOADERS))
         self.assertEqual(catalog["26.x"].label, "26.1-26.2")
-        self.assertIn("26.3-snapshot-1", catalog)
+        self.assertIn("26.3", catalog)
+        self.assertNotIn("26.3-snapshot-1", catalog)
         for group in catalog.values():
             self.assertTrue(all(group.runtimes.values()))
 
     def test_select_explicit_groups_only(self):
-        for bad in ("1.21.11,", "1.21.11,1.21.11", "../gradle", "smoke-26.1"):
+        for bad in ("1.21.11,", "1.21.11,1.21.11", "../gradle", "smoke-26.1", "26.3-snapshot-1", "26.4-rc-1"):
             with self.assertRaises(ValueError):
                 select(bad)
         for loader in LOADERS:

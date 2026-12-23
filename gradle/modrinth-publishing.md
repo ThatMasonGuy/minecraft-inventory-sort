@@ -34,11 +34,9 @@ The store files contain identical bytes. Core stays private.
 
 The Fabric API dependency is required only for Fabric, using P7dR8mSH
 and 306612. The isolated preflight resolves actual numeric CurseForge
-labels using CURSEFORGE_TOKEN. The live catalogue has no 26.3-snapshot-1 label.
-In a both-store run that one profile stays on Modrinth. An unfiltered
-CurseForge run omits it. Explicit CurseForge-only requests for the
-unavailable snapshot fail. A missing stable or ambiguous label always
-blocks the plan. The independent validation workers have no author tokens. They
+labels using CURSEFORGE_TOKEN. Preflight first requires every
+selected game to be a release in Mojang's version manifest. A missing or ambiguous label always blocks the
+plan. The independent validation workers have no author tokens. They
 build once, check the nested Core and run every exact installation.
 The release job downloads those same files and logs, repeats package
 and hash checks across **all** selected groups, then records plans in

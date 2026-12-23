@@ -1,5 +1,12 @@
 # Changelog
 
+## Stable Minecraft releases only (2026-12-23)
+
+- Retired snapshot builds for 3.5.0 onward. Validate stable Minecraft
+  releases against Mojang before store planning and require exact labels
+  for both destinations. Nine Fabric groups, ten NeoForge groups and one
+  Forge group now produce 60 feature files per store.
+
 ## Snapshot server identity (2026-12-23)
 
 - Check Minecraft's exact server display name independently from Fabric's runtime ID for 26.3 Snapshot 1. Prevent partial version matches on every server.

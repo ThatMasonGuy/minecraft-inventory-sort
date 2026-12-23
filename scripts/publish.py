@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+from urllib.request import urlopen
 
 from artifacts import verified
 from profiles import LOADERS, ROOT, select
@@ -138,27 +139,20 @@ def curseforge_metadata(config, group, project, data, ids):
     return metadata
 
 
-SNAPSHOT = "26.3-snapshot-1"
-
-
-def resolve_catalog(selection, stores, catalog, explicit):
-    games = {game for group in selection.values() for game in group.runtimes}
-    available = {item["name"] for item in catalog if item["gameVersionTypeID"] not in {1, 615}}
-    if SNAPSHOT in games and SNAPSHOT not in available:
-        if stores == ["curseforge"]:
-            if explicit:
-                raise ValueError(f"CurseForge does not offer {SNAPSHOT}. Use Modrinth for this profile.")
-            selection.pop(SNAPSHOT)
-        print(f"::notice::No exact CurseForge label for {SNAPSHOT}. This profile is Modrinth only.")
-        games.remove(SNAPSHOT)
-    return curseforge_ids(catalog, games, {group.loader for group in selection.values()})
+def minecraft_releases():
+    with urlopen("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", timeout=30) as response:
+        return {v["id"] for v in json.load(response)["versions"] if v["type"] == "release"}
 
 
 def preflight(selection, stores):
+    games = {game for group in selection.values() for game in group.runtimes}
+    missing = games - minecraft_releases()
+    if missing:
+        raise ValueError(f"Expected stable Minecraft releases in Mojang's manifest, check {sorted(missing)}")
     ids = {}
     if "curseforge" in stores:
         catalog = request("curseforge", "/api/game/versions")
-        ids = resolve_catalog(selection, stores, catalog, bool(os.environ.get("RELEASE_PROFILES", "").strip()))
+        ids = curseforge_ids(catalog, games, {group.loader for group in selection.values()})
         print("Resolved CurseForge labels", ids)
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
         print("profiles=" + json.dumps(list(selection)), file=outputs)
@@ -213,8 +207,6 @@ def plan(config, selection, projects, stores, ids, channel, status, recovery=Fal
                     listed[name] = request("modrinth", f"/v2/project/{project.modrinth}/version", public=True)
                 check_listed(listed[name], data, basename + ".jar", fingerprint)
             for store in stores:
-                if store == "curseforge" and key == SNAPSHOT and SNAPSHOT not in ids and "modrinth" in stores:
-                    continue
                 if store == "modrinth":
                     route, field, metadata = "/v2/version", "data", data
                     filename = basename + ".jar"
@@ -308,8 +300,6 @@ def main():
         if not dry_run:
             guard()
         ids = json.loads(os.environ["CURSEFORGE_IDS"])
-        if stores == ["curseforge"] and SNAPSHOT not in ids and not os.environ.get("RELEASE_PROFILES", "").strip():
-            selected.pop(SNAPSHOT, None)
         plans = plan(config, selected, projects, stores, ids,
                      channel, status, bool(source))
         deliver(plans, dry_run)

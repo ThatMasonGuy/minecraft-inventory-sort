@@ -130,13 +130,11 @@ Examples of major boundaries for this project:
   necessary. It compiles from final `26.2`, publishes with profile id
   `26.1-26.2`, and uses the shared `src/compat/26.x` overlay.
   `26.1.properties`, `26.1.1.properties`, `26.1.2.properties`, and
-  `26.2.properties` are exact runtime-only smoke profiles. Keep
-  `26.3-snapshot-1.properties` as a separate supported snapshot release profile
-  while it needs its own Fabric API artifact and Modrinth game-version label.
-  For prerelease/snapshot Fabric metadata, remember that Modrinth labels can
-  differ from Fabric Loader's runtime comparison strings; follow Fabric API's
-  `minecraft` dependency string for exact runtime profiles and keep
-  `modrinth_game_versions` as the Modrinth label.
+  `26.2.properties` are exact runtime-only smoke profiles. Stable 26.3 and
+  26.4-26.4.1 have their own release profiles. Support stable Minecraft releases only. Exclude snapshots,
+  pre-releases and release candidates from the build and publish matrix.
+  Verify game IDs against Mojang's release manifest. Pinned loader and
+  toolchain versions may have different release channels.
 - Keep automated validation ahead of Modrinth publishing: compile/build checks,
   release jar metadata checks, and launcher smoke tests must pass for every
   Minecraft version claimed by a compatibility-group profile.

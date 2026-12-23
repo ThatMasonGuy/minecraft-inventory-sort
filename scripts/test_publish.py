@@ -132,19 +132,21 @@ class PublishTests(unittest.TestCase):
                 with contextlib.nullcontext() if ok else self.assertRaises(ValueError):
                     pub.check_source("123", {key: None})
 
-    def test_exact_snapshot_exception_only(self):
-        mixed = "1.21.11,26.3-snapshot-1"
-        rows = [dict(name=k, id=v, gameVersionTypeID=23) for k, v in GAMES.items()]
-        groups = pub.select(mixed)
-        ids = pub.resolve_catalog(groups, ["modrinth", "curseforge"], rows, True)
-        self.assertNotIn(pub.SNAPSHOT, ids)
-        self.assertEqual([e["store"] for e, _, _ in fake_plan(mixed) if e["profile"] == pub.SNAPSHOT], ["modrinth"])
-        with self.assertRaises(ValueError):
-            pub.resolve_catalog(groups, ["curseforge"], rows, True)
-        pub.resolve_catalog(groups, ["curseforge"], rows, False)
-        self.assertEqual(list(groups), ["1.21.11"])
-        with self.assertRaises(ValueError):
-            pub.resolve_catalog(groups, ["modrinth", "curseforge"], rows[1:], True)
+    def test_unreleased_games_stop_preflight_before_store_requests(self):
+        with patch.object(pub, "urlopen", return_value=io.BytesIO(
+                b'{"versions":[{"id":"1.21.11","type":"snapshot"},{"id":"1.21","type":"release"}]}')):
+            with self.assertRaisesRegex(ValueError, "stable Minecraft"):
+                pub.preflight(pub.select("1.21.11"), ["modrinth", "curseforge"])
+        self.request.assert_not_called()
+
+    @patch.object(pub, "minecraft_releases", return_value={"1.21.11"})
+    def test_missing_game_stops_both_stores_in_preflight(self, releases):
+        self.request.return_value = [dict(name=k, id=v, gameVersionTypeID=23)
+                                     for k, v in GAMES.items() if k != "1.21.11"]
+        for stores in (["curseforge"], ["modrinth", "curseforge"]):
+            with self.assertRaisesRegex(ValueError, "Missing CurseForge labels"):
+                pub.preflight(pub.select("1.21.11"), stores)
+        self.verified.assert_not_called()
 
     def test_guarded_workflow(self):
         text = (pub.ROOT / ".github/workflows/modrinth-publish.yml").read_text()

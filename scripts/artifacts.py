@@ -141,9 +141,7 @@ def report_row(game, pin, case, hashes):
 
 
 def matches_server(text, game):
-    # Mojang logs the display name here. The Fabric loader line still uses the exact version ID.
-    display = {"26.3-snapshot-1": "26.3 Snapshot 1"}.get(game, game)
-    return any(line.rstrip().endswith("Starting minecraft server version " + display)
+    return any(line.rstrip().endswith("Starting minecraft server version " + game)
                for line in text.splitlines()) and "Stopping server" in text
 
 

@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## Stable Minecraft releases only (2026-12-23)
+
+- The user retired all snapshot support for this and future releases.
+  This supersedes the snapshot and catalogue checkpoints below.
+  Cancelled queued run 51210010547. Removed the snapshot build, smoke
+  record, server alias and store exception. Kept stable 26.3.
+- Checked Mojang's manifest on 2026-12-23. Exact contiguous coverage
+  through 26.4.1 is 26 Fabric games and 24 NeoForge games. Forge stays
+  on 1.21.11. Preflight now checks every game type before store reads.
+  Existing beta NeoForge pins serve stable game versions.
+- All 18 offline tests and Fabric buildAllVersions verifySmokeTestMatrix
+  passed (build/stable-fabric.log, 3m37s). All 60 staged jars across 20
+  groups passed recursive inspection. Earlier 26.4 and snapshot outputs
+  are separate in ignored build/prior-rehearsal-fabric. Next run the
+  stable both-store rehearsal and finish the listing tools.
+
 ## Snapshot server identity (2026-12-23)
 
 - Forge now passed all five fresh local launches in build/forgepack2.log.
