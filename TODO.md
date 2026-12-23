@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## 3.6.0 compatibility text for all three projects (2026-12-24)
+
+- Updated the three download sections to name 3.6.0 and show the
+  exact Forge range with the two gaps. Confirmed only these two lines
+  changed per mod after resolving images. The two read-only checks
+  showed six expected description differences and no summary changes.
+  The gallery dry run reported 21 existing entries.
+- Sync each approved project once from this commit, then use read-only
+  verification and update the listing log. Check all 84 CurseForge
+  records after public caches refresh.
+
 ## 3.6.0 published to both stores (2026-12-24)
 
 - [v3.6.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0) shipped from

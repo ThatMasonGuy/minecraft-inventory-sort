@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0 compatibility text for all three projects (2026-12-24)
+
+- Updated the source for InvSort, InvSearch and InvCatalogue to show
+  3.6.0 and Forge 1.20 through 26.4.1 except 1.20.5 and 1.21.2.
+  Kept every summary, image, feature section and gallery entry intact.
+
 ## 3.6.0 published to both stores (2026-12-24)
 
 - Published 3.6.0 for Fabric, Forge and NeoForge. All 28 compatibility

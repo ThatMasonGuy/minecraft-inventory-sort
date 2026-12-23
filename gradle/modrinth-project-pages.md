@@ -113,12 +113,12 @@ for what moves and what stays put.
 
 ## Choose your download
 
-For InvSort 3.5.0, pick the file that matches your loader and stable Minecraft
+For InvSort 3.6.0, pick the file that matches your loader and stable Minecraft
 version.
 
 - **Fabric** supports 1.20 through 26.4.1.
 - **NeoForge** supports 1.20.2 through 26.4.1.
-- **Forge** supports 1.21.11.
+- **Forge** supports 1.20 through 26.4.1, except 1.20.5 and 1.21.2.
 
 Install **Fabric API** if you play on Fabric. Core comes bundled with
 each mod, so NeoForge and Forge need no extra downloads.
@@ -203,12 +203,12 @@ need to open every chest again to find a missing stack.
 
 ## Choose your download
 
-For InvSearch 3.5.0, pick the file that matches your loader and stable Minecraft
+For InvSearch 3.6.0, pick the file that matches your loader and stable Minecraft
 version.
 
 - **Fabric** supports 1.20 through 26.4.1.
 - **NeoForge** supports 1.20.2 through 26.4.1.
-- **Forge** supports 1.21.11.
+- **Forge** supports 1.20 through 26.4.1, except 1.20.5 and 1.21.2.
 
 Install **Fabric API** if you play on Fabric. Core comes bundled with
 each mod, so NeoForge and Forge need no extra downloads.
@@ -299,12 +299,12 @@ save an itemised storage report you can search in-game.
 
 ## Choose your download
 
-For InvCatalogue 3.5.0, pick the file that matches your loader and stable Minecraft
+For InvCatalogue 3.6.0, pick the file that matches your loader and stable Minecraft
 version.
 
 - **Fabric** supports 1.20 through 26.4.1.
 - **NeoForge** supports 1.20.2 through 26.4.1.
-- **Forge** supports 1.21.11.
+- **Forge** supports 1.20 through 26.4.1, except 1.20.5 and 1.21.2.
 
 Install **Fabric API** if you play on Fabric. Core comes bundled with
 each mod, so NeoForge and Forge need no extra downloads.
