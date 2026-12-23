@@ -1,5 +1,11 @@
 # Changelog
 
+## Release dependency reads after a throttled build (2026-12-23)
+
+- Prefer the existing NeoForge repository for the plugin dependencies
+  affected by persistent HTTP 429 responses during release and rehearsal
+  builds. Kept the loader versions, validation and release gates unchanged.
+
 ## Isolate store page recovery and read back fresh public data (2026-12-23)
 
 - Avoid using cached pre-update responses to verify public listing

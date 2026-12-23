@@ -1,6 +1,10 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
+        // Resolve the ModDev plugin's Gson dependency and its parent POM
+        // from NeoForge. The plugin portal redirects these reads to Central.
+        gradlePluginPortal {
+            content { excludeGroup 'com.google.code.gson' }
+        }
         maven { url = 'https://maven.neoforged.net/releases' }
     }
 }

@@ -20,6 +20,19 @@ buildscript {
 			maven { url = 'https://maven.neoforged.net/releases/' }
 		}
 		maven { url = 'https://maven.fabricmc.net/' }
+		if (requestedLoader == 'fabric') {
+			// Use the existing NeoForge mirror for Loom dependencies that
+			// encountered repeated Central 429s on parallel GitHub runners.
+			maven {
+				url = 'https://maven.neoforged.net/releases/'
+				content {
+					includeGroup 'com.google.code.gson'
+					includeModule 'org.jetbrains.kotlin', 'kotlin-metadata-jvm'
+					includeModule 'org.jetbrains.kotlin', 'kotlin-stdlib'
+					includeModule 'org.jetbrains', 'annotations'
+				}
+			}
+		}
 		mavenCentral()
 		gradlePluginPortal()
 	}

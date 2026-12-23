@@ -398,3 +398,14 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   before InvSearch, InvCatalogue and CurseForge. Both a slug GET and
   a fresh ID GET matched the new text, then the ordinary public check
   matched too. No repeat PATCH. No summaries or gallery entries changed.
+
+- 2026-12-23. The targeted dispatches on 7f4b4fd for
+  [InvSearch](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51237951675)
+  and [InvCatalogue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51238056511)
+  updated and verified Modrinth. The
+  [InvSort dispatch](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51238129443)
+  targeted only CurseForge. Each of the three workflows passed 24
+  offline tests, submitted one CurseForge POST successfully and failed
+  the immediate public readback. All three Modrinth bodies match.
+  Recheck CFWidget for all three projects before considering any new
+  author operation. Do not repeat these submissions on a stale read.

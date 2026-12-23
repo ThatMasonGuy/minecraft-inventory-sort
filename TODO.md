@@ -1,5 +1,26 @@
 # Inventory Mods TODO
 
+## Release dependency reads after a throttled build (2026-12-23)
+
+- Store updates on 7f4b4fd are recorded under Live Update Record.
+  Three Modrinth descriptions verified. Three CurseForge descriptions
+  accepted with public verification pending. Do not repeat any writes.
+- Release 51238089562 on that commit was blocked before delivery.
+  Maven Central repeatedly returned HTTP 429 for the NeoForge plugin
+  Gson POM in job 158267677639. Prior dry runs also saw throttling for
+  Loom dependencies. Resolve those build dependencies through the
+  NeoForge repository already in use. No versions or gameplay changed.
+- Compared Gson, its parent POM and both affected Kotlin metadata
+  versions with Central. SHA-256 values matched. Refreshed the Gradle
+  plugin classpath, rebuilt all ten NeoForge and nine Fabric groups
+  locally and compared the 60 staged jars with the 3.5.0 rehearsal.
+  All classes matched. Only manifest ordering and metadata line endings
+  differed. All 50 offline tests and actionlint passed.
+- Confirm the release job was skipped with no receipts and check both
+  stores again. Use a fresh dispatch from current main for the full
+  validation matrix. Keep main fixed for any necessary recovery, then
+  record the published files and tag the released commit.
+
 ## Isolate store page recovery and read back fresh public data (2026-12-23)
 
 - Dispatch 51237585539 stopped after InvSort on Modrinth. Verified
