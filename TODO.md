@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## Root commands for the native loaders (2026-12-23)
+
+- Fabric, Forge and NeoForge passed local buildAllMods and
+  verifySmokeTestMatrix. The initial hosted Fabric check tried to
+  load a Forge key from gradle/version-profiles. The root now reads
+  both native catalogs and uses gradle/native.gradle for their tasks.
+- Focused root Search server launch reached its pass marker, but the
+  log gate caught invalid modern pack metadata. The 1.20.6 runtime
+  also rejects JAVA_21 in Mixin 0.8.5. Fix both before promotion.
+  Candidate run 51341085451 is still in progress.
+
 ## Installed Forge CI and gameplay (2026-12-23)
 
 - Forge 68.0.1 passed the 26.4.1 combined client and Search server.

@@ -1,4 +1,4 @@
-// Route the familiar root tasks to the isolated ModDevGradle project.
+// Route the familiar root tasks to the selected isolated native build.
 plugins { id 'base' }
 
 interface NativeRunner {
@@ -7,9 +7,13 @@ interface NativeRunner {
 }
 
 def runner = objects.newInstance(NativeRunner)
+def loader = providers.gradleProperty('minecraft_loader').get()
+def forge = loader == 'forge'
+def title = forge ? 'Forge' : 'NeoForge'
+def flags = forge ? ['--forge'] : []
 def manifest = new Properties()
-file('gradle/loader-profiles/neoforge.properties').withInputStream { manifest.load(it) }
-def groups = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+file("gradle/loader-profiles/${loader}.properties").withInputStream { manifest.load(it) }
+def groups = new groovy.json.JsonSlurper().parse(file(forge ? 'forge/profiles.json' : 'modules/neoforge/profiles.json'))
 def supported = manifest.supported_minecraft_version_profiles.tokenize(',')
 def pending = manifest.candidate_minecraft_version_profiles.tokenize(',')
 def requested = providers.gradleProperty('minecraft_version_profile').getOrElse('1.21.11')
@@ -18,15 +22,15 @@ def checkGroups = tasks.register('verifyLoaderProfiles', Exec) {
     commandLine python, '-B', '-c', "import sys; sys.path.insert(0, 'scripts'); from profiles import supported_groups; print(list(supported_groups()))"
     doFirst {
         if ((supported + pending).toSet() != groups.keySet() || supported.intersect(pending)) {
-            throw new GradleException('NeoForge manifest and runtime groups disagree')
+            throw new GradleException("$title manifest and runtime groups disagree")
         }
     }
 }
 tasks.register('verifySmokeTestMatrix') { dependsOn checkGroups }
 tasks.register('printVersionProfile') {
     doLast {
-        if (!groups[requested]) throw new GradleException("Unknown NeoForge group $requested")
-        println "NeoForge $requested on Java ${groups[requested].java}, anchor ${groups[requested].anchor}"
+        if (!groups[requested]) throw new GradleException("Unknown $title group $requested")
+        println "$title $requested on Java ${groups[requested].java}, anchor ${groups[requested].anchor}"
         println groups[requested].runtimes
     }
 }
@@ -40,25 +44,25 @@ def registerCheck = { String taskName, List labels, boolean buildOnly, List case
             def games = taskName in ['smokeTestSelectedClients', 'smokeTestInventorySearchServer'] ? selectedGames : []
             if (!supported.containsAll(labels)) throw new GradleException("Use a supported group from $supported")
             def unknown = games - labels.collectMany { groups[it].runtimes.keySet() }
-            if (unknown) throw new GradleException("Games outside the selected NeoForge groups: $unknown")
+            if (unknown) throw new GradleException("Games outside the selected $title groups: $unknown")
             def matched = false
             labels.each { label ->
                 def exact = games.intersect(groups[label].runtimes.keySet())
                 if (cases && games && !exact) return
                 matched = true
-                def args = [python, '-B', 'scripts/validate.py', "neoforge-$label"]
+                def args = [python, '-B', 'scripts/validate.py', "${loader}-$label"]
                 if (buildOnly || cases) args.add('--build-only')
                 runner.commands.exec { commandLine args }
                 if (cases) {
-                    def prepare = [python, '-B', 'modules/neoforge/prepare.py']
-                    def test = [python, '-B', 'modules/neoforge/smoke.py', label, '--staged', '--cases'] + cases
+                    def prepare = [python, '-B', 'modules/neoforge/prepare.py'] + flags
+                    def test = [python, '-B', 'modules/neoforge/smoke.py', label, '--staged'] + flags + ['--cases'] + cases
                     prepare += exact ? ['--games'] + exact : ['--profile', label]
                     if (exact) test += ['--games'] + exact
                     runner.commands.exec { commandLine prepare }
                     runner.commands.exec { commandLine test }
                 }
             }
-            if (!matched) throw new GradleException('No matching NeoForge tests')
+            if (!matched) throw new GradleException("No matching $title tests")
         }
     }
 }
@@ -69,38 +73,36 @@ def installs = providers.gradleProperty('inventorysort_smoke_install_sets').getO
 if (!clients.containsAll(installs)) throw new GradleException("Use client install sets from $clients")
 registerCheck('buildAllMods', [requested], true, [])
 registerCheck('buildAllVersions', supported, true, [])
+if (forge) tasks.register('buildForgeGradleSuite') { dependsOn 'buildAllMods' }
 registerCheck('smokeTestSelectedClients', selected, false, installs)
 registerCheck('smokeTestInventorySearchServer', [requested], false, ['server'])
 registerCheck('smokeTestSupportedClients', supported, false, clients)
 registerCheck('smokeTestInventorySearchSupportedServers', supported, false, ['server'])
-registerCheck('verifySupportedNeoForge', supported, false, [])
+registerCheck("verifySupported$title", supported, false, [])
 
 // Pending profiles always use the candidate output tree, even during a local matrix run.
-def wrapper = file(System.getProperty('os.name').startsWith('Windows') ? 'gradlew.bat' : 'gradlew')
 def validationTask = { String name, String supportedTask, List cases ->
     tasks.register(name) {
         group = cases ? 'verification' : 'build'
         dependsOn supportedTask
         doLast {
             pending.each { label ->
-                if (cases || groups[label].adapter == 'legacy') {
+                def args = [python, '-B', 'scripts/validate.py', "${loader}-$label", '--candidate']
+                if (name != 'ciValidation') args.add('--build-only')
+                runner.commands.exec { commandLine args }
+                if (cases && name != 'ciValidation') {
                     runner.commands.exec {
-                        commandLine python, '-B', 'modules/neoforge/prepare.py', '--profile', label
+                        commandLine([python, '-B', 'modules/neoforge/prepare.py', '--profile', label] + flags)
                     }
-                }
-                runner.commands.exec {
-                    commandLine wrapper, '-p', 'modules/neoforge', 'build', "-Pneo_profile=$label", '-Pneo_release=false'
-                }
-                if (cases) {
                     runner.commands.exec {
-                        commandLine([python, '-B', 'modules/neoforge/smoke.py', label, '--cases'] + cases)
+                        commandLine([python, '-B', 'modules/neoforge/smoke.py', label] + flags + ['--cases'] + cases)
                     }
                 }
             }
         }
     }
 }
-validationTask('ciValidation', 'verifySupportedNeoForge', clients + ['server'])
+validationTask('ciValidation', "verifySupported$title", clients + ['server'])
 validationTask('buildValidationVersions', 'buildAllVersions', [])
 validationTask('smokeTestValidationClients', 'smokeTestSupportedClients', clients)
 validationTask('smokeTestInventorySearchValidationServers', 'smokeTestInventorySearchSupportedServers', ['server'])
@@ -108,7 +110,7 @@ validationTask('smokeTestInventorySearchValidationServers', 'smokeTestInventoryS
 def releaseGroups = providers.gradleProperty('modrinth_release_profiles').getOrElse('')
         .tokenize(',').collect { it.trim() } ?: supported
 if (!supported.containsAll(releaseGroups) || releaseGroups.toSet().size() != releaseGroups.size()) {
-    throw new GradleException("Select distinct supported NeoForge release groups from $supported")
+    throw new GradleException("Select distinct supported $title release groups from $supported")
 }
 registerCheck('publishValidation', releaseGroups, false, [])
 ext.localModrinthGroups = {

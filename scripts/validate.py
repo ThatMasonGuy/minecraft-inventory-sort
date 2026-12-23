@@ -123,8 +123,6 @@ def launch(group, hashes, env):
 def validate(group, args):
     BUILD.mkdir(exist_ok=True)
     env = isolated_env(Path(tempfile.mkdtemp(dir=BUILD, prefix="validate-")))
-    if "JAVA_HOME" in env:
-        env.setdefault("JAVA_HOME_21_X64", env["JAVA_HOME"])
     hashes = build(group, env, not args.build_only, args.candidate)
     print(group.key, hashes, flush=True)
     if args.build_only:

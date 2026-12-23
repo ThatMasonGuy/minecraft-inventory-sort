@@ -1,5 +1,13 @@
 # Changelog
 
+## Root commands for the native loaders (2026-12-23)
+
+- Replaced the remaining Forge Loom dispatch with the same root
+  task surface as NeoForge. Routed builds, spot checks, candidate
+  validation and local publishing through loader-specific manifests.
+  Removed unreachable Loom branches and allowed a matching JAVA_HOME
+  when a version-specific JDK variable is absent.
+
 ## Installed Forge CI and gameplay (2026-12-23)
 
 - Shared the native candidate and release runners across Forge and NeoForge.

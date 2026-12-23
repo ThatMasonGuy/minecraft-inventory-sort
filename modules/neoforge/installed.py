@@ -27,7 +27,15 @@ def sha(path):
 
 def java_for(game):
     version = 25 if game.startswith("26.") else 17 if game in {"1.20", "1.20.1", "1.20.2", "1.20.3", "1.20.4"} else 21
-    return Path(os.environ[f"JAVA_HOME_{version}_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
+    key = f"JAVA_HOME_{version}_X64"
+    home = os.environ.get(key)
+    if not home and "JAVA_HOME" in os.environ:
+        release = Path(os.environ["JAVA_HOME"]) / "release"
+        if release.is_file() and f'JAVA_VERSION="{version}.' in release.read_text():
+            home = os.environ["JAVA_HOME"]
+    if not home:
+        raise RuntimeError(f"Set {key} to a JDK {version} installation for Minecraft {game}")
+    return Path(home) / ("bin/java.exe" if WINDOWS else "bin/java")
 
 
 def wanted(lib):
