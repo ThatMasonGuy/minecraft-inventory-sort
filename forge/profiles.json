@@ -60,7 +60,8 @@
     "sources": [
       "bus6",
       "stringKeys",
-      "guiMixin"
+      "guiMixin",
+      "1.21"
     ],
     "runtimes": {
       "1.21": "51.0.33",
@@ -98,7 +99,7 @@
     "compat": "1.21.9-1.21.10",
     "java": 21,
     "sources": [
-      "location"
+      "1.21.9"
     ],
     "runtimes": {
       "1.21.9": "59.0.5",

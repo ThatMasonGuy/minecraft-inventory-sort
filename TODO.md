@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Headless server watcher cleanup (2026-12-23)
+
+- 1.21 and 1.21.9 both saved all dimensions but left a NightConfig
+  worker alive. JDK Flight Recorder traced pool-3-thread-1 to the config
+  file watcher. Forge 51.0.33 uses the global NightConfig watcher.
+  59.0.5 puts ConfigTracker.forceUnload in the GUI path.
+- The InvSearch server smoke hook now closes the corresponding watcher
+  at ServerStoppedEvent for just those two pins. Real installs never
+  enable this hook. The runner still requires exit code zero and clean
+  log markers. All four servers exited cleanly in local tests on
+  1.21, 1.21.1, 1.21.9 and 1.21.10.
+- Recheck both affected groups, including vanilla gameplay. The six
+  completed candidate groups audited so far cover 70 exact launches.
+
 ## Forge Mixin and pack format compatibility (2026-12-23)
 
 - Verified Forge's shipped libraries. Forge 50 is the last pin with

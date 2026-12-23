@@ -1,5 +1,11 @@
 # Changelog
 
+## Headless server watcher cleanup (2026-12-23)
+
+- Fixed the headless smoke server shutdown on Forge 51.0.33 and 59.0.5
+  without changing player sessions. Isolated both callbacks by source
+  group, smoke property and exact pin. Kept timeout and exit checks intact.
+
 ## Forge Mixin and pack format compatibility (2026-12-23)
 
 - Matched Forge 50 bytecode and Mixin levels to the bundled library.
