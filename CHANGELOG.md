@@ -1,5 +1,11 @@
 # Changelog
 
+## Guarded two-store publisher (2026-12-23)
+
+- Integrated guarded, dry-by-default Modrinth and CurseForge planning
+  for all three projects with side labels, matching jar digests, exact
+  supported versions, isolated secrets and explicit missing-file recovery.
+
 ## Forge 1.21.11 fresh installation (2026-12-23)
 
 - Added pack metadata to all Forge modules after reproducing a startup

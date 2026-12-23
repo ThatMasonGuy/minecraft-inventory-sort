@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## Guarded two-store publisher (2026-12-23)
+
+- Ported the release workflow to one validation worker per loader group,
+  plus a preflight and a release job. Added target-specific project pins,
+  SHA-256 and SHA-512 plans, feature filtering, duplicate checks and
+  hash-checked CurseForge recovery from a listed Modrinth source run.
+- 15 offline tests and workflow parsing passed. Local 1.21.11 and 26.4
+  Fabric reports generated 12 matching store plans with fixture catalog
+  IDs. Real uploads were exercised only with mocks.
+- Next dispatch dry_run=true on this branch, inspect live catalog
+  resolution, exact runtime reports and both-store plan artifacts.
+  Listing synchronization stays independent.
+
 ## Forge 1.21.11 fresh installation (2026-12-23)
 
 - Forge's first client reached a load warning screen on a clean launch.
