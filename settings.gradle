@@ -1,5 +1,6 @@
 pluginManagement {
 	def loaderName = providers.gradleProperty('minecraft_loader').orElse('fabric').get()
+	if (loaderName == 'neoforge') return
 	def loaderProfileFile = file("gradle/loader-profiles/${loaderName}.properties")
 	if (!loaderProfileFile.isFile()) {
 		throw new RuntimeException("Unknown Minecraft loader '${loaderName}'. Add ${loaderProfileFile}.")
@@ -54,6 +55,11 @@ pluginManagement {
 }
 
 rootProject.name = 'inventory-sort'
+
+if (providers.gradleProperty('minecraft_loader').orNull == 'neoforge') {
+    rootProject.buildFileName = 'gradle/neoforge.gradle'
+    return
+}
 
 include 'inventorysort-core'
 include 'inventorysort'

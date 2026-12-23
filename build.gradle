@@ -703,7 +703,16 @@ tasks.register('verifyLoaderProfiles') {
 			if (expectedStatus == 'candidate' && !supportedProfiles.isEmpty()) {
 				throw new GradleException("Candidate loader '${requestedLoader}' cannot contain supported Minecraft profiles.")
 			}
-			(supportedProfiles + candidateProfiles).each { profileName -> loadVersionProfile(profileName) }
+            if (requestedLoader == 'neoforge') {
+                def nativeProfiles = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+                (supportedProfiles + candidateProfiles).each { key ->
+                    if (!nativeProfiles[key]?.runtimes?.containsKey(nativeProfiles[key].anchor)) {
+                        throw new GradleException("Missing NeoForge anchor for $key")
+                    }
+                }
+            } else {
+                (supportedProfiles + candidateProfiles).each { profileName -> loadVersionProfile(profileName) }
+            }
 		}
 	}
 }
@@ -1001,8 +1010,8 @@ def registerInventorySearchServerSmokeTask = { String taskName, String profileNa
 	def modListFile = layout.buildDirectory.file("smoke-mod-lists/server/${minecraft_loader}/${profileId}/inventorysearch-server.txt")
 	def serverSmokeLog = minecraft_loader == 'forge'
 			? file('forge/run/smokelaunch/logs/latest.log')
-			: file('modules/smokelaunch/run/logs/latest.log')
-	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/${taskName}")
+			: file("modules/smokelaunch/build/smoke/${profileName}/runs/server/logs/latest.log")
+	def nestedGradleHome = layout.buildDirectory.dir("nested-gradle-home/server")
 	def runArguments = minecraft_loader == 'forge'
 			? [gradleWrapperExecutable, '-p', 'forge', ':smokelaunch:runServer']
 			: [gradleWrapperExecutable, ':smokelaunch:runServer',
@@ -1068,23 +1077,20 @@ def registerInventorySearchServerSmokeTasks = { List<String> profiles, String ta
 	profiles.each { profileName ->
 		def profile = loadVersionProfile(profileName)
 		def profileId = profileIdFor(profileName, profile)
-		def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}"
-		def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
-		def smokeTask = registerInventorySearchServerSmokeTask(
-				taskName,
-				profileName,
-				profileId,
-				layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}"),
-				tasks.named(buildTaskName))
-
-		if (previousServerSmokeTask != null) {
-			def predecessor = previousServerSmokeTask
-			smokeTask.configure {
-				mustRunAfter predecessor
-			}
-		}
-		previousServerSmokeTask = smokeTask
-		serverSmokeTasks.add(smokeTask)
+        def buildTaskName = profileBuildTaskName(buildTaskPrefix, profileName)
+        profileGameVersionsFor(profile).each { game ->
+            def taskName = "${taskPrefix}${safeTaskSuffix(profileName)}On${safeTaskSuffix(game)}"
+            def smokeTask = registerInventorySearchServerSmokeTask(
+                    taskName, game, profileId,
+                    layout.buildDirectory.dir("release/${minecraft_loader}/${profileId}"),
+                    tasks.named(buildTaskName))
+            if (previousServerSmokeTask != null) {
+                def predecessor = previousServerSmokeTask
+                smokeTask.configure { mustRunAfter predecessor }
+            }
+            previousServerSmokeTask = smokeTask
+            serverSmokeTasks.add(smokeTask)
+        }
 	}
 
 	return serverSmokeTasks

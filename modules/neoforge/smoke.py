@@ -73,7 +73,9 @@ def main():
     parser.add_argument("profile", choices=PROFILES)
     parser.add_argument("--games", nargs="+")
     parser.add_argument("--cases", choices=SETS, nargs="+")
-    parser.add_argument("--release", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--release", action="store_true")
+    mode.add_argument("--staged", action="store_true", help="Spot check staged jars without creating release evidence")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
     args = parser.parse_args()
@@ -83,10 +85,10 @@ def main():
         parser.error("Use distinct games from the selected profile")
     version = next(s.partition("=")[2] for s in (ROOT / "gradle.properties").read_text().splitlines()
                    if s.startswith("mod_version="))
-    if args.release:
+    if args.release or args.staged:
         manifest = (ROOT / "gradle/loader-profiles/neoforge.properties").read_text().splitlines()
         supported = next(s.split("=")[1] for s in manifest if s.startswith("supported_minecraft_version_profiles="))
-        if args.games or args.cases or args.profile not in supported.split(","):
+        if (args.release and (args.games or args.cases)) or args.profile not in supported.split(","):
             parser.error("Release verification requires an entire supported profile")
         folder = ROOT / "build/release/neoforge" / args.profile
     else:

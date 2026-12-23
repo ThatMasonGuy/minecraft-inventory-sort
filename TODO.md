@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## Native release validation (2026-12-22)
+
+- Root NeoForge buildAllMods, printVersionProfile and manifest validation
+  passed through the ModDevGradle driver on 1.21.11. All ten Fabric groups
+  passed buildAllVersions and verifySmokeTestMatrix in 4m55s after output
+  isolation. Checked all 36 currently supported 3.5.0 files with the
+  recursive verifier, plus the ten NeoForge candidate groups.
+- Hosted fast CI 51205832471 passed all three loaders. Candidate job
+  158156267351 also passed all 30 launches and 1.21.1 vanilla gameplay
+  including reconnect. See gradle/smoke-tests.md for the one-group gate.
+- Next record all exact candidate results, promote verified groups, run
+  the native all-version build and rehearse dual-store publishing.
+
 ## Fabric 26.4 through 26.4.1 (2026-12-22)
 
 - Promoted the single 26.4-26.4.1 group after all ten local launches on

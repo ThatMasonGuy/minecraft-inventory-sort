@@ -1,0 +1,76 @@
+// Route the familiar root tasks to the isolated ModDevGradle project.
+plugins { id 'base' }
+
+interface NativeRunner {
+    @javax.inject.Inject
+    org.gradle.process.ExecOperations getCommands()
+}
+
+def runner = objects.newInstance(NativeRunner)
+def manifest = new Properties()
+file('gradle/loader-profiles/neoforge.properties').withInputStream { manifest.load(it) }
+def groups = new groovy.json.JsonSlurper().parse(file('modules/neoforge/profiles.json'))
+def supported = manifest.supported_minecraft_version_profiles.tokenize(',')
+def pending = manifest.candidate_minecraft_version_profiles.tokenize(',')
+def requested = providers.gradleProperty('minecraft_version_profile').getOrElse('1.21.11')
+def python = providers.gradleProperty('python').getOrElse('python')
+def checkGroups = tasks.register('verifyLoaderProfiles', Exec) {
+    commandLine python, '-B', '-c', "import sys; sys.path.insert(0, 'scripts'); from profiles import supported_groups; print(list(supported_groups()))"
+    doFirst {
+        if ((supported + pending).toSet() != groups.keySet() || supported.intersect(pending)) {
+            throw new GradleException('NeoForge manifest and runtime groups disagree')
+        }
+    }
+}
+tasks.register('verifySmokeTestMatrix') { dependsOn checkGroups }
+tasks.register('printVersionProfile') {
+    doLast {
+        if (!groups[requested]) throw new GradleException("Unknown NeoForge group $requested")
+        println "NeoForge $requested on Java ${groups[requested].java}, anchor ${groups[requested].anchor}"
+        println groups[requested].runtimes
+    }
+}
+
+def registerCheck = { String taskName, List labels, boolean buildOnly, List cases ->
+    tasks.register(taskName) {
+        group = buildOnly ? 'build' : 'verification'
+        dependsOn checkGroups
+        doLast {
+            def games = providers.gradleProperty('inventorysort_smoke_game_versions').getOrElse('').tokenize(',')
+            def matched = false
+            labels.each { label ->
+                if (!supported.contains(label)) throw new GradleException("Use a supported group from $supported")
+                def exact = games ? groups[label].runtimes.keySet().intersect(games) : []
+                if (cases && games && !exact) return
+                matched = true
+                def args = [python, '-B', 'scripts/validate.py', "neoforge-$label"]
+                if (buildOnly || cases) args.add('--build-only')
+                runner.commands.exec { commandLine args }
+                if (cases) {
+                    def prepare = [python, '-B', 'modules/neoforge/prepare.py', '--profile', label]
+                    def test = [python, '-B', 'modules/neoforge/smoke.py', label, '--staged', '--cases'] + cases
+                    if (exact) {
+                        prepare += ['--games'] + exact
+                        test += ['--games'] + exact
+                    }
+                    runner.commands.exec { commandLine prepare }
+                    runner.commands.exec { commandLine test }
+                }
+            }
+            if (!matched) throw new GradleException('No matching NeoForge tests')
+        }
+    }
+}
+def selected = providers.gradleProperty('inventorysort_smoke_profiles').getOrElse(requested).tokenize(',')
+def clients = ['inventorysort-only', 'inventorysearch-only', 'inventorycatalogue-only', 'all-public']
+def installs = providers.gradleProperty('inventorysort_smoke_install_sets').getOrElse('').tokenize(',') ?: clients
+if (!clients.containsAll(installs)) throw new GradleException("Use client install sets from $clients")
+registerCheck('buildAllMods', [requested], true, [])
+registerCheck('buildAllVersions', supported, true, [])
+registerCheck('smokeTestSelectedClients', selected, false, installs)
+registerCheck('smokeTestInventorySearchServer', [requested], false, ['server'])
+registerCheck('smokeTestSupportedClients', supported, false, clients)
+registerCheck('smokeTestInventorySearchSupportedServers', supported, false, ['server'])
+registerCheck('ciValidation', supported, false, [])
+tasks.named('build') { dependsOn 'buildAllMods' }
+tasks.named('check') { dependsOn checkGroups }

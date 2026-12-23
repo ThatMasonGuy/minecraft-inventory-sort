@@ -1,5 +1,12 @@
 # Changelog
 
+## Native release validation (2026-12-22)
+
+- Installed the root NeoForge build and smoke bridge. Shared release
+  validation launches all four client sets and a dedicated Search server
+  on every game, checks final bytes and includes 1.21.1 gameplay. Isolated
+  Fabric run directories and expanded the Gradle server matrix to exact pins.
+
 ## Fabric 26.4 through 26.4.1 (2026-12-22)
 
 - Isolated intermediary paths after a concurrent local build exposed shared

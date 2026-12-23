@@ -134,6 +134,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
     parser.add_argument("--neo-profile", help="Use an installed NeoForge profile containing 1.21.1")
+    parser.add_argument("--release", action="store_true", help="Use the staged NeoForge release jars")
     args = parser.parse_args()
     version = next(line.split("=")[1] for line in (ROOT / "gradle.properties").read_text().splitlines()
                    if line.startswith("mod_version="))
@@ -142,9 +143,12 @@ if __name__ == "__main__":
         parser.error("Build the 1.21-1.21.5 profile first")
     if args.neo_profile:
         root = ROOT / "modules/neoforge/build" / args.neo_profile
-        jars = sorted((root / "candidates").glob(f"*-{version}-candidate.jar"))
+        if args.release:
+            jars = sorted((ROOT / "build/release/neoforge" / args.neo_profile).glob(f"*-{version}.jar"))
+        else:
+            jars = sorted((root / "candidates").glob(f"*-{version}-candidate.jar"))
         if len(jars) != 3:
-            parser.error("Build all three NeoForge candidates first")
+            parser.error("Build the selected NeoForge suite first")
         jars.append(root / "probes/invsuite-test.jar")
     digests = [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]
     run(args.eula, jars, args.neo_profile)

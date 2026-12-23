@@ -1,5 +1,32 @@
 # Smoke Test Matrix
 
+## Release gate for 3.5.0
+
+Run from the repository root with Python 3.11+, Gradle on Java 25 and
+JAVA_HOME_17_X64, JAVA_HOME_21_X64 and JAVA_HOME_25_X64 defined. For
+Forge the validator selects Java 21. Provide the accepted disposable
+server EULA for the installed NeoForge or gameplay tests.
+
+~~~powershell
+python -B scripts/validate.py 26.4-26.4.1
+python -B scripts/validate.py forge-1.21.11
+python -B scripts/validate.py neoforge-1.21.11 --jobs 2 --eula modules/smokelaunch/run/eula.txt
+python -B scripts/artifacts.py neoforge-1.21.11 --with-logs
+~~~
+
+The release worker compiles one anchor and checks the nested Core,
+loader-specific classes, exact metadata, mixin classes, bytecode and
+three public files. Every game gets Sort, Search, Catalogue, the combined
+client and a dedicated Search server. The two groups covering 1.21.1
+also run the vanilla gameplay and reconnect test. The report in
+build/smoke-logs/<loader>/<group> binds the expected games, loader pins,
+installation sets and logs to the staged SHA-256. A build alone or a
+filtered diagnostic does not produce a complete report. Run with
+--build-only to check packaging. For candidate runtimes follow
+[the NeoForge guide](neoforge-porting.md). Avoid simultaneous runs of
+the same group in one checkout.
+
+
 Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
 
 `gradle/smoke-tests.json` records client launch smoke-test status for each

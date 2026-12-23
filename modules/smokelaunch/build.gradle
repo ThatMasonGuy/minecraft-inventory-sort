@@ -18,6 +18,18 @@ sourceSets {
 	}
 }
 
+def serverSandbox = layout.projectDirectory.dir('run').asFile
+if (rootProject.minecraft_loader == 'fabric' && rootProject.findProperty('inventorysort_smoke_mods') &&
+        !rootProject.findProperty('invsuite_loopback')) {
+    def sandboxes = layout.buildDirectory.dir('runs').get().asFile
+    def clientSandbox = new File(sandboxes, 'client')
+    serverSandbox = new File(sandboxes, 'server')
+    [clientSandbox, serverSandbox].each { it.mkdirs() }
+    loom.runs.client.runDir = relativePath(clientSandbox)
+    loom.runs.server.runDir = relativePath(serverSandbox)
+    new File(clientSandbox, 'options.txt').text = 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\nrenderDistance:2\n'
+}
+
 def preparePackagedSmokeMods = { Task task, Object smokeMods ->
 	task.doFirst {
 		def smokeModValue = smokeMods.toString()
@@ -74,7 +86,7 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 		args('nogui')
 	}
 	doFirst {
-		def runDir = project.layout.projectDirectory.dir('run').asFile
+		def runDir = serverSandbox
 		runDir.mkdirs()
 		project.delete(new File(runDir, 'InventorySearchSmoke'))
 		new File(runDir, 'eula.txt').text = 'eula=true' + System.lineSeparator()
