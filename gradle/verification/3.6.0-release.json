@@ -1,0 +1,837 @@
+{
+  "version": "3.6.0",
+  "source": "8944d8d9aa62010c391f3d235c72130f64819304",
+  "workflow": "https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51461848294",
+  "groups": {
+    "1.20-1.20.4": {
+      "loader": "fabric",
+      "label": "1.20-1.20.4",
+      "runtimes": {
+        "1.20": "0.18.4",
+        "1.20.1": "0.18.4",
+        "1.20.2": "0.18.4",
+        "1.20.3": "0.18.4",
+        "1.20.4": "0.18.4"
+      },
+      "launches": 25,
+      "files": {
+        "sort": {
+          "modrinth": "kQUcyvle",
+          "curseforge": 10563036,
+          "sha256": "b9c9b47e4a8c345bb63ae4aa86aac69ab8d2ec060a849e52e8823685a9fe2a1c",
+          "bytes": 253474
+        },
+        "search": {
+          "modrinth": "jwvKg8Fs",
+          "curseforge": 10563038,
+          "sha256": "099b091cc2b97010dd02f3e4ffdfc255259005dba238ddc85cbd83e4fe07d25f",
+          "bytes": 256481
+        },
+        "catalogue": {
+          "modrinth": "Bmema1aB",
+          "curseforge": 10563039,
+          "sha256": "1e1509df03a25ccabffbc50dc455e83cb1a695e21005cca1cca7bcab2e99b9a5",
+          "bytes": 252832
+        }
+      }
+    },
+    "1.20.5-1.20.6": {
+      "loader": "fabric",
+      "label": "1.20.5-1.20.6",
+      "runtimes": {
+        "1.20.5": "0.18.4",
+        "1.20.6": "0.18.4"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "tE5O7tqu",
+          "curseforge": 10563040,
+          "sha256": "50399c9eafcc437f1e4d3cde582a5caaa0eae90bc1700e2b2d1b18e4d4c27bb7",
+          "bytes": 253536
+        },
+        "search": {
+          "modrinth": "d9XSGsMG",
+          "curseforge": 10563041,
+          "sha256": "f1048ff9f286b0344a353ff5e281470dd491c5e73460d9d702344fe1e542d2b6",
+          "bytes": 257302
+        },
+        "catalogue": {
+          "modrinth": "PA4wtGBf",
+          "curseforge": 10563042,
+          "sha256": "f2b25a336c64d210075e96636e929278ae6c0420879743d0a7fcf91f85d0610d",
+          "bytes": 252896
+        }
+      }
+    },
+    "1.21-1.21.5": {
+      "loader": "fabric",
+      "label": "1.21-1.21.5",
+      "runtimes": {
+        "1.21": "0.18.4",
+        "1.21.1": "0.18.4",
+        "1.21.2": "0.18.4",
+        "1.21.3": "0.18.4",
+        "1.21.4": "0.18.4",
+        "1.21.5": "0.18.4"
+      },
+      "launches": 30,
+      "files": {
+        "sort": {
+          "modrinth": "KxjUHy91",
+          "curseforge": 10563043,
+          "sha256": "30acc3156e06562b0ebc8557213bdd0f51e9d4c5319b7991b2bddc3853d746f3",
+          "bytes": 253457
+        },
+        "search": {
+          "modrinth": "CXELYGvc",
+          "curseforge": 10563044,
+          "sha256": "5fcd563bdb0738953c269b0ca8b830719f906c2c71fc3c88caa31a12caa9a4ad",
+          "bytes": 257234
+        },
+        "catalogue": {
+          "modrinth": "xpiWZOby",
+          "curseforge": 10563045,
+          "sha256": "f9387fc9652dd1a8d0809fc91e304c6a691f7e42d28822f07e1f6fc2e342571b",
+          "bytes": 252819
+        }
+      }
+    },
+    "1.21.6-1.21.8": {
+      "loader": "fabric",
+      "label": "1.21.6-1.21.8",
+      "runtimes": {
+        "1.21.6": "0.18.4",
+        "1.21.7": "0.18.4",
+        "1.21.8": "0.18.4"
+      },
+      "launches": 15,
+      "files": {
+        "sort": {
+          "modrinth": "7C5B5ohf",
+          "curseforge": 10563047,
+          "sha256": "aa3e6811d89a8fa2cc2873290edd8803c44d5835e11a6a680c5bd56351d6b3ca",
+          "bytes": 253446
+        },
+        "search": {
+          "modrinth": "VNrEpAyp",
+          "curseforge": 10563048,
+          "sha256": "162d3b4b51addbc913cc1eaf8c0d5d40e45d47801d5a5cc0cd023114bbd6fbab",
+          "bytes": 257218
+        },
+        "catalogue": {
+          "modrinth": "L5i2kpMa",
+          "curseforge": 10563049,
+          "sha256": "a2ae4ed2fa5d27a004b8f6db1377055fdf45184e9dc4cc1f403ef8a90229618d",
+          "bytes": 252809
+        }
+      }
+    },
+    "1.21.9-1.21.10": {
+      "loader": "fabric",
+      "label": "1.21.9-1.21.10",
+      "runtimes": {
+        "1.21.9": "0.18.4",
+        "1.21.10": "0.18.4"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "uP7gTtYF",
+          "curseforge": 10563050,
+          "sha256": "2861af52c20f008824adef12b5635646067c545b0e0d78f45cc13bd0fe1bea25",
+          "bytes": 253488
+        },
+        "search": {
+          "modrinth": "sZGif1Am",
+          "curseforge": 10563051,
+          "sha256": "d71a9cc9166a16372b5e1baaf3b71b0a136a9c432705bd58b3dfab33238a3652",
+          "bytes": 257261
+        },
+        "catalogue": {
+          "modrinth": "eYxNzV2p",
+          "curseforge": 10563052,
+          "sha256": "8b023367b1124a7617f8a92076dce0b4974f1698dba1b097c7563f2c351a91b4",
+          "bytes": 252851
+        }
+      }
+    },
+    "1.21.11": {
+      "loader": "fabric",
+      "label": "1.21.11",
+      "runtimes": {
+        "1.21.11": "0.18.4"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "AeUqWGEr",
+          "curseforge": 10563053,
+          "sha256": "4b5eb822a8d35cae277e5f5572db5563d380fb04c0affebb3b3330e7ab439044",
+          "bytes": 253473
+        },
+        "search": {
+          "modrinth": "PPEaheAw",
+          "curseforge": 10563055,
+          "sha256": "3ae6496bef5847e2790e7ab973ac935b0aa6d53fd424f5c5b6a2e26abc919b71",
+          "bytes": 257247
+        },
+        "catalogue": {
+          "modrinth": "L5l9YZox",
+          "curseforge": 10563056,
+          "sha256": "9418f3371c6067d079576a2a32fc00f86b344f105987315e1b87dd3f94cf951a",
+          "bytes": 252837
+        }
+      }
+    },
+    "26.x": {
+      "loader": "fabric",
+      "label": "26.1-26.2",
+      "runtimes": {
+        "26.1": "0.19.2",
+        "26.1.1": "0.19.2",
+        "26.1.2": "0.19.2",
+        "26.2": "0.19.2"
+      },
+      "launches": 20,
+      "files": {
+        "sort": {
+          "modrinth": "9Jz93Tbb",
+          "curseforge": 10563057,
+          "sha256": "d17744a55cf0399832906f9dd3a9d491c84e27c9a26c868fac86793403308cdb",
+          "bytes": 248189
+        },
+        "search": {
+          "modrinth": "t714GIDq",
+          "curseforge": 10563058,
+          "sha256": "8d6a9261f30e5dfbbafa3666731c49701dacc293bd12e89375cd59fc65c1db84",
+          "bytes": 252239
+        },
+        "catalogue": {
+          "modrinth": "CuiR7LgZ",
+          "curseforge": 10563059,
+          "sha256": "0e09e166561cfcbe1fd272c55bea6ccc05f1da1855deee5a25417242aea227ef",
+          "bytes": 247990
+        }
+      }
+    },
+    "26.3": {
+      "loader": "fabric",
+      "label": "26.3",
+      "runtimes": {
+        "26.3": "0.19.5"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "qxoloWBG",
+          "curseforge": 10563060,
+          "sha256": "15a4682bdc5a4b2f79e1408f6b12e3d72b04361c08fc87147f614613272c0a7c",
+          "bytes": 248241
+        },
+        "search": {
+          "modrinth": "dcS6J2NN",
+          "curseforge": 10563061,
+          "sha256": "51dc87ad3dbaf9199e3978299659601725dda9ea0e3565b90f3d37c2ea40840e",
+          "bytes": 252364
+        },
+        "catalogue": {
+          "modrinth": "rUIdiZWb",
+          "curseforge": 10563062,
+          "sha256": "bc94133e503eae9e1b1f0df5438e939b97494bf701786c32cef042e15fbbf0d3",
+          "bytes": 248004
+        }
+      }
+    },
+    "26.4-26.4.1": {
+      "loader": "fabric",
+      "label": "26.4-26.4.1",
+      "runtimes": {
+        "26.4": "0.20.1",
+        "26.4.1": "0.20.1"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "L0J8PJjd",
+          "curseforge": 10563063,
+          "sha256": "fa854fcff2093723e4a92c086b6d4000dba88433bb99c4900f3e81712dfdb96d",
+          "bytes": 248763
+        },
+        "search": {
+          "modrinth": "TjYxlMw1",
+          "curseforge": 10563065,
+          "sha256": "6f834ba25fc8db55e43f8aac227b91a0dd92fc056b64ac1e9c7f112f27463a9f",
+          "bytes": 252425
+        },
+        "catalogue": {
+          "modrinth": "aKRFMjxV",
+          "curseforge": 10563066,
+          "sha256": "98b6b4ff3c279b5b5035d71f8b7b7ea20908bf5cbb8eac83130704a1f665b4cf",
+          "bytes": 248111
+        }
+      }
+    },
+    "forge-1.20-1.20.1": {
+      "loader": "forge",
+      "label": "1.20-1.20.1",
+      "runtimes": {
+        "1.20": "46.0.14",
+        "1.20.1": "47.4.32"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "N5BUaPyF",
+          "curseforge": 10563067,
+          "sha256": "d017a00c5783a3a4291e58b8a20093dd9702337fe9d223834c7418d1cd8fbd4e",
+          "bytes": 243456
+        },
+        "search": {
+          "modrinth": "mYOd8H56",
+          "curseforge": 10563068,
+          "sha256": "3a31292f05c8e16c5bd0adcd01fce8fa4cf1f1a60f3122ecf06ec8b3aacb965b",
+          "bytes": 247424
+        },
+        "catalogue": {
+          "modrinth": "P93Glzg1",
+          "curseforge": 10563069,
+          "sha256": "29c439d4de24ed88da777b838fed73f2e3039bc1e5663a8877560e2bd46bb7f9",
+          "bytes": 242623
+        }
+      }
+    },
+    "forge-1.20.2-1.20.4": {
+      "loader": "forge",
+      "label": "1.20.2-1.20.4",
+      "runtimes": {
+        "1.20.2": "48.1.0",
+        "1.20.3": "49.0.2",
+        "1.20.4": "49.2.13"
+      },
+      "launches": 15,
+      "files": {
+        "sort": {
+          "modrinth": "TZqYZCNh",
+          "curseforge": 10563070,
+          "sha256": "57abc090adf0cf5553ddbecad913727c6aa2b6fdf270c31d2ed6fbd19803ba42",
+          "bytes": 243469
+        },
+        "search": {
+          "modrinth": "X5HD7AEe",
+          "curseforge": 10563071,
+          "sha256": "b95fd2da5dc3f507613346521a2483de0145995ba586ebee22e299d0374be5da",
+          "bytes": 247283
+        },
+        "catalogue": {
+          "modrinth": "tl3EpHn0",
+          "curseforge": 10563072,
+          "sha256": "193b2d7fe192afb9b5acc0641557c9afc3a24b7ffcb78475ffee1a73850aeb04",
+          "bytes": 242635
+        }
+      }
+    },
+    "forge-1.20.6": {
+      "loader": "forge",
+      "label": "1.20.6",
+      "runtimes": {
+        "1.20.6": "50.2.17"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "9opn6IY7",
+          "curseforge": 10563073,
+          "sha256": "99cae1ba58cc4b55c9007de46f09da77721c967ca4cb0d6b0487f12029ebd93f",
+          "bytes": 242410
+        },
+        "search": {
+          "modrinth": "nEuTzmKj",
+          "curseforge": 10563074,
+          "sha256": "3acc3267d2d968bfbae83383ed5610a01ffbeafb5b791b9cbcf0518d502a75ad",
+          "bytes": 245269
+        },
+        "catalogue": {
+          "modrinth": "Fh8ZnzHr",
+          "curseforge": 10563075,
+          "sha256": "2adf71bbbd37d9fabc34f246dca9673ab05061fd5022b0e0f036bb5134ab0b15",
+          "bytes": 242186
+        }
+      }
+    },
+    "forge-1.21-1.21.5": {
+      "loader": "forge",
+      "label": "1.21-1.21.5",
+      "runtimes": {
+        "1.21": "51.0.33",
+        "1.21.1": "52.1.22",
+        "1.21.3": "53.1.16",
+        "1.21.4": "54.1.22",
+        "1.21.5": "55.1.18"
+      },
+      "launches": 25,
+      "files": {
+        "sort": {
+          "modrinth": "kzotmcuJ",
+          "curseforge": 10563076,
+          "sha256": "e9da721dbc556910fac76932147edf2f88790ab7026967e9fb9699047c5e1a07",
+          "bytes": 242386
+        },
+        "search": {
+          "modrinth": "1XbrHiGy",
+          "curseforge": 10563077,
+          "sha256": "00c378a2b399f8efaa212aa6a2a5c0b8015943dae20b5160c8aabab2973f6efb",
+          "bytes": 245564
+        },
+        "catalogue": {
+          "modrinth": "vVpAQUu3",
+          "curseforge": 10563078,
+          "sha256": "14d0805a7b413275227ac382489fe0bc776efbfb79a72c7fe2f2c2f8011b8c91",
+          "bytes": 242147
+        }
+      }
+    },
+    "forge-1.21.6-1.21.8": {
+      "loader": "forge",
+      "label": "1.21.6-1.21.8",
+      "runtimes": {
+        "1.21.6": "56.0.9",
+        "1.21.7": "57.0.3",
+        "1.21.8": "58.1.26"
+      },
+      "launches": 15,
+      "files": {
+        "sort": {
+          "modrinth": "FVlgVUfU",
+          "curseforge": 10563079,
+          "sha256": "27f67c9384eab23457e84153b3e210641cfae06a52d3d47fe01a1296931919de",
+          "bytes": 242325
+        },
+        "search": {
+          "modrinth": "ZmnuKNfN",
+          "curseforge": 10563081,
+          "sha256": "480c1f299113ee2bb36c62d642b4d8bdeb20f82ab84ea9e8ad7de57352ad7e92",
+          "bytes": 245109
+        },
+        "catalogue": {
+          "modrinth": "TzGhQV45",
+          "curseforge": 10563083,
+          "sha256": "b042e4e24fcecea05ec32d04dcce43f334c4a83b4a64909367f083643401c04c",
+          "bytes": 242085
+        }
+      }
+    },
+    "forge-1.21.9-1.21.10": {
+      "loader": "forge",
+      "label": "1.21.9-1.21.10",
+      "runtimes": {
+        "1.21.9": "59.0.5",
+        "1.21.10": "60.1.18"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "dfhHMxrT",
+          "curseforge": 10563084,
+          "sha256": "1465870af66a08a4e51daf09e17e5fedf4a4c950485a448204767ea2be8a3c40",
+          "bytes": 242536
+        },
+        "search": {
+          "modrinth": "6r2OS3eg",
+          "curseforge": 10563086,
+          "sha256": "2efeb18a0f042bb7b360ff68e636544dfb7c7486c117674a89d2552ab60f00b7",
+          "bytes": 245645
+        },
+        "catalogue": {
+          "modrinth": "Q2RnppX7",
+          "curseforge": 10563087,
+          "sha256": "a8062e37963c6ec0f4a374efff304ef7606cc4586ad6cf54f1e760e0603aee76",
+          "bytes": 242296
+        }
+      }
+    },
+    "forge-1.21.11": {
+      "loader": "forge",
+      "label": "1.21.11",
+      "runtimes": {
+        "1.21.11": "61.1.9"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "vULCsgyG",
+          "curseforge": 10563088,
+          "sha256": "f9d43cd7a8824e99cc0e5fb9ca2414dd252212d694ddafe76451f03c7dbe840a",
+          "bytes": 242504
+        },
+        "search": {
+          "modrinth": "FDAMCPbI",
+          "curseforge": 10563089,
+          "sha256": "629f9e0b7fdf744f42dc5be7f6273d5038f73bd55b3ae8a38ccdcaf3f305f273",
+          "bytes": 245292
+        },
+        "catalogue": {
+          "modrinth": "duDUns9z",
+          "curseforge": 10563090,
+          "sha256": "4f794cd85eb870bfda0b9773b3deed704d30bce8ae5e715f70994a303d95257e",
+          "bytes": 242270
+        }
+      }
+    },
+    "forge-26.1-26.3": {
+      "loader": "forge",
+      "label": "26.1-26.3",
+      "runtimes": {
+        "26.1": "62.0.9",
+        "26.1.1": "63.0.2",
+        "26.1.2": "64.1.8",
+        "26.2": "65.1.10",
+        "26.3": "66.1.13"
+      },
+      "launches": 25,
+      "files": {
+        "sort": {
+          "modrinth": "dKGw89LM",
+          "curseforge": 10563091,
+          "sha256": "bc6c73f8851375429d29bc7992e130411d6a1da2c140ee20f21c760582274177",
+          "bytes": 245678
+        },
+        "search": {
+          "modrinth": "dOs3Q5KN",
+          "curseforge": 10563092,
+          "sha256": "d2111acf45c5d4c7f361c7a657a9b61af2495105accc3654256e07c186b04681",
+          "bytes": 248664
+        },
+        "catalogue": {
+          "modrinth": "XYiR5Bfo",
+          "curseforge": 10563094,
+          "sha256": "c3bad75a4246a6ccb31ff60946c35834be81eddec20e52b3355a88093d46d3a0",
+          "bytes": 245408
+        }
+      }
+    },
+    "forge-26.4-26.4.1": {
+      "loader": "forge",
+      "label": "26.4-26.4.1",
+      "runtimes": {
+        "26.4": "67.0.8",
+        "26.4.1": "68.0.1"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "HFWqrgiX",
+          "curseforge": 10563095,
+          "sha256": "f12cf9607f3512bd63860145de77aff1ec2d92c9750036310154915d82fd3aac",
+          "bytes": 246191
+        },
+        "search": {
+          "modrinth": "jocATQaA",
+          "curseforge": 10563096,
+          "sha256": "7896105f719ce0f901bb38907fcbf63571c78e01fcd24a4342a45c3306e72c2f",
+          "bytes": 248703
+        },
+        "catalogue": {
+          "modrinth": "BmPxYKqt",
+          "curseforge": 10563097,
+          "sha256": "b0ea8f3a25d751e81326502bca815f85ec7e7bedd969da62950cee20c399f1ec",
+          "bytes": 245497
+        }
+      }
+    },
+    "neoforge-1.20.2-1.20.3": {
+      "loader": "neoforge",
+      "label": "1.20.2-1.20.3",
+      "runtimes": {
+        "1.20.2": "20.2.93",
+        "1.20.3": "20.3.8-beta"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "wvGEt2NI",
+          "curseforge": 10563098,
+          "sha256": "e318fc298fdc4604432530268bb65d696a1495df369f078a10966bd8b921f992",
+          "bytes": 241268
+        },
+        "search": {
+          "modrinth": "bHcTmG7B",
+          "curseforge": 10563100,
+          "sha256": "5978533dd70c873475fa330c994af2a6c3fec778cff37d8ca13756367663831a",
+          "bytes": 244441
+        },
+        "catalogue": {
+          "modrinth": "1IzLP90M",
+          "curseforge": 10563101,
+          "sha256": "addabd56152e26174e21167826fcac3d846e2b70ab924c394e1a02a8e00aba95",
+          "bytes": 241181
+        }
+      }
+    },
+    "neoforge-1.20.4": {
+      "loader": "neoforge",
+      "label": "1.20.4",
+      "runtimes": {
+        "1.20.4": "20.4.253"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "O39CzWrY",
+          "curseforge": 10563102,
+          "sha256": "6b708a09509fa4d1e17b6010fdecefd837a18e98e85f290b2f01b0e15286ff9a",
+          "bytes": 241238
+        },
+        "search": {
+          "modrinth": "hgGoTbBC",
+          "curseforge": 10563103,
+          "sha256": "19b6db6912bf03f76312147c91bc215d6f69b9520833f9ee76c500a17f4a91a9",
+          "bytes": 244193
+        },
+        "catalogue": {
+          "modrinth": "iPFGoKSo",
+          "curseforge": 10563104,
+          "sha256": "714ee84c6667750a45b571615eefed4a9132b4a2f85d4d97c9aa0597a0ff221f",
+          "bytes": 241151
+        }
+      }
+    },
+    "neoforge-1.20.5-1.20.6": {
+      "loader": "neoforge",
+      "label": "1.20.5-1.20.6",
+      "runtimes": {
+        "1.20.5": "20.5.21-beta",
+        "1.20.6": "20.6.144"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "EOe2il9u",
+          "curseforge": 10563105,
+          "sha256": "e1c2b233c1e0f6821a0b58015b2077a58495951cee89650751f1bbb00f3f34ff",
+          "bytes": 241132
+        },
+        "search": {
+          "modrinth": "Uaz6osfR",
+          "curseforge": 10563106,
+          "sha256": "bdafe5708d11fb2ba9259d481c5179350dc408fbe907a484a7a0ae8272506897",
+          "bytes": 243310
+        },
+        "catalogue": {
+          "modrinth": "UM55JW1Y",
+          "curseforge": 10563108,
+          "sha256": "9dafdb5f83f0a1918589dc681323997b6147ac44c53b1f2f83447ae7d667c4a3",
+          "bytes": 241086
+        }
+      }
+    },
+    "neoforge-1.21-1.21.5": {
+      "loader": "neoforge",
+      "label": "1.21-1.21.5",
+      "runtimes": {
+        "1.21": "21.0.167",
+        "1.21.1": "21.1.268",
+        "1.21.2": "21.2.1-beta",
+        "1.21.3": "21.3.100",
+        "1.21.4": "21.4.161",
+        "1.21.5": "21.5.101"
+      },
+      "launches": 30,
+      "files": {
+        "sort": {
+          "modrinth": "UJcq2ywQ",
+          "curseforge": 10563109,
+          "sha256": "cfdaf724833f64f78f68c975eb48ac650207ae28ee57866752855582f14300fc",
+          "bytes": 241064
+        },
+        "search": {
+          "modrinth": "pmQ2febj",
+          "curseforge": 10563110,
+          "sha256": "a56e4b99bf98f38270224690f3f50925bf8d501a6e75f8346a98b5a03cbfed42",
+          "bytes": 243263
+        },
+        "catalogue": {
+          "modrinth": "RIJX4gIX",
+          "curseforge": 10563111,
+          "sha256": "adf6fae55f5e3e8e328f7f4b2df15cbeee931d81050a5a0046ce874888282bbc",
+          "bytes": 241019
+        }
+      }
+    },
+    "neoforge-1.21.6-1.21.8": {
+      "loader": "neoforge",
+      "label": "1.21.6-1.21.8",
+      "runtimes": {
+        "1.21.6": "21.6.20-beta",
+        "1.21.7": "21.7.25-beta",
+        "1.21.8": "21.8.57"
+      },
+      "launches": 15,
+      "files": {
+        "sort": {
+          "modrinth": "aNjthXok",
+          "curseforge": 10563112,
+          "sha256": "eb288063c96e01f7f732684ef68dbe6b2ff5190324e6b62f69804e720f10bad1",
+          "bytes": 240985
+        },
+        "search": {
+          "modrinth": "gANFMtF8",
+          "curseforge": 10563113,
+          "sha256": "d324e3805258bcb5759dc88ce6990910c329b50028f658349df8e834fd34b915",
+          "bytes": 243192
+        },
+        "catalogue": {
+          "modrinth": "iVApRI4m",
+          "curseforge": 10563114,
+          "sha256": "db96d0a131817bf4c2a0e0168ccbee6f5bf702055a38eed67cce93755958f0d7",
+          "bytes": 240937
+        }
+      }
+    },
+    "neoforge-1.21.9-1.21.10": {
+      "loader": "neoforge",
+      "label": "1.21.9-1.21.10",
+      "runtimes": {
+        "1.21.9": "21.9.16-beta",
+        "1.21.10": "21.10.64"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "jDSv876Z",
+          "curseforge": 10563115,
+          "sha256": "1e6fcfe094540b878373a98d3c577d85e91b84388f6cea06fbe98e53e60189a5",
+          "bytes": 241127
+        },
+        "search": {
+          "modrinth": "AOOUK2Mi",
+          "curseforge": 10563116,
+          "sha256": "e6759d895883f4112fa93f94b1243066d0c45b18161fa2b98489e2b6a94b4f6c",
+          "bytes": 243488
+        },
+        "catalogue": {
+          "modrinth": "LT8CDbUW",
+          "curseforge": 10563117,
+          "sha256": "f24ebb28da84fd0347898e50126880d7324d1deeddb3465bf1d457255ea914d0",
+          "bytes": 241082
+        }
+      }
+    },
+    "neoforge-1.21.11": {
+      "loader": "neoforge",
+      "label": "1.21.11",
+      "runtimes": {
+        "1.21.11": "21.11.48"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "HF28Lhbd",
+          "curseforge": 10563118,
+          "sha256": "d698c695e061a311fbd97763dbccdce02ded4f1649d34b449cd8d31a4da1d12c",
+          "bytes": 241098
+        },
+        "search": {
+          "modrinth": "eZXYa0qz",
+          "curseforge": 10563119,
+          "sha256": "606811ebc837543f43b55f13150b36ef5b09a2ab81c6f23f378335bd0e8aaaeb",
+          "bytes": 243460
+        },
+        "catalogue": {
+          "modrinth": "qAojlgem",
+          "curseforge": 10563121,
+          "sha256": "8136209f31d755135858d859a0e94a7d04c817e1262e8b9dc2896fabb7023c63",
+          "bytes": 241056
+        }
+      }
+    },
+    "neoforge-26.1-26.2": {
+      "loader": "neoforge",
+      "label": "26.1-26.2",
+      "runtimes": {
+        "26.1": "26.1.0.19-beta",
+        "26.1.1": "26.1.1.15-beta",
+        "26.1.2": "26.1.2.130",
+        "26.2": "26.2.0.95"
+      },
+      "launches": 20,
+      "files": {
+        "sort": {
+          "modrinth": "hLxk2wFs",
+          "curseforge": 10563122,
+          "sha256": "44c18a723d45196099af9d16cc85b21ccd81e147566341fd6b6a5f6559614525",
+          "bytes": 244308
+        },
+        "search": {
+          "modrinth": "m61cmRUN",
+          "curseforge": 10563123,
+          "sha256": "110a5b5c7c75ba441363cd43024cb191bd6aa9e93bc4b6c17e59ee4bb98708f5",
+          "bytes": 246915
+        },
+        "catalogue": {
+          "modrinth": "m3XlbAUt",
+          "curseforge": 10563124,
+          "sha256": "b9a4a11e201b0cf196b43b6da95543a141681e45de4fddedb6747a7990249803",
+          "bytes": 244286
+        }
+      }
+    },
+    "neoforge-26.3": {
+      "loader": "neoforge",
+      "label": "26.3",
+      "runtimes": {
+        "26.3": "26.3.0.119"
+      },
+      "launches": 5,
+      "files": {
+        "sort": {
+          "modrinth": "TdNWHSTP",
+          "curseforge": 10563125,
+          "sha256": "c1f4c81ef19c99ef2b63083e60d1a75be73e90f505add570ba19b1ec4c86e055",
+          "bytes": 244230
+        },
+        "search": {
+          "modrinth": "Eb7D8BtX",
+          "curseforge": 10563126,
+          "sha256": "c992ef7de085a8a0c4f4ada888a049339c7c5b9894cee86ef322671cc4dec447",
+          "bytes": 246836
+        },
+        "catalogue": {
+          "modrinth": "ZIZzl1VL",
+          "curseforge": 10563127,
+          "sha256": "a1bb5a7fdcfbef6ff62edd623e40b33a60dd9bfdb7f226beee73dff7ac06c662",
+          "bytes": 244208
+        }
+      }
+    },
+    "neoforge-26.4-26.4.1": {
+      "loader": "neoforge",
+      "label": "26.4-26.4.1",
+      "runtimes": {
+        "26.4": "26.4.0.34-beta",
+        "26.4.1": "26.4.1.0-beta"
+      },
+      "launches": 10,
+      "files": {
+        "sort": {
+          "modrinth": "jkfPF9I8",
+          "curseforge": 10563128,
+          "sha256": "244af7ee88680ce70411b0b114c088e736962669735d98bc4caa6f4145cc13c7",
+          "bytes": 244795
+        },
+        "search": {
+          "modrinth": "QDDNaCDK",
+          "curseforge": 10563130,
+          "sha256": "73ad4f2474785aeee1e4a809aaadf5b602ee6f22af24e270d681684134eb06ff",
+          "bytes": 246920
+        },
+        "catalogue": {
+          "modrinth": "4eXqbkbF",
+          "curseforge": 10563131,
+          "sha256": "0c9dec56196e7acae10ee8ca5e2428388872f06ea10aed7b65171a4683684d18",
+          "bytes": 244354
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 A lightweight Minecraft inventory mod suite that adds robust sorting capabilities and powerful inventory tracking to container screens. Intelligently organize your items, find misplaced gear, and keep tabs on your storage.
 
-## 3.6.0 compatibility (in development)
+## 3.6.0 compatibility
 
 | Loader | Minecraft | Extra download |
 | --- | --- | --- |
@@ -15,8 +15,8 @@ Each file includes Core. All three work on vanilla servers. A matching
 InvSearch server install can supply the optional world profile hint.
 Use Java 17 through 1.20.4, Java 21 for 1.20.5 through 1.21.11 and
 Java 25 for 26.x. See [compatibility](COMPATIBILITY.md) for exact groups.
-The [3.5.0 release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
-links the currently published files. Forge support in 3.5.0 is limited to 1.21.11.
+The [3.6.0 release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0)
+links every tested file on Modrinth and CurseForge.
 
 - **License:** LGPL-3.0-only
 

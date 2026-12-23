@@ -1,5 +1,17 @@
 # Inventory Mods TODO
 
+## 3.6.0 published to both stores (2026-12-24)
+
+- [v3.6.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0) shipped from
+  8944d8d via [51461848294](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51461848294).
+  All 168 receipts, 84 Modrinth records, 168 downloads, the annotated
+  tag and the GitHub release passed verification. The tag stays on the
+  shipped source. See the [release record](gradle/verification/3.6.0-release.md).
+- Do not resubmit files. CFWidget still shows the previous release.
+  Recheck the 84 public CurseForge file records. Update the three
+  approved download sections for 3.6.0 and the wider Forge range, then
+  verify all six listings. No summary or gallery edits.
+
 ## 3.6.0 dependency resolution before release (2026-12-24)
 
 - [Run 51458229341](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51458229341)

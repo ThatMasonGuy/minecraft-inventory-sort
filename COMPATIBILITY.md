@@ -1,13 +1,12 @@
 # Minecraft Compatibility
 
-## 3.6.0 coverage (in development)
+## 3.6.0 coverage
 
 The 28 supported groups produce 84 public jars for stable Minecraft releases. Every group builds
 InvSort, InvSearch and InvCatalogue with the same private nested Core.
-The [3.6.0 rehearsal](gradle/verification/3.6.0-rehearsal.md) covers
-every advertised game and both stores.
-See the [3.5.0 release record](gradle/verification/3.5.0-release.md)
-for existing public files. The published Forge 3.5.0 build covers 1.21.11.
+The [3.6.0 release record](gradle/verification/3.6.0-release.md) covers
+every advertised game, both stores and the tested file hashes.
+For older files see [3.5.0](gradle/verification/3.5.0-release.md).
 Use [the store downloads](README.md#downloads) to check published files.
 
 | Loader | Stable versions | Groups | Public jars |

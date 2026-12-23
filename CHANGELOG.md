@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6.0 published to both stores (2026-12-24)
+
+- Published 3.6.0 for Fabric, Forge and NeoForge. All 28 compatibility
+  groups passed the full run. Matched 168 receipts and public downloads
+  to 84 validated jars. Recorded the exact file IDs and hashes and
+  verified [v3.6.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0)
+  on the released source 8944d8d.
+
 ## 3.6.0 dependency resolution before release (2026-12-24)
 
 - Routed NeoForge's own artifacts past the rate-limited Central

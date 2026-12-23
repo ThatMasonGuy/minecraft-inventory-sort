@@ -10,7 +10,7 @@ The full selection has 9 Fabric, 9 Forge and 10 NeoForge groups. Expect
 84 files per store and 168 upload plans. The Forge game list excludes
 1.20.5 and 1.21.2 even where the display name spans a gap. Check both
 stores against the exact keys in [the manifest](../forge/profiles.json).
-Keep the live 3.5.0 project copy until the wider Forge files ship.
+See the [published file index](verification/3.6.0-release.json).
 
 ## Rehearse
 
@@ -57,7 +57,7 @@ and confirm the live step was skipped during a rehearsal.
 See the [3.6.0 rehearsal](verification/3.6.0-rehearsal.md) for the
 28-group run and [3.5.0](verification/3.5.0-rehearsal.md) for the
 previous matrix. Both describe the store plans and link to audit results.
-For published files use the [release record](verification/3.5.0-release.md)
+For published files use the [release record](verification/3.6.0-release.md)
 and compare against the actual upload receipts.
 
 From a checkout of the rehearsed source, use Python 3.11+ and a GitHub
