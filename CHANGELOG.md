@@ -1,5 +1,11 @@
 # Changelog
 
+## One Forge group across GLFW and SDL (2026-12-23)
+
+- Reduced the proposed Forge matrix to nine build groups using runtime
+  keyboard and mouse constants. Added archive checks for bounded Forge
+  dependency unions, FML floors, manifest mixins, SRG refmaps and bytecode.
+
 ## Forge candidate packaging (2026-12-23)
 
 - Generalized the ForgeGradle/JarJar driver, including exact TOML ranges,

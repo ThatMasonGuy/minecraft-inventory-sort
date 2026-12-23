@@ -527,9 +527,9 @@
         }
       }
     },
-    "forge/26.1-26.2": {
+    "forge/26.1-26.3": {
       "loader_id": "forge",
-      "profile_id": "26.1-26.2",
+      "profile_id": "26.1-26.3",
       "game_versions": {
         "26.1": {
           "status": "pending",
@@ -546,13 +546,7 @@
         "26.2": {
           "status": "pending",
           "notes": "Forge 65.1.10 candidate. Requires four client installations and a dedicated Search server."
-        }
-      }
-    },
-    "forge/26.3": {
-      "loader_id": "forge",
-      "profile_id": "26.3",
-      "game_versions": {
+        },
         "26.3": {
           "status": "pending",
           "notes": "Forge 66.1.13 candidate. Requires four client installations and a dedicated Search server."

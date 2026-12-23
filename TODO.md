@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## One Forge group across GLFW and SDL (2026-12-23)
+
+- Compared the 26.1.2 and 26.3 Java outputs. Only the embedded
+  keyboard and mouse constants differed. Resolve those seven values
+  once from InputConstants on the actual runtime. The same 26.1-26.3
+  candidate bytes passed combined launches at both ends of the group.
+- 26.x runs Java 25. Forge's Mixin 0.8.7 rejects JAVA_25, so compile
+  the mod to Java 21 bytecode there and verify that exact level.
+  All nine candidate suites passed archive inspection. The 1.20.3
+  combined launch passed after setting libraryDirectory.
+- Next run all client combinations, Search servers and the 1.21.1 probe.
+  The two absent Forge targets remain excluded.
+
 ## Forge candidate packaging (2026-12-23)
 
 - Installed all 24 published Forge targets from 1.20 to 26.4.1 and

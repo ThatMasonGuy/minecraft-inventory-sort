@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from artifacts import FEATURES, SETS, check_nested_classes, matches_server, neo_range, report_row, sha256, verified, verify_gameplay
+from artifacts import FEATURES, SETS, check_nested_classes, matches_server, forge_range, neo_range, report_row, sha256, verified, verify_gameplay
 from profiles import supported_groups
 
 
@@ -24,6 +24,9 @@ class ArtifactsTest(unittest.TestCase):
         self.assertTrue(matches_server(log("26.4"), "26.4"))
         self.assertFalse(matches_server(log("26.4.1"), "26.4"))
         self.assertFalse(matches_server(log("26.3 Snapshot 1"), "26.3"))
+
+    def test_two_games_on_one_forge_major(self):
+        self.assertEqual(forge_range(["48.1.0", "49.0.2", "49.2.13"]), "[48.1.0,49),[49.0.2,50)")
 
     def test_adjacent_beta_pins(self):
         self.assertEqual(neo_range(["26.4.0.34-beta", "26.4.1.0-beta"]),
