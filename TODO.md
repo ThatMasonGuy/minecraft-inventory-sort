@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Packaged suite and launch evidence checks (2026-12-22)
+
+- Added reusable jar and log checks for the validator and publisher.
+  Verified ten prior Fabric groups, the two-patch Fabric candidate, the
+  Forge 1.21.11 release build and a NeoForge candidate locally. Five offline
+  tests pass, including negative checks for missing logs, mixed install
+  sets, stale bytes and failed mixins.
+- Candidate job 158156267456 reported liblwjgl.so extraction failure on
+  Linux 1.20.5 Search alone. The same client and Search server already
+  passed together on Windows. Isolate temporary and native libraries per
+  launch, rerun the complete affected groups and retain the failed logs.
+- Next confirm the Fabric candidate and finish installed range validation
+  before selecting supported ranges for the release rehearsal.
+
 ## Fabric 26.4.1 candidate and release profile checks (2026-12-22)
 
 - Preparing 3.5.0. Added a 26.4-26.4.1 Fabric candidate anchored on 26.4,

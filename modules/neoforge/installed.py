@@ -103,7 +103,11 @@ def command(game, folder, args, *flags):
     else:
         (folder / "client.args").write_text("\n".join(json.dumps(arg) for arg in args))
         launch = ["@client.args"]
-    return [java_for(game), "-Xmx2G", "-XX:ActiveProcessorCount=4", *flags, *launch]
+    # Concurrent clients must not extract to the same LWJGL native or temporary file.
+    temp = folder / "tmp"
+    temp.mkdir(exist_ok=True)
+    return [java_for(game), "-Xmx2G", "-XX:ActiveProcessorCount=4", f"-Djava.io.tmpdir={temp}",
+            f"-Dorg.lwjgl.system.SharedLibraryExtractPath={temp / 'lwjgl'}", *flags, *launch]
 
 
 def isolated_env(folder):

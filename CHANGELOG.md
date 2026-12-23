@@ -1,5 +1,11 @@
 # Changelog
 
+## Packaged suite and launch evidence checks (2026-12-22)
+
+- Added recursive Core, feature, adapter, mixin, bytecode, dependency,
+  runtime log and SHA-256 verification. Separated each installed runtime's
+  extraction folder to prevent concurrent LWJGL startup collisions.
+
 ## Fabric 26.4.1 candidate and release profile checks (2026-12-22)
 
 - Started the 3.5.0 release line and staged the 26.4.1 exact Fabric runtime
