@@ -207,20 +207,24 @@ def verified(group, root, release):
     logs = root / "smoke-logs" / group.folder
     if "1.21.1" in group.runtimes:
         verify_gameplay(logs / "gameplay", hashes, release)
+    verify_launches(group, logs, hashes)
+    return blobs
+
+
+def verify_launches(group, logs, hashes, installed=False):
     rows = [report_row(game, pin, case, hashes) for game, pin in group.runtimes.items() for case in SETS]
     if json.loads((logs / "report.json").read_bytes()) != rows:
         raise ValueError(f"Incomplete or stale smoke evidence for {group.key}")
     for row in rows:
         case, game, pin = row["case"], row["game"], row["pin"]
-        text = (logs / row["log"]).read_text(errors="replace")
+        log = logs / game / case / "console.log" if installed else logs / row["log"]
+        text = log.read_text(errors="replace")
         if (not check_log(text, case)
                 or (group.loader == "fabric" and f"Loading Minecraft {game} with Fabric Loader {pin}" not in text)
                 or (group.loader != "fabric" and pin not in text)
                 or (case != "server" and f"minecraftProfile={game} releaseProfile={group.label} installSet={case}" not in text)
                 or (case == "server" and not matches_server(text, game))):
             raise ValueError(f"Missing exact launch markers for {group.key} {game} {case}")
-    return blobs
-
 
 
 if __name__ == "__main__":

@@ -1,5 +1,15 @@
 # Inventory Mods TODO
 
+## Reusable candidate evidence audit (2026-12-23)
+
+- scripts/audit_candidates.py rechecks a native run or selected
+  successful groups. See gradle/smoke-tests.md. Verified 45 launches in
+  the first three downloaded groups from 51341085451 with the new command.
+- 51342673325 covers the pack fixes. 51344701200 repeats the 1.21 and
+  1.21.9 groups after the headless shutdown correction. Await all logs
+  before promotion. Both live read-only store checks matched all three
+  summaries and descriptions on the published 3.5.0 baseline.
+
 ## Headless server watcher cleanup (2026-12-23)
 
 - 1.21 and 1.21.9 both saved all dimensions but left a NightConfig

@@ -1,5 +1,11 @@
 # Changelog
 
+## Reusable candidate evidence audit (2026-12-23)
+
+- Reused release log checks for native candidate artifacts. Added a
+  GitHub CLI audit for selected jobs, tested manifest identity, jar
+  contents, exact launch logs and hashes, and 1.21.1 gameplay evidence.
+
 ## Headless server watcher cleanup (2026-12-23)
 
 - Fixed the headless smoke server shutdown on Forge 51.0.33 and 59.0.5

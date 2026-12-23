@@ -33,6 +33,28 @@ publisher recheck both joins, both pass results, the server shutdown
 and the three tested feature hashes. Missing evidence stops delivery.
 
 
+## Auditing installed candidate jobs
+
+Run the compatibility validation workflow with installedForgeMatrix or
+installedNeoForgeMatrix. Set minecraft_version_profile to all or to
+comma-separated native group keys. For a pull request, select its branch.
+After the jobs finish, use the same checkout with GitHub CLI access.
+
+~~~powershell
+python -B scripts/audit_candidates.py forge <run-id> 1.21-1.21.5 1.21.9-1.21.10
+python -B scripts/audit_candidates.py neoforge <run-id>
+~~~
+
+Omitting the group names checks the entire loader catalog. For a partial
+rerun, name only the completed groups to audit, separated by spaces.
+The command requires a successful job for each group and matching
+profile data at the source commit. It reopens every candidate jar,
+verifies identical nested Core hashes, matches the exact logged launches
+and rechecks the gameplay pair where applicable. Save the resulting
+build/candidate-audits JSON with the promotion record. Check source
+changes since the tested commit and repeat affected groups. Candidate
+files cannot be uploaded. A full release rehearsal checks fresh bytes.
+
 ## History and eligibility
 
 The earlier [Fabric 26.3](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849)
