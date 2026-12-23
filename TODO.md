@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Fabric 26.4.1 candidate and release profile checks (2026-12-22)
+
+- Preparing 3.5.0. Added a 26.4-26.4.1 Fabric candidate anchored on 26.4,
+  an exact 26.4.1 runtime pin and separate gameplay and launch outputs.
+  The 26.4.1 candidate passed buildAllMods, functionalChecks and
+  verifySmokeTestMatrix. Finish all eight client and two server launches
+  before replacing the supported 26.4 entry and running buildAllVersions.
+- Branch candidate run 51204711523 at 078fc3b is in progress. The first
+  push CI run 51204714300 stopped its Fabric job before compilation on
+  Python exit 5 for an empty test suite. Added three passing profile tests
+  for exact pins, smoke history, selections and candidate exclusion.
+- Next wire the installed runtime and metadata checks to the native builds
+  and the shared publisher. Keep all new ranges out of uploads until proven.
+
 ## Candidate validation workflow (2026-12-22)
 
 - All ten NeoForge groups rebuilt after final staging and metadata changes.

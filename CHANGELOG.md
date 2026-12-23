@@ -1,5 +1,11 @@
 # Changelog
 
+## Fabric 26.4.1 candidate and release profile checks (2026-12-22)
+
+- Started the 3.5.0 release line and staged the 26.4.1 exact Fabric runtime
+  and two-game candidate. Added offline profile validation against both
+  loader manifests and smoke evidence. Separated the test-only client output.
+
 ## Candidate validation workflow (2026-12-22)
 
 - Routed push CI to the native builds for 1.21.11. Added a standalone

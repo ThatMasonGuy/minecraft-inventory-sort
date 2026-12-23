@@ -240,6 +240,18 @@
           "notes": "All four client install sets and clean shutdown passed; standalone InvSearch dedicated server run 48721501635 passed."
         }
       }
+    },
+    "fabric/26.4-26.4.1": {
+      "loader_id": "fabric",
+      "profile_id": "26.4-26.4.1",
+      "game_versions": {
+        "26.4": {
+          "status": "pending"
+        },
+        "26.4.1": {
+          "status": "pending"
+        }
+      }
     }
   }
 }

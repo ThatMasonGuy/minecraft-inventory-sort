@@ -2,6 +2,9 @@ base {
 	archivesName = 'inventory-smoke-launcher'
 }
 
+// Keep the optional gameplay probe out of ordinary smoke launcher outputs.
+layout.buildDirectory.set(layout.projectDirectory.dir('build/smoke'))
+
 sourceSets {
 	main {
 		java.setSrcDirs([])
@@ -77,7 +80,8 @@ tasks.matching { it.name == 'runServer' }.configureEach {
 		new File(runDir, 'eula.txt').text = 'eula=true' + System.lineSeparator()
 		new File(runDir, 'server.properties').text = [
 				'server-ip=127.0.0.1',
-			'online-mode=false',
+				'use-native-transport=false',
+				'online-mode=false',
 				'server-port=0',
 				'level-name=InventorySearchSmoke'
 		].join(System.lineSeparator()) + System.lineSeparator()
