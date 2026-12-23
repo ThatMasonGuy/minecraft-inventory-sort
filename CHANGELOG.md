@@ -1,9 +1,12 @@
 # Changelog
 
-## InvSort short summary for all supported loaders (2026-12-23)
+## InvSort short summary live on both stores (2026-12-23)
 
-- Added NeoForge and Forge alongside Fabric in the InvSort store
-  summary. Preserved the feature text and long descriptions.
+- Added NeoForge and Forge alongside Fabric in the InvSort summary.
+  Kept the feature text and long descriptions unchanged.
+- Verified the Modrinth update and CurseForge General edit on the
+  public listings. Both read-only workflows passed after CFWidget
+  refreshed. See the [listing log](gradle/modrinth-project-pages.md#live-update-record).
 
 ## 3.5.0 release verification complete (2026-12-23)
 

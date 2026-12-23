@@ -434,3 +434,21 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   passed again. The public feeds now show all 20 versions per project
   on each store. See [the release record](verification/3.5.0-release.md)
   for the final file and download checks. No pending store actions.
+
+- 2026-12-23. Updated only the InvSort summary from
+  [0980d2c](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/0980d2c82d07697c5439617e7f90e6c99bfea764).
+  The [Modrinth run](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51268485089)
+  passed 24 tests, detected only a summary difference for V38RsqtI
+  and verified both fields after the update. It skipped CurseForge.
+  Saved the same text in General for CurseForge project 1866991.
+  At 06:45 UTC the [public page](https://www.curseforge.com/minecraft/mc-mods/invsort)
+  showed the full summary naming Fabric, NeoForge and Forge. CFWidget
+  still served its 06:24 UTC copy. No second edit was needed.
+
+- 2026-12-23 at 07:24 UTC. CFWidget refreshed. Both local commands
+  matched all six summaries and descriptions. On 0980d2c the
+  [both-store check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51275575569)
+  confirmed all six matches. The [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51275654646)
+  confirmed all three CurseForge listings and skipped Modrinth.
+  Each run passed 24 offline tests and skipped the write guard
+  with `apply=false`.
