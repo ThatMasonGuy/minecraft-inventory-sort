@@ -16,16 +16,22 @@ $projects = @(
         Section = 'Inventory Sort'
         GalleryDir = 'InvSort'
         ProjectIdProperty = 'modrinth_inventorysort_project_id'
+        Id = 'V38RsqtI'
+        Slug = 'invsort'
     },
     @{
         Section = 'Inventory Search'
         GalleryDir = 'InvSearch'
         ProjectIdProperty = 'modrinth_inventorysearch_project_id'
+        Id = 'wIOLlhbN'
+        Slug = 'itemsearch'
     },
     @{
         Section = 'Inventory Catalogue'
         GalleryDir = 'InvCatalogue'
         ProjectIdProperty = 'modrinth_inventorycatalogue_project_id'
+        Id = 'rV7fRk8Z'
+        Slug = 'invcatalogue'
     }
 )
 
@@ -182,25 +188,10 @@ function Get-LocalGalleryPlan($Project, $Metadata) {
     return $items
 }
 
-function New-ModrinthHeaders([string]$Token, [switch]$Json) {
-    $headers = @{
-        'User-Agent' = $userAgent
-        'Accept' = 'application/json'
-    }
-
-    if (-not [string]::IsNullOrWhiteSpace($Token)) {
-        $headers['Authorization'] = $Token
-    }
-
-    if ($Json) {
-        $headers['Content-Type'] = 'application/json'
-    }
-
-    return $headers
-}
-
 function Invoke-ModrinthWrite([string]$Method, [string]$Uri, [string]$Token, [string]$Body = $null) {
-    $client = [System.Net.Http.HttpClient]::new()
+    $handler = [System.Net.Http.HttpClientHandler]::new()
+    $handler.AllowAutoRedirect = $false
+    $client = [System.Net.Http.HttpClient]::new($handler)
     $request = $null
     $content = $null
     try {
@@ -216,8 +207,7 @@ function Invoke-ModrinthWrite([string]$Method, [string]$Uri, [string]$Token, [st
 
         $response = $client.SendAsync($request).GetAwaiter().GetResult()
         if (-not $response.IsSuccessStatusCode) {
-            $responseBody = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-            throw "Modrinth $Method request failed with HTTP $([int]$response.StatusCode): $responseBody"
+            throw "Modrinth $Method request failed with HTTP $([int]$response.StatusCode)"
         }
     } finally {
         if ($null -ne $content) {
@@ -230,9 +220,13 @@ function Invoke-ModrinthWrite([string]$Method, [string]$Uri, [string]$Token, [st
     }
 }
 
-function Get-ModrinthProject([string]$ProjectId, [string]$Token) {
-    $headers = New-ModrinthHeaders -Token $Token
-    return Invoke-RestMethod -Method Get -Uri "$apiBase/project/$ProjectId" -Headers $headers
+function Get-ModrinthProject($Project) {
+    $headers = @{ 'User-Agent' = $userAgent; 'Accept' = 'application/json' }
+    $live = Invoke-RestMethod -Method Get -Uri "$apiBase/project/$($Project.Id)" -Headers $headers -MaximumRedirection 0
+    if ($live.id -cne $Project.Id -or $live.slug -cne $Project.Slug -or $live.title -cne $Project.GalleryDir -or $live.project_type -cne 'mod') {
+        throw "Unexpected Modrinth project for $($Project.GalleryDir)."
+    }
+    return $live
 }
 
 function Remove-GalleryImage([string]$ProjectId, [string]$Token, [string]$Url) {
@@ -249,7 +243,9 @@ function Send-GalleryImage([string]$ProjectId, [string]$Token, $Item) {
         'ordering=' + $Item.Order
     ) -join '&'
 
-    $client = [System.Net.Http.HttpClient]::new()
+    $handler = [System.Net.Http.HttpClientHandler]::new()
+    $handler.AllowAutoRedirect = $false
+    $client = [System.Net.Http.HttpClient]::new($handler)
     $content = $null
     try {
         $client.DefaultRequestHeaders.UserAgent.ParseAdd($userAgent)
@@ -262,8 +258,7 @@ function Send-GalleryImage([string]$ProjectId, [string]$Token, $Item) {
 
         $response = $client.PostAsync("$apiBase/project/$ProjectId/gallery?$query", $content).GetAwaiter().GetResult()
         if (-not $response.IsSuccessStatusCode) {
-            $body = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-            throw "Gallery upload failed for '$($Item.File)' with HTTP $([int]$response.StatusCode): $body"
+            throw "Gallery upload failed for '$($Item.File)' with HTTP $([int]$response.StatusCode)"
         }
     } finally {
         if ($null -ne $content) {
@@ -328,7 +323,7 @@ function Update-ModrinthProjectPage([string]$ProjectId, [string]$Token, [string]
 $gradleProperties = Read-GradleProperties
 $pageSections = Read-PageSections
 $metadata = Read-GalleryMetadata
-$token = Get-ModrinthToken
+$token = if (-not $DryRun) { Get-ModrinthToken }
 
 if (-not $DryRun -and [string]::IsNullOrWhiteSpace($token)) {
     throw 'MODRINTH_TOKEN is required for live sync. Set it in the environment or .env.'
@@ -336,8 +331,8 @@ if (-not $DryRun -and [string]::IsNullOrWhiteSpace($token)) {
 
 foreach ($project in $projects) {
     $projectId = $gradleProperties[$project.ProjectIdProperty]
-    if ([string]::IsNullOrWhiteSpace($projectId)) {
-        throw "Missing Gradle property $($project.ProjectIdProperty)."
+    if ($projectId -cne $project.Id) {
+        throw "Unexpected Gradle property $($project.ProjectIdProperty)."
     }
 
     $items = Get-LocalGalleryPlan -Project $project -Metadata $metadata
@@ -361,12 +356,12 @@ foreach ($project in $projects) {
         continue
     }
 
-    $liveProject = Get-ModrinthProject -ProjectId $projectId -Token $token
+    $liveProject = Get-ModrinthProject -Project $project
     if ($ReplaceGallery) {
         foreach ($galleryImage in @($liveProject.gallery)) {
             Remove-GalleryImage -ProjectId $projectId -Token $token -Url $galleryImage.url
         }
-        $liveProject = Get-ModrinthProject -ProjectId $projectId -Token $token
+        $liveProject = Get-ModrinthProject -Project $project
     }
 
     $liveByTitle = @{}
@@ -385,11 +380,11 @@ foreach ($project in $projects) {
         }
     }
 
-    $liveProject = Get-ModrinthProject -ProjectId $projectId -Token $token
+    $liveProject = Get-ModrinthProject -Project $project
     $renderedBody = Resolve-BodyGalleryUrls -GalleryDir $project.GalleryDir -Body $page.Body -Items $items -LiveProject $liveProject
     Update-ModrinthProjectPage -ProjectId $projectId -Token $token -Summary $page.Summary -Body $renderedBody
 
-    $readback = Get-ModrinthProject -ProjectId $projectId -Token $token
+    $readback = Get-ModrinthProject -Project $project
     if ($readback.description -ne $page.Summary) {
         throw "Readback summary mismatch for $($project.GalleryDir)."
     }

@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## Independent listing tools and gallery safeguards (2026-12-23)
+
+- Both store CLIs read the shared three sections. Compared parsed copy
+  to f2de110, then ran both read-only commands. All six summaries and
+  descriptions matched, including six CDN image URLs. Public wording
+  still refers to Fabric. Keep a future copy edit separate.
+- Validated all 21 gallery entries through the existing PowerShell dry
+  run and public identity checks. The gallery workflow and the new
+  manual listing workflow share a lock and fresh-main write guards.
+- All 40 offline tests passed, including 22 listing tests. PyYAML and
+  actionlint 1.7.12 passed. All author writes were mocked. No uploads
+  or edits. After an approved merge follow gradle/modrinth-project-pages.md
+  for both check-only dispatches and record their SHA and conclusions.
+- Next review the stable-only dry run 51211033143 (cc8a25e), reconcile
+  the guides and attach the release evidence to the draft PR.
+
 ## Stable Minecraft releases only (2026-12-23)
 
 - The user retired all snapshot support for this and future releases.

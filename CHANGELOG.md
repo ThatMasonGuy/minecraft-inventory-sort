@@ -1,5 +1,15 @@
 # Changelog
 
+## Independent listing tools and gallery safeguards (2026-12-23)
+
+- Added Python 3.11 read-only listing checks and guarded change-only
+  updates for the three projects. Kept all public fields unchanged and
+  verified the six gallery references. Added test coverage for rendered
+  differences, identities, credential isolation, payloads and readback.
+- Serialized the independent text and gallery workflows, limited live
+  operations to fresh main dispatches, and removed gallery credentials
+  from dry runs and public reads. Retained the legacy gallery selectors.
+
 ## Stable Minecraft releases only (2026-12-23)
 
 - Retired snapshot builds for 3.5.0 onward. Validate stable Minecraft

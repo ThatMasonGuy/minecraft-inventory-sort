@@ -4,12 +4,14 @@
       {
         "file": "01_InvSort_Rules_Inventory_Slots.png",
         "title": "Rules: Inventory Slots",
-        "description": "Protect slots or assign exact items before sorting runs."
+        "description": "Protect slots or assign exact items before sorting runs.",
+        "description_url": "https://cdn.modrinth.com/data/V38RsqtI/images/b3313dc14b00f6f45211d1929885216767416472_350.webp"
       },
       {
         "file": "02_InvSort_Rules_Inventory_Order.png",
         "title": "Rules: Inventory Order",
-        "description": "Set category and exact-item order for your inventory."
+        "description": "Set category and exact-item order for your inventory.",
+        "description_url": "https://cdn.modrinth.com/data/V38RsqtI/images/173a071663a080e4cc64ad02d11803c3dc67f092_350.webp"
       },
       {
         "file": "03_InvSort_Rules_Chest.png",
@@ -53,12 +55,14 @@
       {
         "file": "01_InvSearch_Search.png",
         "title": "Search UI",
-        "description": "Search known storage and your held inventory from an in-game modal."
+        "description": "Search known storage and your held inventory from an in-game modal.",
+        "description_url": "https://cdn.modrinth.com/data/wIOLlhbN/images/6d26fc7acaffd8fdc2c30b99b020c03d962cad4a_350.webp"
       },
       {
         "file": "02_InvSearch_Search_Result.png",
         "title": "Search Results",
-        "description": "Results show counts and exact known locations for the selected item."
+        "description": "Results show counts and exact known locations for the selected item.",
+        "description_url": "https://cdn.modrinth.com/data/wIOLlhbN/images/5582d33b43d82701a4080f3c0e03bd70c598491f_350.webp"
       },
       {
         "file": "03_InvSearch_Button_Search.png",
@@ -82,12 +86,14 @@
       {
         "file": "01_InvCatalogue_Report.png",
         "title": "Catalogue Report",
-        "description": "Browse a saved catalogue report as an icon grid with exact item counts."
+        "description": "Browse a saved catalogue report as an icon grid with exact item counts.",
+        "description_url": "https://cdn.modrinth.com/data/rV7fRk8Z/images/2e32ab81426a4440791f57322d25d5baf6def0d6_350.webp"
       },
       {
         "file": "02_InvCatalogue_Report_Filtered.png",
         "title": "Filtered Report",
-        "description": "Filter report items by text or category, including :wood, :stone, and :tools."
+        "description": "Filter report items by text or category, including :wood, :stone, and :tools.",
+        "description_url": "https://cdn.modrinth.com/data/rV7fRk8Z/images/5ee040bb48eba6afd7816d96c93f83b104baa164_350.webp"
       },
       {
         "file": "03_InvCatalogue_Reports_Select.png",
