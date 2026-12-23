@@ -1,5 +1,11 @@
 # Changelog
 
+## Reproducible native adapter outputs (2026-12-23)
+
+- Eliminate obsolete nested adapter classes when alternating between
+  NeoForge groups. Refresh only the active generated classes and reject
+  stale inner types before planning any release.
+
 ## Operating guides and independent gameplay checks (2026-12-23)
 
 - Documented the stable version update procedure, release and listing

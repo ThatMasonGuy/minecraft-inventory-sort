@@ -22,6 +22,20 @@ version = shared.mod_version + (release ? '' : '-candidate')
 layout.buildDirectory.set(layout.projectDirectory.dir("build/${neo_profile}"))
 java.toolchain.languageVersion = JavaLanguageVersion.of(profile.java)
 compileJava.options.release = profile.java
+// This task shares its Gradle identity across different source overlays. Recompile
+// the selected group as a unit after changes to avoid stale nested classes.
+compileJava.options.incremental = false
+compileJava.inputs.property('adapterSources', profile.sources)
+compileJava.doFirst {
+    // Gradle remembers the previous task output, which can be another group's
+    // directory. Remove only generated classes in the active compilation tree.
+    def classes = destinationDirectory.get().asFile.canonicalFile
+    def expected = file("build/${neo_profile}/classes/java/main").canonicalFile
+    if (classes != expected || !classes.toPath().startsWith(file('build').canonicalFile.toPath())) {
+        throw new GradleException("Unexpected NeoForge output: $classes")
+    }
+    project.delete(project.fileTree(classes) { include 'tempeststudios/inventorysort/**/*.class' })
+}
 repositories { mavenCentral() }
 if (profile.adapter == 'legacy') {
     // The 20.2 and 20.3 releases predate ModDevGradle module metadata.

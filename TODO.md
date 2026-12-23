@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+## Reproducible native adapter outputs (2026-12-23)
+
+- Comparing the old working tree with hosted jars identified the original
+  NeoForgeInventorySearchPlatform nested payload in seven local Search
+  jars. The clean hosted builds already used NeoProfileNetwork. A build
+  without incremental compilation still left the stale file. Refresh
+  only the active profile's generated InvSuite classes before compilation
+  and check each nested class against its outer class during inspection.
+- The check rejected all seven before the fix. All 45 tests, all ten
+  native builds and checks for 60 local jars now pass. All 30 NeoForge
+  files matched clean Linux releases across the downloaded artifacts
+  in build/rehearsal/partial and preview. Six compared Fabric 26.x jars
+  differed by manifest entry ordering only. Never substitute local files
+  in the store workflow. Push check 51215115388 passed on retry.
+- Next handle the observed Maven Central throttling and rehearse again
+  with the final package verifier enabled.
+
 ## Operating guides and independent gameplay checks (2026-12-23)
 
 - Refreshed AGENTS, README, compatibility, version profiles, smoke,

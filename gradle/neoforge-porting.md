@@ -108,6 +108,16 @@ The group containing 1.21.1 also exercises the stock server. Inspect the
 report and console logs in Candidate artifacts before recording results.
 No store tokens are supplied to this workflow.
 
+## Switching profiles in an existing checkout
+
+A single compileJava task can alternate between several output trees.
+A removed inner class from one adapter survived a normal Gradle rebuild
+during the migration. The compiler now refreshes the active group's
+generated classes when it executes. The jar verifier also rejects
+nested types that are absent from their outer class. Never stage a
+jar from a previous group's output. If a verified hash changes,
+rerun its launcher and gameplay checks.
+
 ## Promotion evidence
 
 The [initial matrix](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51204711523)

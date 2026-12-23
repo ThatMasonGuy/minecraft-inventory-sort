@@ -85,6 +85,16 @@ def check_descriptor(group, name, jar, release, nested):
                 raise ValueError(f"Missing mixin {cls}")
 
 
+def check_nested_classes(jar, classes):
+    # Java 17+ emits a NestMembers entry in the outer class for each nested type.
+    # Old class files left after moving a record to another adapter must not ship.
+    for path in classes:
+        if "$" in path:
+            outer = path.split("$", 1)[0] + ".class"
+            if outer not in classes or path.removesuffix(".class").encode() not in jar.read(outer):
+                raise ValueError(f"Unexpected nested class without its declaring host: {path}")
+
+
 def inspect_jar(group, name, blob, release):
     nested = None
     if name != "core":
@@ -96,6 +106,7 @@ def inspect_jar(group, name, blob, release):
             raise ValueError("Duplicate or damaged archive entries")
         check_descriptor(group, name, jar, release, nested)
         classes = [f for f in files if f.endswith(".class")]
+        check_nested_classes(jar, classes)
         if not any(f"/platform/{group.loader}/" in f for f in classes):
             raise ValueError(f"Missing {group.loader} adapter in {name}")
         allowed = (f"tempeststudios/inventorysort/{name}/", f"tempeststudios/inventorysort/compat/{name}/")

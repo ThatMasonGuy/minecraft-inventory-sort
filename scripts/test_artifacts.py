@@ -4,11 +4,20 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from artifacts import FEATURES, SETS, matches_server, neo_range, report_row, sha256, verified, verify_gameplay
+from artifacts import FEATURES, SETS, check_nested_classes, matches_server, neo_range, report_row, sha256, verified, verify_gameplay
 from profiles import supported_groups
 
 
 class ArtifactsTest(unittest.TestCase):
+    def test_stale_inner_class_is_rejected(self):
+        with patch("zipfile.ZipFile") as jar:
+            jar.read.return_value = b"other/Adapter$Current"
+            check_nested_classes(jar, ["other/Adapter.class", "other/Adapter$Current.class"])
+            with self.assertRaises(ValueError):
+                check_nested_classes(jar, ["other/Adapter.class", "other/Adapter$Old.class"])
+            with self.assertRaises(ValueError):
+                check_nested_classes(jar, ["other/Adapter$Current.class"])
+
     def test_exact_server_display_name(self):
         def log(display):
             return f"[main/INFO] Starting minecraft server version {display}\nStopping server"
