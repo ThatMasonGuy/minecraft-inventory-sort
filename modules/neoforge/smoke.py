@@ -25,7 +25,7 @@ def check_log(text, case):
                                 for name in FEATURES if name not in SETS[case]):
         return False
     return not any(failure in text for failure in (
-        "Mixin apply failed", "InjectionError", "InvalidMixinException", "Failed to load mod",
+        "Couldn't load mod:inventory", "Missing metadata in pack mod:inventory", "Mixin apply failed", "InjectionError", "InvalidMixinException", "Failed to load mod",
         "INVENTORYSORT_SMOKE_TEST_TIMEOUT", "NoSuchMethodError", "NoClassDefFoundError", "ModLoadingException"))
 
 

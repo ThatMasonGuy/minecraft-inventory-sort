@@ -280,6 +280,7 @@ project(':smokelaunch') {
             new File(runDirectory, 'eula.txt').text = 'eula=true' + System.lineSeparator()
             new File(runDirectory, 'server.properties').text = [
                     'server-ip=127.0.0.1',
+                    'use-native-transport=false',
                     'online-mode=false',
                     'server-port=0',
                     'level-name=InventorySearchSmoke'

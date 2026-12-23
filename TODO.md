@@ -1,5 +1,14 @@
 # Inventory Mods TODO
 
+## Forge dedicated pack handling (2026-12-23)
+
+- Forge's four clients passed with pack metadata but the dedicated server
+  rejected the combined range as an old data format. Aligned the marker
+  with Forge's 1.21.11 data format 94.1. Reject missing pack warnings
+  explicitly. Use Java network transport in the Forge test server as on
+  Fabric and NeoForge. The first corrected client passed. Finish fresh
+  validation in build/forgepack2.log alongside the hosted rehearsal.
+
 ## Exact CurseForge catalogue handling (2026-12-23)
 
 - Both-store dry run 51208727146 stopped during preflight. The live upload

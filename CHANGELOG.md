@@ -1,5 +1,11 @@
 # Changelog
 
+## Forge dedicated pack handling (2026-12-23)
+
+- Aligned the Forge marker with 1.21.11's native pack metadata and
+  disabled native transport on the disposable Forge server. Reject
+  missing and invalid suite pack metadata in the log checker.
+
 ## Exact CurseForge catalogue handling (2026-12-23)
 
 - Special-cased the observed absence of 26.3-snapshot-1 in the CurseForge
