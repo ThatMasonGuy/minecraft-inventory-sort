@@ -1,5 +1,12 @@
 # Inventory Mods TODO
 
+## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
+
+- Added Fabric, NeoForge and Forge to the two remaining short summaries.
+  Kept the feature wording, InvSort listing and all descriptions intact.
+- Sync the two summaries to Modrinth, update General for CurseForge
+  projects 1866995 and 1866996, then check all six listings.
+
 ## InvSort short summary live on both stores (2026-12-23)
 
 - Verified the new summary on [Modrinth](https://modrinth.com/mod/invsort)

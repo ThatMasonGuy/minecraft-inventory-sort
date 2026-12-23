@@ -1,5 +1,10 @@
 # Changelog
 
+## Loader support in the InvSearch and InvCatalogue summaries (2026-12-23)
+
+- Named Fabric, NeoForge and Forge in the InvSearch and InvCatalogue
+  short summaries. No changes to the 3.5.0 release or gallery assets.
+
 ## InvSort short summary live on both stores (2026-12-23)
 
 - Added NeoForge and Forge alongside Fabric in the InvSort summary.

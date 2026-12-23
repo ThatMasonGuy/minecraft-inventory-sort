@@ -191,7 +191,7 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
 - Icon: `src/main/resources/assets/inventory-sort/invsearch.jpg`
 - Summary:
 
-Find items in chests you’ve opened with in-game search, last-seen locations, and item counts.
+Find items in chests you’ve opened with in-game search, last-seen locations, and item counts. Supports Fabric, NeoForge, and Forge.
 
 ### Description Markdown
 
@@ -288,7 +288,7 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
 - Icon: `src/main/resources/assets/inventory-sort/invcatalogue.jpg`
 - Summary:
 
-Count items in chests you open and save searchable Minecraft storage reports.
+Count items in chests you open and save searchable Minecraft storage reports. Supports Fabric, NeoForge, and Forge.
 
 ### Description Markdown
 
