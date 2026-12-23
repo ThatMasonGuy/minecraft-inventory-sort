@@ -1,5 +1,11 @@
 # Changelog
 
+## Bind stock-server gameplay to the release bytes (2026-12-23)
+
+- Check the actual loopback socket during the isolated inventory actions.
+  Validate both gameplay phases and saved inventory evidence against the
+  packaged hashes in the worker and before release planning.
+
 ## Keep the local Gradle commands across loaders (2026-12-23)
 
 - Shared the local Gradle Modrinth commands across the isolated builds,

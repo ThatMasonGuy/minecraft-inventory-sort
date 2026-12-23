@@ -38,7 +38,7 @@ Use the checked-in wrapper with JDK 25. See [smoke tests](../gradle/smoke-tests.
 for the four client installs and optional InvSearch server. A successful
 headless test alone never promotes a new profile.
 
-## Packaged Fabric gameplay on a vanilla server
+## Packaged Fabric and NeoForge gameplay on a vanilla server
 
 Use Java 25 to run Gradle and set `JAVA_HOME_21_X64` to JDK 21.
 From the repository root, supply an already accepted disposable EULA file.
@@ -47,6 +47,13 @@ From the repository root, supply an already accepted disposable EULA file.
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21-1.21.5" --no-daemon --console=plain
 python -B scripts/gameplay.py --eula modules/smokelaunch/run/eula.txt
 ```
+
+For NeoForge see [the installed launcher](../gradle/neoforge-porting.md).
+Both release workers exercise gameplay first, then run the four client
+installs and one dedicated Search server for each game in the group.
+The Python runner passes the ephemeral address and test phase in the
+test process environment. The client verifies its actual connected
+socket against 127.0.0.1 and that exact port before changing inventory.
 
 The test downloads the official 1.21.1 server with Mojang manifest hashes,
 binds to loopback and allowlists only the offline test account. It stages

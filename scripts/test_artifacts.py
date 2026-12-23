@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from artifacts import FEATURES, SETS, matches_server, neo_range, report_row, sha256, verified
+from artifacts import FEATURES, SETS, matches_server, neo_range, report_row, sha256, verified, verify_gameplay
 from profiles import supported_groups
 
 
@@ -19,6 +19,24 @@ class ArtifactsTest(unittest.TestCase):
     def test_adjacent_beta_pins(self):
         self.assertEqual(neo_range(["26.4.0.34-beta", "26.4.1.0-beta"]),
                          "[26.4.0.34-beta,26.4.1.0-beta),[26.4.1.0-beta,26.4.2)")
+
+    def test_both_gameplay_phases_must_use_the_current_jars(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hashes = {name: "abc" for name in FEATURES}
+            (root / "sha256.json").write_text(json.dumps({f"inventory-{name}-1.jar": "abc" for name in hashes}))
+            (root / "server.log").write_text("Starting minecraft server version 1.21.1\n" +
+                                              "InvSuiteTest joined the game\nInvSuiteTest left the game\n" * 2 +
+                                              "Stopping server")
+            for phase in ("false", "true"):
+                (root / f"client-{phase}.log").write_text(
+                    f"INVSUITE_GAMEPLAY_PASS reconnect={phase} hotbar=1 logs=4 stone=5")
+            verify_gameplay(root, hashes, "1")
+            with self.assertRaises(ValueError):
+                verify_gameplay(root, dict(hashes, sort="changed"), "1")
+            (root / "client-true.log").write_text((root / "client-false.log").read_text())
+            with self.assertRaises(ValueError):
+                verify_gameplay(root, hashes, "1")
 
     def test_report_binds_bytes_installations_and_launch_logs(self):
         group = supported_groups()["1.21.11"]

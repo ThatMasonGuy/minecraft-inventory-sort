@@ -98,13 +98,14 @@ def validate(group, args):
     if args.build_only:
         return
     eula = ["--eula", str(args.eula)]
+    if "1.21.1" in group.runtimes:
+        probe = ["--neo-profile", group.name, "--release"] if group.loader == "neoforge" else []
+        evidence = BUILD / "smoke-logs" / group.folder / "gameplay"
+        execute([*PYTHON, "scripts/gameplay.py", *probe, *eula, "--evidence", str(evidence)], env)
     if group.loader == "neoforge":
         execute([*PYTHON, "modules/neoforge/smoke.py", group.name, "--release", "--jobs", str(args.jobs), *eula], env)
     else:
         launch(group, hashes, env)
-    if "1.21.1" in group.runtimes:
-        probe = ["--neo-profile", group.name, "--release"] if group.loader == "neoforge" else []
-        execute([*PYTHON, "scripts/gameplay.py", *probe, *eula], env)
     if sha256(verified(group, BUILD, RELEASE)) != hashes:
         raise ValueError("Final bytes differ from validated jars")
     print("Verified", group.key, len(group.runtimes) * len(SETS), "launches", flush=True)

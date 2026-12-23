@@ -145,10 +145,26 @@ def matches_server(text, game):
                for line in text.splitlines()) and "Stopping server" in text
 
 
+def verify_gameplay(folder, hashes, release):
+    expected = {f"inventory-{name}-{release}.jar": digest for name, digest in hashes.items()}
+    if json.loads((folder / "sha256.json").read_bytes()) != expected:
+        raise ValueError(f"Gameplay used different jars in {folder}")
+    server = (folder / "server.log").read_text(errors="replace")
+    if (server.count("InvSuiteTest joined the game") != 2 or server.count("InvSuiteTest left the game") != 2
+            or not matches_server(server, "1.21.1")):
+        raise ValueError(f"Missing vanilla joins or shutdown in {folder}")
+    for reconnect in ("false", "true"):
+        client = (folder / f"client-{reconnect}.log").read_text(errors="replace")
+        if f"INVSUITE_GAMEPLAY_PASS reconnect={reconnect} hotbar=1 logs=4 stone=5" not in client:
+            raise ValueError(f"Missing gameplay result for reconnect={reconnect} in {folder}")
+
+
 def verified(group, root, release):
     blobs = suite(group, root, release)
     hashes = sha256(blobs)
     logs = root / "smoke-logs" / group.folder
+    if "1.21.1" in group.runtimes:
+        verify_gameplay(logs / "gameplay", hashes, release)
     rows = [report_row(game, pin, case, hashes) for game, pin in group.runtimes.items() for case in SETS]
     if json.loads((logs / "report.json").read_bytes()) != rows:
         raise ValueError(f"Incomplete or stale smoke evidence for {group.key}")

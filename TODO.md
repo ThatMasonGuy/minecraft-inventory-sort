@@ -1,5 +1,22 @@
 # Inventory Mods TODO
 
+## Bind stock-server gameplay to the release bytes (2026-12-23)
+
+- In run 51209069584 the Fabric client joined the correct stock server
+  but failed the test harness's display-address/property comparison.
+  Check the connected loopback IP and ephemeral port directly and pass
+  test phase and target through the test environment. Exercise gameplay
+  before the long launcher matrix. Verify the two client markers, two
+  stock server joins/leaves, shutdown and exact jar hashes at both gates.
+- Both local 1.21.1 gameplay and reconnect checks passed with the updated
+  packaged clients (build/fabric-serial.log and build/neo-socket-proof.log).
+  An earlier concurrent Fabric launch reused another Loom version. Run
+  one Fabric launcher at a time in a checkout. The Actions workers each
+  use an isolated checkout. The new NeoForge proof passed readback.
+- All three 1.21.11 local Modrinth dry runs completed five launches and
+  the nine plans matched the hosted planner. All 41 offline tests and
+  actionlint passed. Next rehearse the complete stable release again.
+
 ## Keep the local Gradle commands across loaders (2026-12-23)
 
 - Restored local Modrinth planning and publishing task names on NeoForge

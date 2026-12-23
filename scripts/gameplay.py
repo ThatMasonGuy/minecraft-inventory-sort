@@ -87,8 +87,9 @@ def run(eula, jars, neo=None):
             offset = log.stat().st_size
             client_log = run_dir / f"client-{reconnect}.log"
             env = dict(os.environ, APPDATA=str(run_dir / "data"), XDG_DATA_HOME=str(run_dir / "data"))
+            env.update(INVSUITE_TEST_TARGET=address, INVSUITE_TEST_RECONNECT=reconnect)
             args = [WRAPPER, ":smokelaunch:runClient", "-Pminecraft_version_profile=" + GAME,
-                    f"-Pinvsuite_loopback={address}", "-Pinvsuite_reconnect=" + reconnect,
+                    f"-Pinvsuite_loopback={address}",
                     f"-Pinventorysort_smoke_mods=@{mods}", "--console=plain"]
             cwd = ROOT
             if neo:
@@ -102,8 +103,7 @@ def run(eula, jars, neo=None):
                 pin = installed.PROFILES[neo]["runtimes"][GAME]
                 launch = installed.client_args(cwd, installed.WORK / "installed" / GAME, GAME, pin)
                 launch.extend(["--quickPlayMultiplayer", address])
-                args = installed.command(GAME, cwd, launch, "-Dinvsuite.loopback=" + address,
-                                         "-Dinvsuite.reconnect=" + reconnect)
+                args = installed.command(GAME, cwd, launch)
             with client_log.open("wb") as out:
                 client = subprocess.Popen(args, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
@@ -128,11 +128,13 @@ def run(eula, jars, neo=None):
                 server.kill()
     if server.returncode:
         raise RuntimeError(f"Server failed, check {log}")
+    return run_dir
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eula", type=Path, default=ROOT / "modules/smokelaunch/run/eula.txt")
+    parser.add_argument("--evidence", type=Path, help="Save completed probe logs and tested feature hashes")
     parser.add_argument("--neo-profile", help="Use an installed NeoForge profile containing 1.21.1")
     parser.add_argument("--release", action="store_true", help="Use the staged NeoForge release jars")
     args = parser.parse_args()
@@ -151,7 +153,13 @@ if __name__ == "__main__":
             parser.error("Build the selected NeoForge suite first")
         jars.append(root / "probes/invsuite-test.jar")
     digests = [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]
-    run(args.eula, jars, args.neo_profile)
+    run_dir = run(args.eula, jars, args.neo_profile)
     if digests != [hashlib.sha256(j.read_bytes()).hexdigest() for j in jars]:
         raise RuntimeError("Tested jars changed")
+    if args.evidence:
+        args.evidence.mkdir(parents=True, exist_ok=True)
+        for file in ("client-false.log", "client-true.log", "server.log"):
+            shutil.copyfile(run_dir / file, args.evidence / file)
+        files = {jar.name: digest for jar, digest in zip(jars, digests) if jar.name.startswith("inventory-")}
+        (args.evidence / "sha256.json").write_text(json.dumps(files, indent=2) + "\n")
     print("INVSUITE_LOOPBACK_PASS", *digests)

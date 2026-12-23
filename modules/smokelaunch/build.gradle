@@ -121,7 +121,5 @@ if (loopback) {
         timeout.set(java.time.Duration.ofSeconds(180))
         args '--width', '520', '--height', '320'
         args '--quickPlayMultiplayer', loopback, '--username', 'InvSuiteTest'
-        systemProperty 'invsuite.loopback', loopback
-        systemProperty 'invsuite.reconnect', providers.gradleProperty('invsuite_reconnect').getOrElse('false')
     }
 }

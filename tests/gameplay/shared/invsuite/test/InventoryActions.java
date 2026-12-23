@@ -1,5 +1,6 @@
 package invsuite.test;
 
+import java.net.InetSocketAddress;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -16,13 +17,23 @@ import tempeststudios.inventorysort.sort.client.InventorySorter;
 public final class InventoryActions {
     private static int ticks;
     private static boolean sorted;
-    private static final boolean RECONNECT = Boolean.getBoolean("invsuite.reconnect");
+    private static final boolean RECONNECT = switch (System.getenv("INVSUITE_TEST_RECONNECT")) {
+        case "true" -> true;
+        case "false" -> false;
+        default -> throw new IllegalStateException("Missing test phase");
+    };
+    private static final String TARGET = System.getenv("INVSUITE_TEST_TARGET");
 
     public static void tick(Minecraft mc) {
-        if (mc.player == null || mc.level == null || mc.getCurrentServer() == null) return;
-        if (!mc.getCurrentServer().ip.equals(System.getProperty("invsuite.loopback"))
-                || !mc.getCurrentServer().ip.startsWith("127.0.0.1:")) {
-            throw new IllegalStateException("Expected the loopback fixture");
+        if (mc.player == null || mc.level == null || mc.getConnection() == null) return;
+        // Validate the actual connected socket before touching inventory. Quick Play's
+        // server-list display address is not the authority for this connection.
+        var remote = mc.getConnection().getConnection().getRemoteAddress();
+        if (!(remote instanceof InetSocketAddress peer) || peer.isUnresolved()
+                || !peer.getAddress().isLoopbackAddress()
+                || !("127.0.0.1:" + peer.getPort()).equals(TARGET)
+                || !"127.0.0.1".equals(peer.getAddress().getHostAddress())) {
+            throw new IllegalStateException("Expected the disposable loopback socket");
         }
         Inventory inv = mc.player.getInventory();
         if (!inv.getItem(0).is(Items.DIAMOND) || (!inv.getItem(9).is(Items.STONE) && !sorted && !RECONNECT)) return;

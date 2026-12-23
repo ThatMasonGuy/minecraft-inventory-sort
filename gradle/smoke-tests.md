@@ -23,8 +23,14 @@ build/smoke-logs/<loader>/<group> binds the expected games, loader pins,
 installation sets and logs to the staged SHA-256. A build alone or a
 filtered diagnostic does not produce a complete report. Run with
 --build-only to check packaging. For candidate runtimes follow
-[the NeoForge guide](neoforge-porting.md). Avoid simultaneous runs of
-the same group in one checkout.
+[the NeoForge guide](neoforge-porting.md). Run Fabric launchers serially in one
+checkout. Loom shares a launch configuration even across exact runtime
+profiles. For parallel runs use isolated checkouts like the workflow.
+
+For each group containing 1.21.1, the gameplay subdirectory includes the
+stock server log, both client logs and sha256.json. The validator and
+publisher recheck both joins, both pass results, the server shutdown
+and the three tested feature hashes. Missing evidence stops delivery.
 
 
 Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
