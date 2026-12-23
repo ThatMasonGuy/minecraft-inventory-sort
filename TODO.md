@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Bounded Maven read recovery and fast package checks (2026-12-23)
+
+- Dry run 51214396332 finished 18 of 20 validation groups. Two Fabric
+  workers received HTTP 429 during Maven Central dependency reads
+  (jobs 158188821622 and 158188821778). The release job was skipped.
+- Recognize this specific GET/HEAD failure and allow two delayed build
+  attempts on GitHub before any launches. No retry on a test failure,
+  store request or upload. The fast CI jobs now also check every nested
+  jar using the same package verifier on 1.21.11.
+- Replayed both failure logs through mocks and verified the stop cases.
+  All 48 offline tests, all three local build-only workers, actionlint and
+  YAML checks passed. Run a fresh default both-store rehearsal including
+  the new verifier, then inspect the results before opening the draft.
+
 ## Reproducible native adapter outputs (2026-12-23)
 
 - Comparing the old working tree with hosted jars identified the original

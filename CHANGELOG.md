@@ -1,5 +1,11 @@
 # Changelog
 
+## Bounded Maven read recovery and fast package checks (2026-12-23)
+
+- Run recursive package checks on every fast loader build. Limit
+  automated backoff to rate-limited Maven Central dependency reads
+  during the pre-launch Gradle build.
+
 ## Reproducible native adapter outputs (2026-12-23)
 
 - Eliminate obsolete nested adapter classes when alternating between

@@ -103,8 +103,13 @@ Forge's first-run workspace cost), configurable
 with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
 process cannot hold a GitHub runner until the workflow-level timeout.
 
-Normal push/PR builds package 1.21.11 on each loader using the root
-Fabric build and the isolated ForgeGradle and ModDevGradle builds. Forge root smoke tasks delegate to the native
+Normal push/PR builds use scripts/validate.py with --build-only for
+1.21.11 on each loader. This includes the recursive jar inspection.
+When a GitHub worker sees a Maven Central GET or HEAD return HTTP 429
+during dependency resolution, it pauses for 60 seconds, then 120
+seconds before a final build attempt. This is limited to the pre-launch
+build. A launch, assertion failure or upload is never repeated by this
+handler. Forge root smoke tasks delegate to the native
 ForgeGradle harness under `forge/`. Fabric uses Loom and NeoForge uses the installed launcher.
 Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For

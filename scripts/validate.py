@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 from artifacts import SETS, check_log, report_row, sha256, suite, verified
 from installed import isolated_env
@@ -26,6 +27,29 @@ def execute(args, env, log=None):
     if status.returncode:
         print(log.read_text(errors="replace")[-5000:], flush=True)
         status.check_returncode()
+
+
+def compile_group(args, env):
+    # Only the pre-launch build can be retried, and only after a throttled
+    # Maven Central read. Test failures and all store calls stay outside this path.
+    if env.get("GITHUB_ACTIONS") != "true":
+        return execute(args, env)
+    for delay in (0, 60, 120):
+        if delay:
+            print(f"::warning::Maven Central throttled a dependency read. Waiting {delay}s.", flush=True)
+            time.sleep(delay)
+        result = subprocess.run(args, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace")
+        print(result.stdout, flush=True)
+        if not result.returncode:
+            return
+        lines = result.stdout.splitlines()
+        if not any(("Could not GET 'https://repo.maven.apache.org/" in line
+                    or "Could not HEAD 'https://repo.maven.apache.org/" in line)
+                   and "Received status code 429" in lines[i + 1]
+                   for i, line in enumerate(lines[:-1])):
+            break
+    result.check_returncode()
 
 
 def gradle(group, tasks, game=None):
@@ -52,7 +76,7 @@ def build(group, env, smoke):
             tasks.append("verifySmokeTestMatrix")
             if version(group.name).get("compat_overlay_group") == "26.4" or group.name == "26.3":
                 tasks.append("functionalChecks")
-    execute(gradle(group, tasks), env)
+    compile_group(gradle(group, tasks), env)
     return sha256(suite(group, BUILD, RELEASE))
 
 

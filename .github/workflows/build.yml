@@ -28,10 +28,11 @@ jobs:
           case "$LOADER" in
             fabric)
               python3 -B -m unittest discover -s scripts
-              ./gradlew buildAllMods --no-daemon --console=plain ;;
-            forge) ./gradlew -p forge buildAllMods --no-daemon --console=plain ;;
-            neoforge) ./gradlew -p modules/neoforge build -Pneo_profile=1.21.11 -Pneo_release=true --no-daemon --console=plain ;;
+              profile=1.21.11 ;;
+            forge|neoforge) profile="$LOADER-1.21.11" ;;
+            *) exit 1 ;;
           esac
+          python3 -B scripts/validate.py "$profile" --build-only
       - uses: actions/upload-artifact@v4
         with:
           name: Artifacts-${{ matrix.loader }}
