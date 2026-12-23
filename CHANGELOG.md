@@ -1,5 +1,11 @@
 # Changelog
 
+## All six store descriptions verified (2026-12-23)
+
+- Verified the loader-aware descriptions on both stores after the
+  public cache refreshed. Recorded the exact read-only run results
+  and the first 52 verified CurseForge file listings.
+
 ## InvSuite 3.5.0 published on both stores (2026-12-23)
 
 - Released 3.5.0 from 12c0cb9. All 255 launches, both stock server

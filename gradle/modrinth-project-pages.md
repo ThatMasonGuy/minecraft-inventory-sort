@@ -419,3 +419,13 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   Kept the three short summaries and all gallery assets unchanged.
   The InvSort summary still mentions Fabric. The long descriptions
   cover Fabric, NeoForge and Forge. CFWidget verification pending.
+
+- 2026-12-23. Verified all six updated bodies against main commit
+  a75bd03cd3b2a83a1bdea4d444120d92e4b92dff. The
+  [both-store readback](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51246514598)
+  passed all 24 offline checks, three exact Modrinth comparisons and
+  three rendered CurseForge comparisons, including summaries, links
+  and images. The [CurseForge-only readback](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51246572898)
+  passed all 24 tests and the three CurseForge checks, skipping the
+  live Modrinth step. Both used apply=false, with the write guard
+  skipped. No second submission was necessary for any project.

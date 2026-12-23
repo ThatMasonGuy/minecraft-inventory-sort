@@ -1,5 +1,16 @@
 # Inventory Mods TODO
 
+## All six store descriptions verified (2026-12-23)
+
+- Read-only workflows 51246514598 and 51246572898 passed at a75bd03.
+  All three Modrinth bodies, three rendered CurseForge descriptions
+  and all short summaries matched. The second run skipped Modrinth.
+  The tag and release-record builds are green.
+- As of 04:23 UTC all 120 downloads matched. The initial refreshed
+  public feed listed 52 of 60 CurseForge files. See the eight InvSort
+  IDs in gradle/verification/3.5.0-release.md. Recheck visibility and
+  labels on the next public feed refresh. Do not duplicate uploads.
+
 ## InvSuite 3.5.0 published on both stores (2026-12-23)
 
 - [GitHub release](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.5.0)
