@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Operating guides and independent gameplay checks (2026-12-23)
+
+- Refreshed AGENTS, README, compatibility, version profiles, smoke,
+  architecture and release guides for the twenty stable groups. See
+  gradle/compatibility-release-playbook.md for the next update.
+- Both modded-client tests against a stock server passed on Linux
+  at 42c990a in 51215116233 (Fabric) and 51215121652 (NeoForge). Verified
+  the loopback markers. The Forge fast build had a transient plugin
+  lookup failure and was retried.
+- Comparing early rehearsal artifacts with this long-lived working tree
+  found a leftover nested class from a local NeoForge pilot. It is
+  absent in the clean hosted output. Next harden incremental packaging
+  and complete the dry run.
+
 ## Focused hosted vanilla gameplay (2026-12-23)
 
 - Added vanillaGameplay to compatibility-validation.yml so the Linux

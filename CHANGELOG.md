@@ -1,5 +1,10 @@
 # Changelog
 
+## Operating guides and independent gameplay checks (2026-12-23)
+
+- Documented the stable version update procedure, release and listing
+  boundaries, native builds, exact tests, and evidence checks.
+
 ## Focused hosted vanilla gameplay (2026-12-23)
 
 - Added a manual, secret-free stock-server gameplay check for the packaged 1.21.1 Fabric and NeoForge suites.

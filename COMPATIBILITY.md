@@ -4,7 +4,7 @@
 
 The 20 supported groups produce 60 public jars for stable Minecraft releases. Every group builds
 InvSort, InvSearch and InvCatalogue with the same private nested Core.
-Use [the Store downloads](README.md#downloads) to check published files.
+Use [the store downloads](README.md#downloads) to check published files.
 
 | Loader | Stable versions | Groups | Public jars |
 | --- | --- | ---: | ---: |
@@ -34,69 +34,37 @@ Forge remains at 61.1.9 for 1.21.11.
 Do not mark `1.19.x` or older as compatible. Those versions remain out of scope
 because the current UI and rendering code depends on newer Minecraft APIs.
 
-For publishing, build a dedicated compatibility-group jar, launch-test that
-exact jar on every Minecraft version listed by the profile, then list those game
-versions on the Modrinth version entry for that file. Modrinth guidance also
-treats separate files for separate game versions as separate project versions
-rather than extra files on one upload.
+## Release identity and metadata
 
-## Compatibility-Group Build Strategy
+Each group compiles three public feature jars on one anchor. Run every
+advertised version against those exact files and use both loader and
+group in the store version identifiers. [Group definitions](gradle/version-profiles/README.md)
+explain Fabric's remapping boundary, shared compatibility sources and
+the fields in this example.
 
-Multi-version support uses **release compatibility groups** rather than one build
-profile for every Minecraft patch version.
-
-A compatibility-group profile means:
-
-- compile one jar against a selected anchor Minecraft version
-- use a single compat source group for that API shape
-- declare the loader-native `minecraft` dependency range that the jar is intended to
-  support
-- list the exact Modrinth game versions that the same jar has passed smoke
-  testing on
-- collect release jars under a profile/range output folder instead of assuming
-  the output folder is just the anchor Minecraft version
-
-Gradle now supports these profile fields:
-
-Example:
-
-```properties
-profile_id=1.21.6-1.21.11
-minecraft_version=1.21.11
-minecraft_dependency=>=1.21.6 <=1.21.11
-modrinth_game_versions=1.21.6,1.21.7,1.21.8,1.21.9,1.21.10,1.21.11
-compat_group=1.21_late
+~~~properties
+profile_id=1.21.6-1.21.8
+minecraft_version=1.21.6
+minecraft_dependency=>=1.21.6 <=1.21.8
+modrinth_game_versions=1.21.6,1.21.7,1.21.8
+compat_group=1.21.6-1.21.8
 loader_version=0.18.4
 loom_version=1.14-SNAPSHOT
-fabric_api_version=0.141.4+1.21.11
+fabric_api_version=0.128.2+1.21.6
 java_version=21
-```
+~~~
 
-The compile anchor only proves the jar builds against that version's APIs. Before
-listing a range on Modrinth, CI or manual validation must launch-test that exact
-jar on every Minecraft version listed in `modrinth_game_versions`. The current
-CI path launches each public jar standalone plus all public jars together.
-
-If an in-between version fails, split the range into smaller compatibility groups
-instead of publishing an untested or partially compatible range.
-
-Compatibility-specific source can live under:
-
-```text
-src/compat/<compat_group>/client/java/
-src/compat/<compat_group>/client/resources/
-```
-
-The current `1.21.11` profile uses `compat_group=1.21.11`. Compatibility source
-is already used for small API differences such as custom button render hooks and
-dimension id access; shared feature logic should stay in `src/client/java`.
+Only expand an existing group when the packaged suite passes every
+runtime. A source, dependency, metadata or runtime conflict can require
+a split. Never claim the intermediate versions without testing them.
 
 ## Default Development Profile Artifacts
 
 The default development profile remains `1.21.11` so local/push builds stay
 fast on Java 21. These artifacts can be built under
 `build/release/<fabric|forge|neoforge>/1.21.11/`
-and are current publish lane groups:
+with one build per loader. The Minecraft constraints in the table are
+for Fabric. The native Forge and NeoForge files declare the exact game.
 
 | Jar | Mod id | Minecraft dependency | Java dependency |
 | --- | --- | --- | --- |
@@ -159,19 +127,16 @@ All `3.0.0` compatibility groups passed automated client smoke launches as
 Sort-only, Search-only, Catalogue-only, and all-three installs before being
 published.
 
-Smoke-test records live in `gradle/smoke-tests.json`. CI runs
-`verifySmokeTestMatrix` and `smokeTestValidationClients`: supported profiles
-must have passing records and exact-runtime launches before publishing.
+## Compile probe method
 
-## Compile Probe Method
+[Smoke history](gradle/smoke-tests.json) records promotion eligibility.
+The manual workflow rebuilds and launches every selected group and
+checks every installation against the actual artifacts. See
+[launcher checks](gradle/smoke-tests.md) for the complete gate.
 
-The matrix below combines the original compile probes with the final
-compatibility-group validation. Each target used:
-
-- Fabric Loader `0.18.4`
-- Loom `1.14-SNAPSHOT`
-- the latest Fabric API artifact found for that Minecraft version
-- the Java major version reported by Mojang version metadata
+The original Fabric probes used Loader 0.18.4 and Loom 1.14 for 1.20
+and 1.21. The 26.x builds use a different non-remapping plugin. See
+the exact runtime profiles for the current pins.
 
 Probe command:
 

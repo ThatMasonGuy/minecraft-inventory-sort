@@ -123,64 +123,42 @@ profile the player selects.
 
 ## Building from Source
 
-```bash
-./gradlew buildAllMods
-```
+Use the root wrapper with Python 3.11+ and JDKs 17, 21 and 25. Set
+`JAVA_HOME_17_X64`, `JAVA_HOME_21_X64` and `JAVA_HOME_25_X64` for the
+launcher checks. Run Gradle on Java 25 for the current Fabric and NeoForge
+matrix and Java 21 for Forge. The default build uses Fabric 1.21.11.
 
-Publish-ready feature artifacts are collected in:
+~~~powershell
+.\gradlew.bat buildAllMods --no-daemon --console=plain
+.\gradlew.bat buildAllMods "-Pminecraft_version_profile=26.x"
+.\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge" "-Pminecraft_version_profile=26.4-26.4.1"
+.\gradlew.bat -p forge buildAllMods
+python -B -m unittest discover -s scripts
+~~~
 
-- `build/release/<loader_id>/<profile_id>/`
+On Linux use `./gradlew` and `python3`. Use `buildAllVersions` for every
+supported group of the selected loader. The output in
+`build/release/<loader>/<group>/` contains three standalone feature jars.
+Each contains the same private Core. The 20 supported groups produce
+60 jars for the suite, with 20 files per mod.
 
-The default loader/profile is Fabric `1.21.11`. To inspect or switch build
-profiles:
+## Testing and releasing
 
-```bash
-./gradlew printVersionProfile
-./gradlew buildAllMods -Pminecraft_version_profile=1.21.11
-./gradlew buildAllMods -Pminecraft_loader=forge -Ploom.platform=forge
-./gradlew buildAllMods -Pminecraft_loader=neoforge -Ploom.platform=neoforge
-./gradlew buildAllMods -Pminecraft_version_profile=26.x
-./gradlew buildAllVersions
-./gradlew publishValidation
-./gradlew publishModrinthDryRun
-./gradlew ciValidation
-```
-
-`buildAllMods` is the normal local and push/PR sanity check. It builds the
-default profile, collects the public jars, and verifies release jar metadata.
-`buildAllVersions` builds supported/publishable profiles. `ciValidation` also
-builds candidate profiles, verifies release metadata, checks
-`gradle/smoke-tests.json`, and launches packaged release jars through the
-automated smoke matrix. The manual Modrinth publish workflow runs the expensive
-publish gate before upload, so local development can stay on faster builds.
-
-Minecraft `1.20-1.20.4` builds require Java 17, `1.20.5+` builds require Java
-21, and `26.x` builds require Java 25. The normal push/PR workflow builds the
-Java 21 `1.21.11` lane for all three loaders, while the manual GitHub Actions
-Modrinth workflow installs all three toolchains before the full publish gate. Local full
-matrix compile work also needs Java 17, Java 21, and Java 25 JDKs installed or
-exposed through Gradle toolchain detection.
-
-Modrinth publishing is configured through supported profiles only:
-
-```bash
-./gradlew publishModrinthDryRun
-./gradlew publishModrinth -Pmodrinth_confirm_publish=true
-```
-
-Real uploads require `MODRINTH_TOKEN` outside the repo. See
-`gradle/modrinth-publishing.md`. Each published `mod_version` also needs a
-focused Modrinth changelog at `gradle/release-notes/<mod_version>.md`.
-For the reusable compatibility-group strategy behind the build, smoke-test, and
-publish pipeline, see `gradle/compatibility-release-playbook.md`.
-
-Module-local build artifacts are also generated in:
-
-- `modules/inventorysort/build/libs/`
-- `modules/inventorysearch/build/libs/`
-- `modules/inventorycatalogue/build/libs/`
-
-Each public feature JAR includes the shared Core JAR internally.
+- [Profiles](gradle/version-profiles/README.md) explain the compile anchors
+  and exact runtimes. [NeoForge porting](gradle/neoforge-porting.md)
+  covers the isolated launcher and version-specific adapters.
+- [Smoke tests](gradle/smoke-tests.md) cover the four client installs and
+  dedicated Search server on every game. For one group run
+  `python -B scripts/validate.py neoforge-1.21.11`. The
+  [gameplay checks](docs/functional-compatibility-tests.md) exercise
+  inventory actions on a vanilla 1.21.1 server and verify a reconnect.
+- [Release publishing](gradle/modrinth-publishing.md) explains the manual
+  `modrinth publish` workflow for Modrinth and CurseForge. It defaults to
+  a dry run. Push and PR builds check 1.21.11 on each loader. Only the
+  manual workflow runs the full matrix and prepares store uploads.
+- [Store descriptions](gradle/modrinth-project-pages.md) are independent
+  of file releases. Use `python -B scripts/sync_modrinth_page.py` and
+  `python -B scripts/sync_curseforge_page.py` for read-only comparisons.
 
 ## Development
 

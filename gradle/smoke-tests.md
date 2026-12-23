@@ -33,7 +33,12 @@ publisher recheck both joins, both pass results, the server shutdown
 and the three tested feature hashes. Missing evidence stops delivery.
 
 
-Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1; scoped publish validation and upload remain pending. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
+## History and eligibility
+
+The earlier [Fabric 26.3](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849)
+and [26.4](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491)
+client checks and server runs 48721531657 and 48721501635 were for
+3.4.1. Subsequent builds test the 26.4 jar on 26.4 and 26.4.1.
 
 `gradle/smoke-tests.json` records client launch smoke-test status for each
 loader/release compatibility profile. Schema version 2 keys every record as
@@ -58,8 +63,8 @@ not publishable.
 `smokeTestValidationClients` launches exact Minecraft runtimes with the packaged
 release jars for every supported and candidate profile. `smokeTestSupportedClients`
 launches the same install combinations for supported/publishable profiles only,
-which is the gate used before publishing. Each profile/game version is launched
-as:
+while the store workflow uses scripts/validate.py. Each game has the
+following client installs.
 
 - Inventory Sort only
 - Inventory Search only
@@ -83,7 +88,7 @@ the optional server entrypoint to load, and fails unless the server log contains
 `INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`.
 
 `smokeTestInventorySearchSupportedServers` runs that server check for every
-supported profile and is part of `publishValidation`.
+supported group. Local publishValidation checks its selected groups.
 `smokeTestInventorySearchValidationServers` runs it for every supported and
 candidate profile and is part of `ciValidation`.
 
@@ -98,10 +103,9 @@ Forge's first-run workspace cost), configurable
 with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
 process cannot hold a GitHub runner until the workflow-level timeout.
 
-Normal push/PR builds run `buildAllMods` for the `1.21.11` profile on Fabric,
-Forge, and NeoForge. Generated smoke mod lists and run directories include both
-loader and profile identities. Forge root smoke tasks delegate to the native
-ForgeGradle harness under `forge/`; Fabric and NeoForge use the Loom harness.
+Normal push/PR builds package 1.21.11 on each loader using the root
+Fabric build and the isolated ForgeGradle and ModDevGradle builds. Forge root smoke tasks delegate to the native
+ForgeGradle harness under `forge/`. Fabric uses Loom and NeoForge uses the installed launcher.
 Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility
@@ -133,13 +137,16 @@ Accepted install set ids are `inventorysort-only`, `inventorysearch-only`,
 use `--no-daemon` by default; for local timing experiments, pass
 `-Pinventorysort_smoke_nested_no_daemon=false`.
 
-After a candidate profile passes client smoke testing on every version in
-`modrinth_game_versions`, update its records to `pass`. To make that profile
-publishable, move it from `candidate_minecraft_version_profiles` to
-`supported_minecraft_version_profiles`, then run the manual Modrinth publish
-workflow or `.\gradlew.bat ciValidation` if you explicitly want local proof.
+Before promotion, record passes on every runtime, including the Search
+server. Move the passing range from the loader's candidate list into the
+supported list. Rebuild with release metadata and repeat the complete
+validation. Never publish candidate jars or a standalone Core.
 
-For Linux/headless CI:
+Run a single [hosted gameplay check](../docs/functional-compatibility-tests.md#focused-hosted-check)
+for issues with inventory actions. Use the
+[release workflow](modrinth-publishing.md) for proof on the whole suite.
+
+For headless Fabric CI use the following command.
 
 ```bash
 ./gradlew ciValidation -Pinventorysort_smoke_xvfb=true --no-daemon --console=plain

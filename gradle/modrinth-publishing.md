@@ -133,6 +133,9 @@ known.
 - The release body should link to each public Modrinth project, list the
   published Modrinth version URLs for each compatibility group, and include the
   release source commit plus the successful `modrinth publish` workflow URL.
+- For a dual release also link the public CurseForge projects and file IDs.
+  Check the live files against the validated digests once visible. Leave
+  pending moderation clearly marked.
 - After creating the release, record the GitHub release URL in `TODO.md` and
   add a short repo-facing note to `CHANGELOG.md`.
 

@@ -3,13 +3,12 @@
 Loader status and its supported/candidate Minecraft profile sets live in
 `gradle/loader-profiles/<loader>.properties`. Select a loader with
 `-Pminecraft_loader=<fabric|forge|neoforge>`. All three loaders are supported:
-Fabric has ten groups, Forge has the 1.21.11 build and NeoForge has ten
+Fabric has nine groups, Forge has the 1.21.11 build and NeoForge has ten
 groups. Use [the NeoForge manifest](../../modules/neoforge/profiles.json)
 for that loader's exact pins and adapter order. Its driver uses
-ModDevGradle and the installed legacy classpath. The properties files in
+ModDevGradle and the installed legacy classpath. Always use the loader manifest for release
+status, including when an older file has a candidate comment. The properties files in
 this directory describe the Loom builds and exact Fabric runtimes.
-
-Stable Minecraft 26.3 and 26.4 passed exact packaged client and dedicated-server validation on 2026-12-11. Promoted 26.3,26.4 to supported release profiles for 3.4.1. Evidence: 26.3: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719869849; 26.4: https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/48719940491; InvSearch server runs 48721531657 and 48721501635.
 
 Build profiles keep one source tree while letting Gradle swap the Minecraft,
 Fabric Loader, Fabric API, Loom, and Java target versions.
@@ -27,7 +26,7 @@ candidate_minecraft_loaders=
 minecraft_version_profile=1.21.11
 ```
 
-The supported/candidate lists contain profile file names without the
+For Fabric and Forge the profile lists contain file names without the
 `.properties` extension. Release output folders and Modrinth version suffixes
 use the profile's `profile_id`, so a file such as `26.x.properties` can build
 and publish under `build/release/fabric/26.1-26.2/`.
@@ -43,7 +42,7 @@ Useful commands:
 .\gradlew.bat printVersionProfile
 .\gradlew.bat buildAllMods
 .\gradlew.bat buildAllMods "-Pminecraft_loader=forge" "-Ploom.platform=forge"
-.\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge" "-Ploom.platform=neoforge"
+.\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21.9-1.21.10"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.20-1.20.4"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=26.x"
@@ -70,15 +69,18 @@ The Forge root lane delegates its compile, JarJar, and runtime work to the
 isolated native ForgeGradle driver under `forge/`; callers continue to use the
 same root tasks and loader-qualified release paths.
 
-Compatibility-group profiles support these fields:
+This is the Fabric 1.21.6 through 1.21.8 profile.
 
 ```properties
-profile_id=1.21.6-1.21.11
-minecraft_version=1.21.11
-minecraft_dependency=>=1.21.6 <=1.21.11
-modrinth_game_versions=1.21.6,1.21.7,1.21.8,1.21.9,1.21.10,1.21.11
-compat_group=1.21_late
-unobfuscated_minecraft=false
+profile_id=1.21.6-1.21.8
+minecraft_version=1.21.6
+minecraft_dependency=>=1.21.6 <=1.21.8
+modrinth_game_versions=1.21.6,1.21.7,1.21.8
+compat_group=1.21.6-1.21.8
+loader_version=0.18.4
+loom_version=1.14-SNAPSHOT
+fabric_api_version=0.128.2+1.21.6
+java_version=21
 ```
 
 - `minecraft_version` is the compile anchor used by Loom and Mojang mappings.
@@ -131,9 +133,8 @@ Promote a group only after the same packaged jars pass every listed runtime.
 smoke launches, and only allows supported profiles to publish when their smoke
 records are `pass`.
 
-The 26.x profiles now configure through the non-remapping build lane. The manual
-GitHub Actions Modrinth workflow installs Java 17, Java 21, and Java 25 before
-the guarded publish gate without changing the fast push/PR workflow.
+The manual two-store workflow installs all three JDKs and checks the
+archived runtime evidence again before planning uploads.
 
 
 Stable 26.3 and 26.4-26.4.1 are supported profiles. The latter uses
