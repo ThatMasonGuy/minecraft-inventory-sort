@@ -44,6 +44,31 @@ release-report. Check every filename, project ID, exact game list,
 loader, side, dependency, notes and digest. Inspect the job conclusions
 and confirm the live step was skipped during a rehearsal.
 
+## Audit a complete rehearsal
+
+From a checkout of the rehearsed source, use Python 3.11+ and a GitHub
+CLI login with read access. Supply the run ID from the URL and use the
+default listed release inputs for both stores with all profiles and
+features. This command has no upload or listing operations.
+
+~~~powershell
+python -B scripts/audit_rehearsal.py <run-id>
+~~~
+
+The audit checks workflow conclusions and the skipped publish step.
+It reads the preflight log, downloads the selected attempt's plans and
+validated archives and checks every nested jar, installation report,
+gameplay result, SHA-256 and SHA-512. It checks both store payloads,
+including numeric CurseForge IDs, against this checkout. Review
+build/rehearsals/<run-id>-<attempt>/audit.json for the tested source,
+runtime pins, launch counts and per-feature hashes. Verify selected or
+non-default plans directly in release-report instead.
+
+If an external download fails during a confirmed dry run, inspect the
+worker first. When the problem is transient and the run has finished,
+use gh run rerun <run-id> --failed. Keep all successful validation
+archives for the final gate. Never rerun live uploads this way.
+
 ## Authorized release only
 
 Obtain separate approval. Dispatch from current main with dry_run=false

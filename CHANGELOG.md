@@ -1,5 +1,11 @@
 # Changelog
 
+## Repeatable full rehearsal audit (2026-12-23)
+
+- Added a read-only CLI audit for the full release rehearsal. Check the
+  workflow, metadata, sides, exact loader pins, paired files and both
+  digests against the downloaded jars and validation logs.
+
 ## Bind stock-server gameplay to the release bytes (2026-12-23)
 
 - Check the actual loopback socket during the isolated inventory actions.

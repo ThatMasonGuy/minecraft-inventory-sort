@@ -1,5 +1,18 @@
 # Inventory Mods TODO
 
+## Repeatable full rehearsal audit (2026-12-23)
+
+- Added scripts/audit_rehearsal.py to read a successful all-profile
+  two-store dry run with gh. It checks dispatch inputs, skipped live
+  upload, all validation results, archived bytes, logs and 120 plans.
+  See gradle/modrinth-publishing.md. No write APIs are used.
+- The real preflight in 51214396332 at cdf55cf resolved all 31 numeric
+  labels. Used those IDs, nine real local jars and their 15 launch logs
+  to verify 18 offline plans. All 44 tests, default build and all ten
+  native NeoForge groups passed. Two hosted Fabric workers encountered
+  Maven Central HTTP 429 during dependency resolution. Inspect remaining
+  jobs and rerun failed dry-run workers before accepting the evidence.
+
 ## Bind stock-server gameplay to the release bytes (2026-12-23)
 
 - In run 51209069584 the Fabric client joined the correct stock server
