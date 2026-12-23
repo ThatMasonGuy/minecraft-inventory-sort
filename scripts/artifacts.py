@@ -25,8 +25,10 @@ def forge_range(pins):
 
 
 def bytecode(group):
-    # Forge 26.x runs on Java 25 with Sponge Mixin 0.8.7.
-    return min(group.java, 21) if group.loader == "forge" else group.java
+    if group.loader != "forge":
+        return group.java
+    # Forge 50 still ships Mixin 0.8.5. Later pins use 0.8.7.
+    return 17 if int(group.runtimes[group.anchor].split(".")[0]) <= 50 else 21
 
 
 def neo_range(pins):

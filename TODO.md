@@ -1,5 +1,19 @@
 # Inventory Mods TODO
 
+## Forge Mixin and pack format compatibility (2026-12-23)
+
+- Verified Forge's shipped libraries. Forge 50 is the last pin with
+  Mixin 0.8.5, so 1.20.6 targets Java 17 bytecode on a Java 21 runtime.
+  Combined client and Search server passed after the fix.
+- The resource pack reader rejects supported_formats from 65, but
+  the data pack reader requires it through 81. Use the modern data
+  format as in the working 1.21.11 pilot on the three affected games.
+  The root 1.21.11 server and 1.21.9 combined client passed. The local
+  1.21.9 server saved all dimensions and its JVM was still running at
+  last check. Recheck clean exit in CI before accepting this range.
+- Recheck the affected candidates against all games and install sets.
+  Preserve the pack-error log gate, even when smoke markers pass.
+
 ## Root commands for the native loaders (2026-12-23)
 
 - Fabric, Forge and NeoForge passed local buildAllMods and

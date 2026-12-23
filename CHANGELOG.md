@@ -1,5 +1,12 @@
 # Changelog
 
+## Forge Mixin and pack format compatibility (2026-12-23)
+
+- Matched Forge 50 bytecode and Mixin levels to the bundled library.
+  Filled out pack ranges for earlier data formats and restored the
+  working modern metadata convention on 1.21.9 through 1.21.11.
+  Added regression coverage for runtime JDK versus bytecode levels.
+
 ## Root commands for the native loaders (2026-12-23)
 
 - Replaced the remaining Forge Loom dispatch with the same root

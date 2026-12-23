@@ -26,9 +26,9 @@ def loaders = profile.runtimes.values().groupBy { it.tokenize('.').first() }.col
     "[${pins.first()},${major.toInteger() + 1})"
 }.join(',')
 def srg = profile.java == 17
-// Forge 26.x uses Java 25 but bundles Mixin 0.8.7. Match config and
-// classfile levels to its supported Java 21 bytecode on those runtimes.
-def bytecode = Math.min(profile.java, 21)
+// Match classfiles and configs to bundled Mixin (0.8.5 through Forge
+// 50, 0.8.7 afterwards), independently of the JDK running Minecraft.
+def bytecode = loaderFloor.toInteger() <= 50 ? 17 : 21
 // In automation the pinned installation is already available for smoke tests.
 // Keep native ForgeGradle runs available without a preinstalled client.
 def installed = !srg && providers.gradleProperty('forge_installed').getOrElse('false').toBoolean()
@@ -305,6 +305,7 @@ subprojects {
 
     def packFile = layout.buildDirectory.file("generated/pack.mcmeta")
     def writePack = tasks.register('writePack') {
+        inputs.file(rootProject.buildFile)
         inputs.property('formats', profile.pack)
         outputs.file(packFile)
         doLast {
