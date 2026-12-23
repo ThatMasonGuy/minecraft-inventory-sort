@@ -4,8 +4,10 @@
 
 - Added Fabric, NeoForge and Forge to the two remaining short summaries.
   Kept the feature wording, InvSort listing and all descriptions intact.
-- Sync the two summaries to Modrinth, update General for CurseForge
-  projects 1866995 and 1866996, then check all six listings.
+- All three short summaries now name the loaders on both stores.
+  Local and hosted checks matched all six listings. See the
+  [listing log](gradle/modrinth-project-pages.md#live-update-record)
+  for the changes and verification runs. No store actions remain.
 
 ## InvSort short summary live on both stores (2026-12-23)
 

@@ -452,3 +452,26 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   confirmed all three CurseForge listings and skipped Modrinth.
   Each run passed 24 offline tests and skipped the write guard
   with `apply=false`.
+
+- 2026-12-23. Added "Supports Fabric, NeoForge, and Forge." to
+  the InvSearch and InvCatalogue summaries in
+  [d2e152c](https://github.com/ThatMasonGuy/minecraft-inventory-sort/commit/d2e152cfb7246cbec7d83b26d0c8e8fe86691954).
+  The [InvSearch](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51276859015)
+  and [InvCatalogue](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51276915563)
+  Modrinth runs each passed 24 tests, changed only the selected
+  summary and verified the full listing. Both skipped CurseForge.
+  At 07:33 UTC the CurseForge author dashboard confirmed both
+  saves in General for InvSearch (1866995) and InvCatalogue (1866996).
+  The first public reads still showed the old summaries. CFWidget
+  had cached both projects at 07:24 UTC.
+
+- 2026-12-23. After CFWidget refreshed at 08:24 UTC, both local
+  checks matched all six listings. Verified the exact summaries on
+  the public [InvSearch](https://www.curseforge.com/minecraft/mc-mods/invsearch-tempest-studios)
+  and [InvCatalogue](https://www.curseforge.com/minecraft/mc-mods/invcatalogue)
+  pages. No further edits were needed.
+  On d2e152c the [both-store check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51286128708)
+  confirmed all six summaries and descriptions. The
+  [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51286242020)
+  matched all three projects and skipped Modrinth. Each run used
+  `apply=false`, skipped the write guard and passed 24 offline tests.

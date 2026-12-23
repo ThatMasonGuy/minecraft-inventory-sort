@@ -4,6 +4,9 @@
 
 - Named Fabric, NeoForge and Forge in the InvSearch and InvCatalogue
   short summaries. No changes to the 3.5.0 release or gallery assets.
+- Updated Modrinth by project and saved both CurseForge summaries
+  in General. Verified the public pages and all six listings after
+  the cache refreshed. Both read-only workflows passed.
 
 ## InvSort short summary live on both stores (2026-12-23)
 
