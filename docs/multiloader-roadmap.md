@@ -9,15 +9,16 @@ shared installed launcher. NeoForge uses `modules/neoforge/` with
 ModDevGradle and the legacy 1.20.2 installer classpath. Each public
 feature includes its private Core. The release workflow consumes the
 same jar bytes on both stores. Follow [the operating playbook](../gradle/compatibility-release-playbook.md)
-for new games. The historical phases below explain the original decisions
-and have been superseded where they differ from the active guides.
+for new games. Use the [Forge implementation examples](forge-for-other-mods.md)
+when adapting another mod. The historical plan below predates the
+3.6.0 expansion and records earlier pilots and toolchain choices.
 
 ## Stable releases only
 
 As of 3.5.0, exclude Minecraft snapshots and prereleases. The planning
 notes below describe the starting point. See [active coverage](../COMPATIBILITY.md).
 
-## Integration baseline
+## Historical integration baseline
 
 The local 1.21.11 pilots at `828d584` and Fabric release 3.4.1 at
 `f2de110` diverged from `749133d`. The implementation below records the

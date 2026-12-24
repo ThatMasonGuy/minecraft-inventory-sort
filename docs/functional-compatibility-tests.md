@@ -1,4 +1,10 @@
-# Stable 26.3 / 26.4 compatibility acceptance
+# Functional compatibility tests
+
+For the complete native checks see [Forge](../gradle/forge-porting.md#test-locally)
+and [NeoForge](../gradle/neoforge-porting.md). The first two sections
+exercise shared behavior through the Fabric classpath.
+
+## Stable 26.3 and 26.4 compatibility acceptance
 
 Use the repository wrapper on JDK 25 for the headless assertions. Gradle supplies
 the selected Minecraft classpath and creates a fresh data directory for each run.
@@ -43,7 +49,7 @@ headless test alone never promotes a new profile.
 The complete Forge launcher matrix also checks Enter, Backspace,
 right-click and keyboard mode on each 26.x runtime before starting the
 installed game. The runner extracts the actual embedded Core and runs
-`tests/forge/CheckInput.java` in Java source-file mode against that
+[CheckInput.java](../tests/forge/CheckInput.java) in Java source-file mode against that
 version's stock client and libraries. Compiling the assertion each time
 makes the expected constants come from the exact game. The mod must
 read the correct values with one unchanged jar on both GLFW and SDL.
@@ -53,6 +59,7 @@ The subsequent launches use the Forge installation and all feature jars.
 
 Use Java 25 to run Gradle and set `JAVA_HOME_21_X64` to JDK 21.
 From the repository root, supply an already accepted disposable EULA file.
+For Fabric, run the following pair.
 
 ```powershell
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21-1.21.5" --no-daemon --console=plain
@@ -61,6 +68,19 @@ python -B scripts/gameplay.py --eula modules/smokelaunch/run/eula.txt
 
 The [Forge](../gradle/forge-porting.md) and [NeoForge](../gradle/neoforge-porting.md)
 drivers use the same actions with their own client tick events.
+This is the supported Forge equivalent of the hosted gameplay diagnostic.
+
+~~~powershell
+python -B scripts/validate.py forge-1.21-1.21.5 --build-only
+.\gradlew.bat -p forge gameplayJar "-Pforge_profile=1.21-1.21.5" "-Pforge_installed=true" --console=plain
+python -B scripts/gameplay.py --forge-profile 1.21-1.21.5 --release --eula modules/smokelaunch/run/eula.txt --evidence build/vanilla-proof
+~~~
+
+The [Forge example run](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51486179637)
+passed first join and reconnect at `97ead2c`. All three recorded SHA-256
+values matched `forge-1.21-1.21.5` in the [3.6.0 file index](../gradle/verification/3.6.0-release.json).
+For complete [release evidence](../gradle/smoke-tests.md) use the
+validator without `--build-only`.
 All three 1.21.1 workers exercise gameplay first, then run the four client
 installs and one dedicated Search server for each game in the group.
 The Python runner passes the ephemeral address and test phase in the
@@ -88,10 +108,12 @@ three release jars, two client processes, one stock server and no store
 credentials. Download gameplay-<loader>-<attempt> for the evidence.
 A passing diagnostic cannot substitute for a complete release worker.
 
+On the pushed branch under test, use `forge` as shown or substitute
+`fabric` or `neoforge` to exercise that loader.
+
 ~~~powershell
-gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=fabric
-gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=neoforge
-gh workflow run compatibility-validation.yml --ref <branch> -f validation_task=vanillaGameplay -f minecraft_loader=forge
+$branch = git branch --show-current
+gh workflow run compatibility-validation.yml --ref "$branch" -f validation_task=vanillaGameplay -f minecraft_loader=forge
 ~~~
 
 ## Additional in-game acceptance

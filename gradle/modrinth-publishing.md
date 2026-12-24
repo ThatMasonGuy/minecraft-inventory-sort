@@ -14,10 +14,29 @@ See the [published file index](verification/3.6.0-release.json).
 
 ## Rehearse
 
+On the pushed branch, run the tests and choose a single dispatch.
+The first workflow command covers all supported files on both stores.
+
 ~~~powershell
 python -B -m unittest discover -s scripts
-gh workflow run modrinth-publish.yml --ref <branch> -f dry_run=true -f destination=both
-gh workflow run modrinth-publish.yml --ref <branch> -f dry_run=true -f destination=modrinth -f "release_profiles=26.x,neoforge-26.1-26.2,forge-1.21.11"
+$branch = git branch --show-current
+gh workflow run modrinth-publish.yml --ref "$branch" -f dry_run=true -f destination=both
+~~~
+
+For a smaller rehearsal choose one of these alternatives. The Forge-only
+example produces three files per store. Check its five exact games
+against [the packaged example](../docs/forge-for-other-mods.md#one-group-from-source-to-jar).
+
+~~~powershell
+$branch = git branch --show-current
+gh workflow run modrinth-publish.yml --ref "$branch" -f dry_run=true -f destination=both -f release_profiles=forge-1.21-1.21.5
+~~~
+
+For a mixed-loader Modrinth rehearsal, use the following command.
+
+~~~powershell
+$branch = git branch --show-current
+gh workflow run modrinth-publish.yml --ref "$branch" -f dry_run=true -f destination=modrinth -f "release_profiles=26.x,neoforge-26.1-26.2,forge-1.21.11"
 ~~~
 
 Use the Fabric properties filename without its extension, or prefix a
@@ -66,7 +85,8 @@ default listed release inputs for both stores with all profiles and
 features. This command has no upload or listing operations.
 
 ~~~powershell
-python -B scripts/audit_rehearsal.py <run-id>
+$runId = Read-Host 'Complete rehearsal run ID'
+python -B scripts/audit_rehearsal.py $runId
 ~~~
 
 The audit checks workflow conclusions and the skipped publish step.
@@ -80,7 +100,7 @@ non-default plans directly in release-report instead.
 
 If an external download fails during a confirmed dry run, inspect the
 worker first. When the problem is transient and the run has finished,
-use gh run rerun <run-id> --failed. Keep all successful validation
+use `gh run rerun $runId --failed`. Keep all successful validation
 archives for the final gate. Never rerun live uploads this way.
 
 ## Authorized release only
@@ -121,7 +141,8 @@ to a CurseForge-only dispatch. For example, rehearse a missing Search
 file with the following command.
 
 ~~~powershell
-gh workflow run modrinth-publish.yml --ref main -f dry_run=true -f destination=curseforge -f release_profiles=neoforge-1.21.11 -f release_features=search -f modrinth_run_id=<run-id>
+$sourceRun = Read-Host 'Original main run ID with listed Modrinth files'
+gh workflow run modrinth-publish.yml --ref main -f dry_run=true -f destination=curseforge -f release_profiles=neoforge-1.21.11 -f release_features=search -f "modrinth_run_id=$sourceRun"
 ~~~
 
 Recovery requires retained validated artifacts, successful selected jobs
@@ -153,9 +174,9 @@ known.
 - After creating the release, record the GitHub release URL in `TODO.md` and
   add a short repo-facing note to `CHANGELOG.md`.
 
-Useful commands:
+Replace all placeholders in this release template before use.
 
-```powershell
+```text
 git tag -a "v<mod_version>" <released_commit> -m "Inventory Mods <mod_version>"
 git push origin "v<mod_version>"
 gh release create "v<mod_version>" --title "Inventory Mods <mod_version>" --notes-file <notes-file> --latest

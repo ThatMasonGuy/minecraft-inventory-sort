@@ -4,7 +4,8 @@
 
 Keep each mod independently installable. Reuse the existing build group
 for each loader until the same packaged bytes fail a concrete check.
-For another mod substitute its own features, sides, IDs and gameplay tests.
+For a different mod start with [the Forge porting guide](../docs/forge-for-other-mods.md)
+and [Codex prompt](../docs/next-mod-forge.md).
 
 1. Check [Mojang's version manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
    for `type=release`, then verify the loader, API and JDK required by
@@ -13,10 +14,12 @@ For another mod substitute its own features, sides, IDs and gameplay tests.
 2. Start from the nearest compatible group. Keep the anchor and add an
    exact runtime to the test set. If the advertised range changes, update
    the release ID, game metadata and smoke history key together. Try the
-   existing adapter before adding source files. Keep the old group
-   active until the replacement has passed the full set.
+   existing adapter before adding source files. Keep the released
+   commit intact. On the working branch put an expanded Forge group
+   in the candidate list and remove its superseded entry. See
+   [promotion steps](forge-porting.md#updating-for-a-new-stable-game).
 3. Run the [focused checks](smoke-tests.md) for each new game. Test all
-   four client installs and the optional Search server. Repeat for
+   four client installs and the dedicated Search server. Repeat for
    every existing game in the proposed group using the same packaged
    files. Keep the logs and hashes. Separate a game only if API, runtime
    dependency or metadata differences require a separate file.
@@ -60,7 +63,12 @@ drift.
 A loader manifest records `loader_id`, loader status, and separate supported
 and candidate Minecraft-profile lists.
 
-Each profile should describe:
+Forge and NeoForge use JSON group keys, `anchor`, `java`, `compat`,
+`sources` and an exact `runtimes` map of game to loader pin. Forge
+also records `pack` formats. Inspect [the rendered Forge example](../docs/forge-for-other-mods.md#one-group-from-source-to-jar)
+for the relationship between pins and allowed dependency ranges.
+
+Fabric uses the following properties.
 
 - `minecraft_version`: the compile anchor used by Loom and mappings.
 - `profile_id`: the release folder and Modrinth suffix, such as
@@ -78,9 +86,10 @@ Keep two profile lists:
 - `supported_minecraft_version_profiles`: profiles that have compiled, passed
   launcher smoke testing for every listed game version, and can be published.
 
-Release and smoke identity is `<loader_id>/<profile_id>`. The profile lists can
-reference profile file names, while `profile_id` can be a
-broader release range. Fabric uses `26.x.properties` to build from
+Release and smoke identity is `<loader_id>/<profile_id>`. Native loaders
+use the JSON group name as `profile_id`. Fabric's profile lists use
+file names and `profile_id` can be a broader release range.
+Fabric uses `26.x.properties` to build from
 26.2 for stable versions 26.1, 26.1.1, 26.1.2 and 26.2. Its output
 folder is `fabric/26.1-26.2`. The four exact files support runtime checks.
 
@@ -112,8 +121,9 @@ Use a fast local loop and move expensive proof to CI:
 5. Full smoke matrix in GitHub Actions before publishing.
 
 For single-mod repos, the smoke matrix can be simpler than Inventory Sort's
-four install sets. The important invariant is that the packaged release jar
-launches under every Minecraft version listed in `modrinth_game_versions`.
+four client installs and one dedicated server. Launch the packaged jar
+on each claimed side for every game in Fabric's `modrinth_game_versions`
+or the native group's `runtimes`. Add a gameplay check for the feature.
 
 ## Publishing Gate
 

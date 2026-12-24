@@ -29,7 +29,10 @@ stores use this exact list. One build spans the input changes between
 26.2 and 26.3. A second covers 26.4 and 26.4.1.
 
 See [the group table and split reasons](gradle/forge-porting.md#why-these-groups-exist),
-[exact pins](forge/profiles.json) and [tested hashes](gradle/verification/forge-candidates.json).
+[exact pins](forge/profiles.json), [candidate proof](gradle/verification/forge-candidates.json)
+and [published hashes](gradle/verification/3.6.0-release.json).
+The [worked example](docs/forge-for-other-mods.md#one-group-from-source-to-jar)
+shows the exact game list in a shipped Forge jar.
 The Java column in the group table specifies the game runtime. Forge's
 Mixin bytecode target can be lower than the runtime JDK.
 

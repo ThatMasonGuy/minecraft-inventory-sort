@@ -30,6 +30,9 @@ Read these files before making changes:
     builds, exact loader pins and candidate evidence.
 15. `docs/functional-compatibility-tests.md` for gameplay, reconnect and
     manual acceptance checks.
+16. `docs/forge-for-other-mods.md` and `docs/next-mod-forge.md` when
+    maintaining the reference for porting another mod. Use the target
+    repository's directions and keep InvSuite read-only during that port.
 
 After reading the docs, run `git status --short` before editing. Preserve any
 unrelated user changes.
@@ -147,7 +150,10 @@ Examples of major boundaries for this project:
   `candidate_minecraft_version_profiles` lists. Release folders use
   `<loader_id>/<profile_id>`, and Modrinth suffixes use both identities;
   `profile_id` can be broader than the profile file name.
-- For the final Minecraft 26.2 lane, keep `26.x.properties` as the single
+- On Forge use the group names in `forge/profiles.json`. Its `runtimes`
+  keys are the only exact games in each group. `26.1-26.3` shares the
+  `26.x` source overlay. See `gradle/forge-porting.md` for native setup.
+- For Fabric's final Minecraft 26.2 lane, keep `26.x.properties` as the single
   supported release profile unless real API/dependency drift proves a split is
   necessary. It compiles from final `26.2`, publishes with profile id
   `26.1-26.2`, and uses the shared `src/compat/26.x` overlay.

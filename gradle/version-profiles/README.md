@@ -35,12 +35,15 @@ runtime set. Prefer broadening a compatibility group when one compiled jar can
 pass every exact runtime smoke test; keep exact per-version profiles as
 runtime-only smoke profiles unless their jar must be published separately.
 
-Useful commands:
+The root tasks use the default Fabric profile unless a loader is
+selected. Forge uses its own [root adapter](../native.gradle).
+For example, use `26.1-26.3` as the Forge profile and `forge-26.1-26.3`
+in the release worker. See [identifier examples](../forge-porting.md#pick-the-right-identifier).
 
 ```powershell
 .\gradlew.bat printVersionProfile
 .\gradlew.bat buildAllMods
-.\gradlew.bat buildAllMods "-Pminecraft_loader=forge" "-Ploom.platform=forge"
+.\gradlew.bat buildAllMods "-Pminecraft_loader=forge" "-Pminecraft_version_profile=1.21.11"
 .\gradlew.bat buildAllMods "-Pminecraft_loader=neoforge"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.21.9-1.21.10"
 .\gradlew.bat buildAllMods "-Pminecraft_version_profile=1.20-1.20.4"
@@ -50,7 +53,7 @@ Useful commands:
 .\gradlew.bat ciValidation
 ```
 
-Gradle uses the active profile's `java_version` as a Java toolchain request for
+Fabric's Gradle build uses the active profile's `java_version` as a Java toolchain request for
 compile and client-run tasks. The `1.20-1.20.4` lane uses Java 17,
 `1.20.5+`/`1.21.x` lanes use Java 21, and Minecraft `26.x` profiles request
 Java 25. Local compile/run work needs the relevant JDKs installed or exposed
@@ -68,7 +71,7 @@ The root dispatches [Forge](../forge-porting.md) and [NeoForge](../neoforge-port
 through `gradle/native.gradle`. Both native builds use the same installed
 launcher with separate group keys, drivers and release paths.
 
-This is the Fabric 1.21.6 through 1.21.8 profile.
+## Fabric profile example for 1.21.6 through 1.21.8
 
 ```properties
 profile_id=1.21.6-1.21.8
@@ -112,7 +115,7 @@ Exact runtime-only profiles may also exist for smoke testing. For example,
 be added to `supported_minecraft_version_profiles` or
 `candidate_minecraft_version_profiles`.
 
-Current 26.x release range plan:
+## Fabric 26.x release groups
 
 - `26.x.properties` is the single supported release profile for the final 26.2
   lane. It compiles from the final `26.2` anchor, uses the shared `26.x`

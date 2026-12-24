@@ -163,7 +163,11 @@ Each contains the same private Core. The 28 supported groups produce
 
 ## Development
 
-Run the client for local testing:
+To add Forge to another mod, use the [porting guide](docs/forge-for-other-mods.md)
+and [reusable Codex prompt](docs/next-mod-forge.md). To update InvSuite,
+start with [Forge setup and examples](gradle/forge-porting.md).
+
+Run the default Fabric client for local testing.
 
 ```bash
 ./gradlew :inventorysort:runClient

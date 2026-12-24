@@ -1,0 +1,42 @@
+{
+  "1.21-1.21.5": {
+    "run": "https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51484926365",
+    "commit": "97ead2c6e207b884e0a2628e63cf902efade21da",
+    "attempt": 1,
+    "sha256": {
+      "sort": "0dcc24f76401e94dbff66132a05b69fd4f6691ba5356bfc9c14109fb69f32140",
+      "search": "79d455f0d14703b3850264538f439bc4b1552816dac6d82c8edf1f9afb65ef5e",
+      "catalogue": "b34c16e134e5c116790bb2f2eedcf84dcfec80b5af5fa1d6d5926f5304060947"
+    },
+    "launches": 25,
+    "pins": {
+      "1.21": "51.0.33",
+      "1.21.1": "52.1.22",
+      "1.21.3": "53.1.16",
+      "1.21.4": "54.1.22",
+      "1.21.5": "55.1.18"
+    },
+    "vanilla_1.21.1": [
+      "first join",
+      "reconnect"
+    ]
+  },
+  "26.1-26.3": {
+    "run": "https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51484926365",
+    "commit": "97ead2c6e207b884e0a2628e63cf902efade21da",
+    "attempt": 1,
+    "sha256": {
+      "sort": "aee9db0a5303280833b85897ea4c4ec1d02f0bfb485088f221132f0b3544aae2",
+      "search": "53660943c9329583695510e01cff81449dd26e64bdb43ab05d12614c38271577",
+      "catalogue": "0e92f5371b4b43d46cff1363364722d047fb4b36a51fb79ba214af31a33cbdfc"
+    },
+    "launches": 25,
+    "pins": {
+      "26.1": "62.0.9",
+      "26.1.1": "63.0.2",
+      "26.1.2": "64.1.8",
+      "26.2": "65.1.10",
+      "26.3": "66.1.13"
+    }
+  }
+}

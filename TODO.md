@@ -1,5 +1,25 @@
 # Inventory Mods TODO
 
+## Forge reference for other mods (2026-12-24)
+
+- Start each new port in the **target** checkout with [the Codex prompt](docs/next-mod-forge.md)
+  and [implementation guide](docs/forge-for-other-mods.md). Follow the
+  target's instructions and derive its own sides, groups and tests.
+  For future InvSuite updates use [the Forge maintenance guide](gradle/forge-porting.md).
+- Validated the examples at `97ead2c`. Local setup, legacy and modern
+  candidate builds, all nine supported Forge builds (27 jars), package
+  inspection, 57 offline tests and actionlint passed. Checked the PowerShell
+  blocks, local links, Java and JSON examples and the shipped TOML.
+  Rechecked all 27 archived Forge jars and 120 launch records against
+  [the 3.6.0 release](gradle/verification/3.6.0-release.md).
+- [Two-group example](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51484926365)
+  passed 50 installed launches, 26.x input checks and both 1.21.1 gameplay
+  phases. Replayed the [candidate audit](gradle/verification/forge-example-audit.json).
+  The [standalone gameplay example](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51486179637)
+  passed both joins with all three hashes matching the shipped group.
+- This checkpoint changes documentation and example evidence only.
+  No release, tag or listing work is outstanding.
+
 ## 3.6.0 release verification complete (2026-12-24)
 
 - [v3.6.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0) is live on

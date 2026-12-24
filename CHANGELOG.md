@@ -1,5 +1,16 @@
 # Changelog
 
+## Forge reference for other mods (2026-12-24)
+
+- Added a [single-mod Forge guide](docs/forge-for-other-mods.md) and
+  [reusable Codex prompt](docs/next-mod-forge.md). Documented native
+  setup, mappings, event and network adapters, exact game selection,
+  installed testing, verification and guarded two-store rehearsals.
+- Corrected profile, timeout and workflow examples. Verified the reference
+  against the 3.6.0 files, rebuilt all Forge groups and recorded a
+  [two-group audit](gradle/verification/forge-example-audit.json) and
+  [vanilla gameplay result](docs/functional-compatibility-tests.md#packaged-fabric-forge-and-neoforge-gameplay-on-a-vanilla-server).
+
 ## 3.6.0 release verification complete (2026-12-24)
 
 - Confirmed 84 Modrinth and 84 CurseForge public file records with

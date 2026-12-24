@@ -12,6 +12,7 @@ stock-server gameplay pairs. The Forge 26.x groups also run the
 ~~~powershell
 python -B scripts/validate.py 26.4-26.4.1
 python -B scripts/validate.py forge-1.21.11
+python -B scripts/artifacts.py forge-1.21.11 --with-logs
 python -B scripts/validate.py neoforge-1.21.11 --jobs 2 --eula modules/smokelaunch/run/eula.txt
 python -B scripts/artifacts.py neoforge-1.21.11 --with-logs
 ~~~
@@ -41,10 +42,17 @@ Run the compatibility validation workflow with installedForgeMatrix or
 installedNeoForgeMatrix. Set minecraft_version_profile to all or to
 comma-separated native group keys. For a pull request, select its branch.
 After the jobs finish, use the same checkout with GitHub CLI access.
+See [the two-group Forge dispatch](forge-porting.md#test-and-audit-on-github).
+Choose the matching audit command. The NeoForge example assumes a full run.
 
 ~~~powershell
-python -B scripts/audit_candidates.py forge <run-id> 1.21-1.21.5 1.21.9-1.21.10
-python -B scripts/audit_candidates.py neoforge <run-id>
+$runId = Read-Host 'Forge candidate run ID'
+python -B scripts/audit_candidates.py forge $runId 1.21-1.21.5 26.1-26.3
+~~~
+
+~~~powershell
+$runId = Read-Host 'NeoForge candidate run ID'
+python -B scripts/audit_candidates.py neoforge $runId
 ~~~
 
 Omitting the group names checks the entire loader catalog. For a partial
@@ -64,7 +72,7 @@ and [26.4](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs
 client checks and server runs 48721531657 and 48721501635 were for
 3.4.1. Subsequent builds test the 26.4 jar on 26.4 and 26.4.1.
 
-`gradle/smoke-tests.json` records client launch smoke-test status for each
+`gradle/smoke-tests.json` records smoke-test status for each
 loader/release compatibility profile. Schema version 2 keys every record as
 `<loader_id>/<profile_id>` and repeats `loader_id` inside the record so
 different loaders can never share evidence accidentally.
@@ -84,8 +92,9 @@ passing smoke record. Profiles listed in `candidate_minecraft_version_profiles`
 must be present in the matrix, but may stay `pending` or `fail` while they are
 not publishable.
 
-`smokeTestValidationClients` launches exact Minecraft runtimes with the packaged
-release jars for every supported and candidate profile. `smokeTestSupportedClients`
+`smokeTestValidationClients` launches exact Minecraft runtimes for
+supported and candidate profiles. Native candidates stay in their own
+output directories. `smokeTestSupportedClients`
 launches the same install combinations for supported/publishable profiles only,
 while the store workflow uses scripts/validate.py. Each game has the
 following client installs.
@@ -106,9 +115,9 @@ so the manual Modrinth publish workflow is the normal place to run the full
 matrix.
 
 `smokeTestInventorySearchServer` launches a dedicated server with only the
-selected profile's packaged InvSearch jar installed. It writes an isolated
-server run directory, accepts the local EULA for the smoke process, waits for
-the optional server entrypoint to load, and fails unless the server log contains
+selected profile's packaged InvSearch jar installed. The native launcher
+copies the accepted EULA into an isolated server directory. The test waits
+for the server entrypoint to load and fails unless the server log contains
 `INVENTORYSEARCH_SERVER_SMOKE_TEST_PASS`.
 
 `smokeTestInventorySearchSupportedServers` runs that server check for every
@@ -122,10 +131,10 @@ If the client stops producing ticks before the pass marker, it logs
 outer Gradle smoke task running indefinitely. The default watchdog window is
 180 seconds and can be overridden with
 `-Dinventorysort.smokeTimeoutSeconds=<seconds>` when debugging timing issues.
-The outer Gradle `Exec` smoke task has a 300-second timeout (600 seconds for
-Forge's first-run workspace cost), configurable
-with `-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`, so a frozen client
-process cannot hold a GitHub runner until the workflow-level timeout.
+The Fabric Gradle `Exec` task defaults to 300 seconds, configurable with
+`-Pinventorysort_smoke_exec_timeout_seconds=<seconds>`. The native
+[installed launcher](../modules/neoforge/smoke.py) has its own
+240-second limit per client or server. See the [Forge diagnostics](forge-porting.md#diagnose-a-failure).
 
 Normal push/PR builds use scripts/validate.py with --build-only for
 1.21.11 on each loader. This includes the recursive jar inspection.
@@ -139,8 +148,12 @@ Use local full smoke testing only when you specifically need it; the
 manual Modrinth publish workflow is the normal expensive release gate. For
 focused hosted smoke checks, the manual GitHub Actions `compatibility
 validation` workflow can run `smokeTestSelectedClients` with specific
-`inventorysort_smoke_profiles`, `inventorysort_smoke_game_versions`, and
-`inventorysort_smoke_install_sets` filters under `xvfb`.
+`smoke_profiles`, `smoke_game_versions` and `smoke_install_sets` inputs
+under `xvfb`. For the Forge 1.21.1 example set `minecraft_loader=forge`,
+`smoke_profiles=1.21-1.21.5`, `smoke_game_versions=1.21.1` and
+`smoke_install_sets=all-public`. The server task instead selects its
+group with `minecraft_version_profile`. The [local commands](forge-porting.md#test-locally)
+use Gradle property names. Neither focused task creates release proof.
 
 Useful commands:
 
