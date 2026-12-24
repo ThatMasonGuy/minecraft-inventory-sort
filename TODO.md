@@ -1,5 +1,21 @@
 # Inventory Mods TODO
 
+## 3.6.0 release verification complete (2026-12-24)
+
+- [v3.6.0](https://github.com/ThatMasonGuy/minecraft-inventory-sort/releases/tag/v3.6.0) is live on
+  Modrinth and CurseForge from 8944d8d. Do not move the tag. All
+  168 public file records and downloads, all six summaries and all
+  six descriptions passed by 00:56 UTC on 24 December. No store work
+  remains. The earlier cache and build interruptions are resolved.
+- See [the release record](gradle/verification/3.6.0-release.md) for
+  run links, [the index](gradle/verification/3.6.0-release.json) for IDs
+  and hashes, and [the listing log](gradle/modrinth-project-pages.md#live-update-record)
+  for the approved writes and successful readbacks.
+- For the next stable Minecraft release, start with the [compatibility
+  playbook](gradle/compatibility-release-playbook.md) and the
+  [Forge update guide](gradle/forge-porting.md). Reuse a tested group
+  where possible and verify every claimed game against the same jars.
+
 ## Live 3.6.0 download guidance verified (2026-12-24)
 
 - All three public CurseForge pages and all three Modrinth projects

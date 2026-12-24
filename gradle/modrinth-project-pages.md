@@ -503,3 +503,16 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
   all showed 3.6.0 and Forge 1.20 through 26.4.1 except 1.20.5 and
   1.21.2. The local Modrinth command verified all summaries and
   Markdown bodies again. Wait for CFWidget before the last checks.
+
+- 2026-12-24 at 00:42 UTC. Both local read-only commands passed for
+  the full suite. On 9e2611e the [both-store verification](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51475443423)
+  confirmed three exact Modrinth comparisons and three rendered
+  CurseForge comparisons. The [CurseForge-only verification](https://github.com/ThatMasonGuy/minecraft-inventory-sort/actions/runs/51475448598)
+  passed for all three projects and skipped Modrinth. Both workflows
+  used `apply=false`, passed 24 offline tests and skipped the write
+  guard. No summary, gallery or follow-up body changes were needed.
+
+- 2026-12-24 at 00:56 UTC. The final public audit matched 28 records
+  per mod per store, including InvCatalogue's remaining 27 CurseForge
+  records. All six summaries and descriptions still matched. See the
+  [3.6.0 verification record](verification/3.6.0-release.md#public-verification).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.6.0 release verification complete (2026-12-24)
+
+- Confirmed 84 Modrinth and 84 CurseForge public file records with
+  matching downloads. Both read-only workflows passed after the listing
+  updates. Closed the [3.6.0 verification record](gradle/verification/3.6.0-release.md)
+  after the final InvCatalogue metadata appeared in CFWidget.
+
 ## Live 3.6.0 download guidance verified (2026-12-24)
 
 - Published and verified the new download guidance on all six listings.
